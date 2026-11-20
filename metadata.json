@@ -1,0 +1,8 @@
+{
+  "name": "Markwise | Enterprise Brand Governance",
+  "description": "Review marketing copy against your brand rules and approved evidence. Get clear explanations, suggested edits, and a traceable approval history.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

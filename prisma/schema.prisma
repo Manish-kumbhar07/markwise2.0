@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id          String     @id
+  email       String     @unique
+  workspaceId String?
+  workspace   Workspace? @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId])
+}
+
+model Workspace {
+  id         String    @id @default(cuid())
+  name       String
+  webhookUrl String?
+  users      User[]
+  rules      Rule[]
+  facts      Fact[]
+  contents   Content[]
+}
+
+model Rule {
+  id             String        @id @default(cuid())
+  workspaceId    String
+  workspace      Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  title          String
+  severity       String
+  type           String
+  definition     String
+  version        Int           @default(1)
+  currentVersion Int           @default(1)
+  createdAt      DateTime      @default(now())
+  issues         Issue[]
+  versions       RuleVersion[]
+
+  @@index([workspaceId])
+}
+
+model RuleVersion {
+  id           String   @id @default(cuid())
+  ruleId       String
+  rule         Rule     @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  version      Int
+  title        String
+  definition   String
+  severity     String
+  createdAt    DateTime @default(now())
+  createdBy    String
+  changeReason String?
+
+  @@index([ruleId])
+}
+
+model Fact {
+  id             String    @id @default(cuid())
+  workspaceId    String
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  claim          String
+  evidenceSource String
+  expiryDate     DateTime
+  status         String    @default("ACTIVE")
+
+  @@index([workspaceId])
+}
+
+model Content {
+  id          String       @id @default(cuid())
+  workspaceId String
+  workspace   Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  title       String
+  bodyText    String
+  status      String
+  issues      Issue[]
+  publishLogs PublishLog[]
+
+  @@index([workspaceId])
+}
+
+model Issue {
+  id             String   @id @default(cuid())
+  contentId      String
+  content        Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  ruleId         String?
+  rule           Rule?    @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+  severity       String
+  explanation    String
+  suggestedFix   String
+  status         String   @default("OPEN")
+  aiAssisted     Boolean  @default(true)
+  overrideReason String?
+
+  @@index([contentId])
+  @@index([ruleId])
+}
+
+model PublishLog {
+  id        String   @id @default(cuid())
+  contentId String
+  content   Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  status    String
+  response  String
+  createdAt DateTime @default(now())
+
+  @@index([contentId])
+}

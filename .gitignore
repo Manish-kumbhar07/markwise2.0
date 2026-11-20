@@ -1,0 +1,17 @@
+node_modules/
+build/
+dist/
+.next/
+coverage/
+.DS_Store
+*.log
+*.tsbuildinfo
+.env*
+!.env.example
+
+/src/generated/prisma
+.agents/
+.claude/
+.cursor/
+.windsurf/
+skills-lock.json
