@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
-import { requireUserWorkspace } from '@/lib/workspace';
+import { invalidateUserWorkspaceCache, requireUserWorkspace } from '@/lib/workspace';
 
 export interface CreateRuleInput {
   title: string;
@@ -26,6 +26,11 @@ export async function getRules() {
 
   return prisma.rule.findMany({
     where: { workspaceId },
+    include: {
+      versions: {
+        orderBy: { version: 'desc' },
+      },
+    },
     orderBy: { createdAt: 'desc' },
   });
 }
@@ -34,7 +39,7 @@ export async function getRules() {
  * Create a new rule strictly scoped to the authenticated user's workspace.
  */
 export async function createRule(input: CreateRuleInput) {
-  const { workspaceId } = await requireUserWorkspace();
+  const { userId, userEmail, workspaceId } = await requireUserWorkspace();
 
   if (!input.title?.trim()) {
     throw new Error('Rule title is required.');
@@ -54,9 +59,26 @@ export async function createRule(input: CreateRuleInput) {
       severity: cleanSeverity,
       type: input.type?.trim() || 'TERMINOLOGY',
       version: 1,
+      currentVersion: 1,
+      versions: {
+        create: {
+          version: 1,
+          title: input.title.trim(),
+          definition: input.definition.trim(),
+          severity: cleanSeverity,
+          createdBy: userEmail,
+          changeReason: 'Created manually in Brand Rules Engine',
+        },
+      },
+    },
+    include: {
+      versions: {
+        orderBy: { version: 'desc' },
+      },
     },
   });
 
+  invalidateUserWorkspaceCache(userId);
   revalidatePath('/dashboard/rules');
   revalidatePath('/dashboard/review');
   return newRule;
@@ -66,7 +88,7 @@ export async function createRule(input: CreateRuleInput) {
  * Delete a rule strictly validating workspace ownership.
  */
 export async function deleteRule(id: string) {
-  const { workspaceId } = await requireUserWorkspace();
+  const { userId, workspaceId } = await requireUserWorkspace();
 
   const rule = await prisma.rule.findFirst({
     where: { id, workspaceId },
@@ -80,6 +102,7 @@ export async function deleteRule(id: string) {
     where: { id },
   });
 
+  invalidateUserWorkspaceCache(userId);
   revalidatePath('/dashboard/rules');
   revalidatePath('/dashboard/review');
   return { success: true };

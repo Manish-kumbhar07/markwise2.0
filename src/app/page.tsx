@@ -3,6 +3,7 @@
 import { Navbar } from '@/components/Navbar';
 import { Hero } from '@/components/landing/Hero';
 import { CreatorQuote } from '@/components/landing/CreatorQuote';
+import { TheLoopSection } from '@/components/TheLoopSection';
 import { FeatureTabs } from '@/components/landing/FeatureTabs';
 import { ComparisonTable } from '@/components/landing/ComparisonTable';
 import { PricingSection } from '@/components/landing/PricingSection';
@@ -17,6 +18,8 @@ export default function HomePage() {
         <Hero />
 
         <CreatorQuote />
+
+        <TheLoopSection />
 
         <section id="features" aria-label="Core Capabilities" className="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <FeatureTabs />

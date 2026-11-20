@@ -1,6 +1,6 @@
 import React from 'react';
 import { prisma } from '@/lib/prisma';
-import { requireUserWorkspace } from '@/lib/workspace';
+import { getOrSetWorkspaceCache, requireUserWorkspace } from '@/lib/workspace';
 import { Sidebar } from '@/components/dashboard/Sidebar';
 import {
   Header,
@@ -55,36 +55,52 @@ export default async function DashboardLayout({
       initials: deriveInitials(context.userEmail, context.workspaceName),
     };
 
-    const [currentWs, userWorkspaces, rules, facts, contents] = await Promise.all([
-      prisma.workspace.findUnique({
-        where: { id: context.workspaceId },
-      }),
-      prisma.workspace.findMany({
-        where: {
-          OR: [
-            { users: { some: { id: context.userId } } },
-            { id: context.workspaceId },
-          ],
-        },
-        orderBy: { name: 'asc' },
-      }),
-      prisma.rule.findMany({
-        where: { workspaceId: context.workspaceId },
-        orderBy: { createdAt: 'desc' },
-        take: 25,
-      }),
-      prisma.fact.findMany({
-        where: { workspaceId: context.workspaceId },
-        orderBy: { id: 'desc' },
-        take: 25,
-      }),
-      prisma.content.findMany({
-        where: { workspaceId: context.workspaceId },
-        include: { issues: true },
-        orderBy: { id: 'desc' },
-        take: 25,
-      }),
-    ]);
+    const [currentWs, userWorkspaces, rules, facts, contents] = await getOrSetWorkspaceCache(
+      `${context.userId}:${context.workspaceId}:header`,
+      10_000,
+      () =>
+        Promise.all([
+          prisma.workspace.findUnique({
+            where: { id: context.workspaceId },
+            select: { id: true, name: true, webhookUrl: true },
+          }),
+          prisma.workspace.findMany({
+            where: {
+              OR: [
+                { users: { some: { id: context.userId } } },
+                { id: context.workspaceId },
+              ],
+            },
+            select: { id: true, name: true },
+            orderBy: { name: 'asc' },
+          }),
+          prisma.rule.findMany({
+            where: { workspaceId: context.workspaceId },
+            select: { id: true, title: true, severity: true, type: true },
+            orderBy: { createdAt: 'desc' },
+            take: 20,
+          }),
+          prisma.fact.findMany({
+            where: { workspaceId: context.workspaceId },
+            select: { id: true, claim: true, evidenceSource: true, expiryDate: true, status: true },
+            orderBy: { id: 'desc' },
+            take: 20,
+          }),
+          prisma.content.findMany({
+            where: { workspaceId: context.workspaceId },
+            select: {
+              id: true,
+              title: true,
+              status: true,
+              issues: {
+                select: { id: true, severity: true, status: true, explanation: true },
+              },
+            },
+            orderBy: { id: 'desc' },
+            take: 20,
+          }),
+        ])
+    );
 
     const openIssues = contents.flatMap((c) =>
       c.issues

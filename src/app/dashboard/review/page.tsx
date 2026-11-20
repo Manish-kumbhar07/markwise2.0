@@ -14,7 +14,7 @@ export default async function ReviewPage({ searchParams }: ReviewPageProps) {
   const resolvedParams = searchParams ? await Promise.resolve(searchParams) : {};
   const requestedId = resolvedParams?.contentId;
 
-  const [workspace, allDrafts] = await Promise.all([
+  const [workspace, allDrafts, content] = await Promise.all([
     prisma.workspace.findUnique({
       where: { id: workspaceId },
       select: { name: true, webhookUrl: true },
@@ -24,18 +24,17 @@ export default async function ReviewPage({ searchParams }: ReviewPageProps) {
       select: { id: true, title: true, status: true },
       orderBy: { id: 'desc' },
     }),
+    requestedId
+      ? prisma.content.findFirst({
+          where: { id: requestedId, workspaceId },
+          include: { issues: { include: { rule: true }, orderBy: { id: 'asc' } } },
+        })
+      : prisma.content.findFirst({
+          where: { workspaceId },
+          include: { issues: { include: { rule: true }, orderBy: { id: 'asc' } } },
+          orderBy: { id: 'desc' },
+        }),
   ]);
-
-  const content = requestedId
-    ? await prisma.content.findFirst({
-        where: { id: requestedId, workspaceId },
-        include: { issues: { include: { rule: true }, orderBy: { id: 'asc' } } },
-      })
-    : await prisma.content.findFirst({
-        where: { workspaceId },
-        include: { issues: { include: { rule: true }, orderBy: { id: 'asc' } } },
-        orderBy: { id: 'desc' },
-      });
 
   const reviewContent: ReviewContentResult = content
     ? {

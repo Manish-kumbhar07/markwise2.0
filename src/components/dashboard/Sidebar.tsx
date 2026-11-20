@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
   LayoutDashboard,
@@ -32,14 +32,36 @@ const navItems: NavItem[] = [
 
 export function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+
+  // Clear optimistic active highlight once navigation settles
+  useEffect(() => {
+    setPendingHref(null);
+  }, [pathname]);
+
+  // Proactively prefetch all dashboard tabs in background so switching feels instant
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      for (const item of navItems) {
+        if (item.href !== pathname) {
+          router.prefetch(item.href);
+        }
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [pathname, router]);
+
+  const effectivePath = pendingHref || pathname;
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 w-20 flex flex-col items-center justify-between py-6 bg-[var(--card)] border-r border-[var(--border)] transition-colors duration-200">
+    <aside className="fixed inset-y-0 left-0 z-40 w-20 flex flex-col items-center justify-between py-6 bg-[var(--card)] border-r border-[var(--border)] transition-colors duration-150">
       {/* Brand Logo */}
       <div className="flex flex-col items-center gap-4">
         <Link
           href="/"
-          className="group relative flex items-center justify-center w-12 h-12 rounded-2xl bg-[#123B2F] text-white shadow-md hover:shadow-lg transition-transform duration-200 hover:scale-105"
+          prefetch={true}
+          className="group relative flex items-center justify-center w-12 h-12 rounded-2xl bg-[#123B2F] text-white shadow-md hover:shadow-lg transition-transform duration-150 hover:scale-105"
           title="Markwise Home"
         >
           <Shield className="w-6 h-6 stroke-[2.2] text-[#F47745] group-hover:rotate-6 transition-transform" />
@@ -52,38 +74,42 @@ export function Sidebar() {
         {navItems.map((item) => {
           const isActive =
             item.href === '/dashboard'
-              ? pathname === '/dashboard'
-              : pathname.startsWith(item.href);
+              ? effectivePath === '/dashboard'
+              : effectivePath.startsWith(item.href);
           const Icon = item.icon;
 
           return (
             <Link
               key={item.name}
               href={item.href}
-              className="relative group flex items-center justify-center w-12 h-12 rounded-xl transition-all duration-200"
+              prefetch={true}
+              onClick={() => {
+                if (item.href !== pathname) {
+                  setPendingHref(item.href);
+                }
+              }}
+              className="relative group flex items-center justify-center w-12 h-12 rounded-xl transition-all duration-150"
               title={item.name}
             >
-              {/* Glowing active indicator: Sage green pill */}
+              {/* Instant optimistic active indicator */}
               {isActive && (
                 <motion.div
                   layoutId="active-pill"
                   className="absolute inset-0 rounded-xl bg-[#123B2F]/10 dark:bg-emerald-500/20 border border-[#123B2F]/20 dark:border-emerald-400/40 shadow-[0_0_15px_rgba(16,185,129,0.25)]"
-                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                  transition={{ type: 'spring', stiffness: 520, damping: 36 }}
                 />
               )}
 
-              {/* 3D Animated Icon */}
-              <motion.div
-                whileHover={{ scale: 1.1, rotate: 5 }}
-                whileTap={{ scale: 0.95 }}
-                className={`relative z-10 flex items-center justify-center ${
+              {/* Icon */}
+              <div
+                className={`relative z-10 flex items-center justify-center transition-transform duration-150 group-hover:scale-110 active:scale-95 ${
                   isActive
                     ? 'text-[#123B2F] dark:text-emerald-400 font-semibold'
                     : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                 }`}
               >
                 <Icon className="w-5 h-5 stroke-[2]" />
-              </motion.div>
+              </div>
 
               {/* Left active vertical accent bar */}
               {isActive && (
@@ -91,7 +117,7 @@ export function Sidebar() {
               )}
 
               {/* Tooltip on hover */}
-              <div className="absolute left-16 px-2.5 py-1 rounded-md bg-[#242820] text-white text-xs font-medium opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-150 shadow-lg whitespace-nowrap z-50">
+              <div className="absolute left-16 px-2.5 py-1 rounded-md bg-[#242820] text-white text-xs font-medium opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-100 shadow-lg whitespace-nowrap z-50">
                 {item.name}
               </div>
             </Link>
@@ -103,13 +129,12 @@ export function Sidebar() {
       <div className="flex flex-col items-center gap-3">
         <Link
           href="/"
-          className="group relative flex items-center justify-center w-11 h-11 rounded-xl text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--background)] transition-all duration-200"
+          prefetch={true}
+          className="group relative flex items-center justify-center w-11 h-11 rounded-xl text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--background)] transition-all duration-150"
           title="Return to Public Website"
         >
-          <motion.div whileHover={{ scale: 1.1, rotate: -8 }}>
-            <ArrowLeft className="w-4 h-4 stroke-[2]" />
-          </motion.div>
-          <div className="absolute left-16 px-2.5 py-1 rounded-md bg-[#242820] text-white text-xs font-medium opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-150 shadow-lg whitespace-nowrap z-50">
+          <ArrowLeft className="w-4 h-4 stroke-[2] transition-transform duration-150 group-hover:-translate-x-0.5" />
+          <div className="absolute left-16 px-2.5 py-1 rounded-md bg-[#242820] text-white text-xs font-medium opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-100 shadow-lg whitespace-nowrap z-50">
             Exit to Home
           </div>
         </Link>

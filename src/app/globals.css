@@ -48,3 +48,23 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #7A8274;
 }
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #markwise-certificate-sheet,
+  #markwise-certificate-sheet * {
+    visibility: visible;
+  }
+  #markwise-certificate-sheet {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+}
+

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
-import { requireUserWorkspace } from '@/lib/workspace';
+import { invalidateUserWorkspaceCache, requireUserWorkspace } from '@/lib/workspace';
 
 export interface WorkspaceItem {
   id: string;
@@ -91,7 +91,7 @@ export async function updateWorkspaceSettings(input: {
   name: string;
   websiteUrl?: string;
 }): Promise<{ id: string; name: string; websiteUrl: string }> {
-  const { workspaceId } = await requireUserWorkspace();
+  const { userId, workspaceId } = await requireUserWorkspace();
 
   const cleanName = input.name.trim();
   if (!cleanName) {
@@ -118,6 +118,7 @@ export async function updateWorkspaceSettings(input: {
     },
   });
 
+  invalidateUserWorkspaceCache(userId);
   revalidatePath('/dashboard', 'layout');
   revalidatePath('/dashboard');
   revalidatePath('/dashboard/settings');
@@ -199,6 +200,7 @@ export async function createWorkspace(formData: FormData | { name: string }): Pr
     data: { workspaceId: newWorkspace.id },
   });
 
+  invalidateUserWorkspaceCache(userId);
   revalidatePath('/dashboard', 'layout');
   revalidatePath('/dashboard');
   revalidatePath('/dashboard/rules');
@@ -237,6 +239,7 @@ export async function switchWorkspace(targetWorkspaceId: string): Promise<{ succ
     data: { workspaceId: targetWorkspaceId },
   });
 
+  invalidateUserWorkspaceCache(userId);
   revalidatePath('/dashboard', 'layout');
   revalidatePath('/dashboard');
   revalidatePath('/dashboard/rules');

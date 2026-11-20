@@ -9,6 +9,9 @@ const nextConfig = {
   output: 'standalone',
   reactStrictMode: true,
   poweredByHeader: false,
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'framer-motion', 'motion', 'recharts'],
+  },
   images: {
     remotePatterns: [
       {

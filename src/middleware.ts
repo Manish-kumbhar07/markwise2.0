@@ -3,7 +3,27 @@ import { createServerClient } from '@supabase/ssr';
 import { buildAuthCookieOptions, isHttpsContext } from '@/utils/supabase/cookie-options';
 import { getSupabaseConfig } from '@/utils/supabase/config';
 
+function hasSupabaseAuthCookie(request: NextRequest): boolean {
+  return request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith('sb-') && cookie.name.includes('auth-token'));
+}
+
 export async function middleware(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  const isDashboardRoute = pathname === '/dashboard' || pathname.startsWith('/dashboard/');
+  const isLoginRoute = pathname === '/login';
+
+  // Fast-path: no Supabase auth cookie present -> skip creating client & network roundtrip (~0.1ms)
+  if (!hasSupabaseAuthCookie(request)) {
+    if (isDashboardRoute) {
+      const loginUrl = new URL('/login', request.nextUrl);
+      loginUrl.searchParams.set('redirectTo', pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+    return NextResponse.next();
+  }
+
   let response = NextResponse.next({
     request: {
       headers: request.headers,
@@ -11,7 +31,6 @@ export async function middleware(request: NextRequest) {
   });
 
   const { supabaseUrl, supabaseAnonKey } = getSupabaseConfig();
-
   if (!supabaseAnonKey) {
     return response;
   }
@@ -39,22 +58,21 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  // getUser() validates the token against Supabase auth
+  // Fast local session read (~1ms) for middleware routing; full server-side verification
+  // with Supabase Auth is enforced inside requireUserWorkspace() and every API route.
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { session },
+  } = await supabase.auth.getSession();
 
-  const pathname = request.nextUrl.pathname;
+  const hasValidSession = Boolean(session?.user?.id);
 
-  // 1. If user is NOT logged in and tries to access /dashboard or any subroute -> Redirect to /login
-  if (!user && (pathname === '/dashboard' || pathname.startsWith('/dashboard/'))) {
+  if (!hasValidSession && isDashboardRoute) {
     const loginUrl = new URL('/login', request.nextUrl);
     loginUrl.searchParams.set('redirectTo', pathname);
     return NextResponse.redirect(loginUrl);
   }
 
-  // 2. If user IS logged in and tries to access /login -> Redirect to /dashboard
-  if (user && pathname === '/login') {
+  if (hasValidSession && isLoginRoute) {
     const rawRedirect = request.nextUrl.searchParams.get('redirectTo') || '/dashboard';
     const safeRedirect =
       rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')

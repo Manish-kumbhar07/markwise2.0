@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Shield } from 'lucide-react';
-import { HeroDashboardMockup } from '../HeroDashboardMockup';
+import { DashboardPreview } from './DashboardPreview';
 
 export function Hero() {
   const targetIndustries = ['FINANCE', 'HEALTHCARE', 'ENTERPRISE SAAS', 'TECH'];
@@ -61,9 +61,9 @@ export function Hero() {
             </div>
           </div>
 
-          {/* Right Column: Interactive Live Sandbox Mockup */}
+          {/* Right Column: Interactive Live Dashboard Preview */}
           <div className="lg:col-span-7 relative">
-            <HeroDashboardMockup priority={true} />
+            <DashboardPreview />
           </div>
         </div>
       </div>

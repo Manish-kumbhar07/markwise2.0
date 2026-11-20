@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { Menu, X, ArrowRight, Sun, Moon, ChevronDown } from 'lucide-react';
 
@@ -11,13 +12,21 @@ interface NavbarProps {
 }
 
 export function Navbar({}: NavbarProps = {}) {
+  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
-  }, []);
+    const timer = setTimeout(() => {
+      router.prefetch('/login');
+      router.prefetch('/how-it-works');
+      router.prefetch('/trust');
+      router.prefetch('/docs');
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [router]);
 
   const toggleTheme = () => {
     const isDark = resolvedTheme === 'dark';

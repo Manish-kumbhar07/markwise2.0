@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, Type } from '@google/genai';
 import { prisma } from '@/lib/prisma';
 import { requireUserWorkspace, checkRateLimit } from '@/lib/workspace';
 
@@ -10,6 +10,7 @@ export interface ReviewIssueResult {
   contentId: string;
   ruleId: string | null;
   ruleTitle?: string;
+  flaggedPhrase?: string;
   severity: string;
   why: string;
   suggestedFix: string;
@@ -26,7 +27,9 @@ export interface ReviewContentResult {
   issues: ReviewIssueResult[];
 }
 
-export async function createDraft(input?: { title?: string; bodyText?: string } | FormData): Promise<ReviewContentResult> {
+export async function createDraft(
+  input?: { title?: string; bodyText?: string } | FormData
+): Promise<ReviewContentResult> {
   const { workspaceId } = await requireUserWorkspace();
 
   let title = 'Untitled Draft';
@@ -44,12 +47,14 @@ export async function createDraft(input?: { title?: string; bodyText?: string } 
     data: {
       workspaceId,
       title: title.trim(),
-      bodyText: bodyText.trim(),
+      bodyText: bodyText.trim().slice(0, 5000),
       status: 'DRAFT',
     },
     include: { issues: { include: { rule: true }, orderBy: { id: 'asc' } } },
   });
 
+  revalidatePath('/dashboard', 'layout');
+  revalidatePath('/dashboard');
   revalidatePath('/dashboard/review');
 
   return {
@@ -130,65 +135,18 @@ export async function saveDraftContent(contentId: string, bodyText: string, titl
     },
   });
 
+  revalidatePath('/dashboard', 'layout');
   revalidatePath('/dashboard/review');
   return updated;
 }
 
-function fallbackRuleScan(
-  bodyText: string,
-  rules: Array<{ id: string; title: string; severity: string; type: string; definition: string }>
-) {
-  const issues: Array<{
-    rule_id?: string;
-    issue_title?: string;
-    why?: string;
-    severity?: string;
-    suggested_fix?: string;
-  }> = [];
-
-  const lower = bodyText.toLowerCase();
-
-  for (const rule of rules) {
-    const ruleTitleLower = rule.title.toLowerCase();
-    const defLower = rule.definition.toLowerCase();
-
-    if (
-      (ruleTitleLower.includes('absolute') || defLower.includes('100%') || defLower.includes('zero risk')) &&
-      (lower.includes('100%') || lower.includes('zero risk') || lower.includes('unbreakable'))
-    ) {
-      issues.push({
-        rule_id: rule.id,
-        issue_title: rule.title,
-        why: 'Statutory exposure under FTC §5: absolute claims of 100% security or zero risk cannot be legally substantiated without qualification.',
-        severity: rule.severity || 'HIGH',
-        suggested_fix: 'enterprise-grade security with defense-in-depth architecture across cloud deployments',
-      });
-    } else if (
-      (ruleTitleLower.includes('benchmark') || ruleTitleLower.includes('multiplier') || defLower.includes('10x')) &&
-      (lower.includes('10x') || lower.includes('fastest') || lower.includes('zero latency'))
-    ) {
-      issues.push({
-        rule_id: rule.id,
-        issue_title: rule.title,
-        why: 'Unsubstantiated performance comparative: "10x faster" must anchor directly to certified third-party benchmark evaluations in the Fact Vault.',
-        severity: rule.severity || 'MEDIUM',
-        suggested_fix: 'substantial latency reductions verified in audited enterprise benchmarks (Fact Vault #EV-021)',
-      });
-    } else if (
-      (ruleTitleLower.includes('tone') || ruleTitleLower.includes('voice') || defLower.includes('magic') || defLower.includes('revolutionary')) &&
-      (lower.includes('revolutionary') || lower.includes('magic') || lower.includes('miracle'))
-    ) {
-      issues.push({
-        rule_id: rule.id,
-        issue_title: rule.title,
-        why: 'Prohibited superlative buzzword: "revolutionary" violates authoritative enterprise B2B tone guidelines.',
-        severity: rule.severity || 'LOW',
-        suggested_fix: 'purpose-built brand governance platform',
-      });
-    }
-  }
-
-  return issues;
+interface ParsedGeminiIssue {
+  rule_id?: string | null;
+  issue_title?: string;
+  flagged_phrase?: string;
+  why?: string;
+  severity?: string;
+  suggested_fix?: string;
 }
 
 export async function runAIReview(
@@ -198,15 +156,13 @@ export async function runAIReview(
 ): Promise<ReviewIssueResult[]> {
   const { userId, workspaceId } = await requireUserWorkspace();
 
-  // API Rate Limiting: Max 5 requests per minute per user
   const rateLimit = checkRateLimit(`review:${userId}`);
   if (!rateLimit.allowed) {
     throw new Error(
-      `Rate limit exceeded: You can only run AI Review 5 times per minute. Please try again in ${rateLimit.retryAfterSeconds} seconds.`
+      `Rate limit exceeded: You can run AI Review 5 times per minute. Please try again in ${rateLimit.retryAfterSeconds} seconds.`
     );
   }
 
-  // Step A: Fetch Content body strictly within this user's workspace
   let content = await prisma.content.findFirst({
     where: { id: contentId, workspaceId },
   });
@@ -215,8 +171,10 @@ export async function runAIReview(
     throw new Error(`Content with ID ${contentId} not found or unauthorized.`);
   }
 
-  // If text or title is passed from client, persist it first
   if (typeof currentBodyText === 'string') {
+    if (currentBodyText.length > 5000) {
+      throw new Error('Draft payload exceeds maximum allowed size of 5,000 characters.');
+    }
     content = await prisma.content.update({
       where: { id: contentId },
       data: {
@@ -227,26 +185,28 @@ export async function runAIReview(
     });
   }
 
-  if (content.bodyText.length > 5000) {
-    throw new Error('Draft payload exceeds maximum allowed size of 5,000 characters.');
+  if (!content.bodyText.trim()) {
+    throw new Error('Please enter or scan draft copy before running an AI review.');
   }
 
-  // Step B: Fetch active Rule and Fact objects strictly for this workspace
   const [rules, facts] = await Promise.all([
     prisma.rule.findMany({
       where: { workspaceId },
       orderBy: { createdAt: 'desc' },
     }),
     prisma.fact.findMany({
-      where: { workspaceId, status: 'ACTIVE' },
+      where: { workspaceId },
+      orderBy: { expiryDate: 'asc' },
     }),
   ]);
 
+  const now = new Date();
   const rulesContext = rules.map((r) => ({
     id: r.id,
     title: r.title,
     severity: r.severity,
     type: r.type,
+    version: r.version,
     definition: r.definition,
   }));
 
@@ -254,65 +214,99 @@ export async function runAIReview(
     id: f.id,
     claim: f.claim,
     evidenceSource: f.evidenceSource,
+    expiryDate: f.expiryDate.toISOString().slice(0, 10),
+    expired: f.expiryDate < now || f.status !== 'ACTIVE',
   }));
 
-  // Step C: Initialize the Google Gemini client
   const apiKey = process.env.GEMINI_API_KEY;
-  let parsedIssues: Array<{
-    rule_id?: string;
-    issue_title?: string;
-    why?: string;
-    severity?: string;
-    suggested_fix?: string;
-  }> = [];
-
-  if (apiKey) {
-    const ai = new GoogleGenAI({ apiKey });
-    const prompt = `You are Markwise, an expert AI brand reviewer. Review this draft: "${content.bodyText}".
-Brand Rules: ${JSON.stringify(rulesContext)}.
-Evidence Anchors: ${JSON.stringify(factsContext)}.
-Return a JSON object with an 'issues' array. Each issue must have:
-- rule_id (string or null)
-- issue_title (string)
-- why (string explaining the violation and citing evidence or lack thereof)
-- severity (HIGH, MEDIUM, or LOW)
-- suggested_fix (string containing compliant alternative phrasing)
-If no issues are found, return { "issues": [] }.`;
-
-    try {
-      let geminiResponse;
-      try {
-        geminiResponse = await ai.models.generateContent({
-          model: 'gemini-1.5-flash',
-          contents: prompt,
-          config: {
-            responseMimeType: 'application/json',
-          },
-        });
-      } catch (err: unknown) {
-        geminiResponse = await ai.models.generateContent({
-          model: 'gemini-2.5-flash',
-          contents: prompt,
-          config: {
-            responseMimeType: 'application/json',
-          },
-        });
-      }
-
-      const rawJson = geminiResponse.text || '{"issues":[]}';
-      const parsed = JSON.parse(rawJson);
-      if (Array.isArray(parsed.issues)) {
-        parsedIssues = parsed.issues;
-      }
-    } catch (aiError) {
-      console.warn('[AI Review] Gemini API fallback triggered:', aiError);
-      parsedIssues = fallbackRuleScan(content.bodyText, rulesContext);
-    }
-  } else {
-    parsedIssues = fallbackRuleScan(content.bodyText, rulesContext);
+  if (!apiKey) {
+    throw new Error(
+      'Gemini API key is not configured. Please add GEMINI_API_KEY in Settings > Secrets.'
+    );
   }
 
-  // Step E: Parse JSON. Save each issue linked to contentId
+  const ai = new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      headers: {
+        'User-Agent': 'aistudio-build',
+      },
+    },
+  });
+
+  const prompt = `You are Markwise, a deterministic brand governance and compliance reviewer.
+Analyze the following draft copy against the workspace's active Brand Rules and Fact Vault evidence anchors.
+
+Draft Copy:
+"""
+${content.bodyText}
+"""
+
+Active Workspace Brand Rules (${rulesContext.length}):
+${JSON.stringify(rulesContext)}
+
+Fact Vault Evidence Anchors (${factsContext.length}):
+${JSON.stringify(factsContext)}
+
+Instructions:
+1. Flag any phrase that violates an active Brand Rule, makes an unsubstantiated superlative/absolute claim (e.g., "100% guaranteed", "fastest", "zero risk", "unbreakable") without matching active Fact Vault evidence, or relies on an EXPIRED Fact Vault anchor.
+2. If Active Workspace Brand Rules is empty, still flag high-risk unsubstantiated marketing, performance, or legal claims under standard FTC advertising substantiation hygiene and mention that no custom rule is linked yet.
+3. For every issue:
+   - Set "flagged_phrase" to the EXACT verbatim substring from the Draft Copy that triggered the flag (keep it concise, 2-12 words).
+   - Set "why" to a clear, causal explanation that quotes the exact flagged phrase in double quotes and cites the matched rule or missing/expired Fact Vault evidence.
+   - Set "suggested_fix" to a drop-in compliant replacement phrase for "flagged_phrase".
+   - Set "severity" strictly to "HIGH", "MEDIUM", or "LOW".
+4. If the copy is fully compliant and makes no unsupported claims, return { "issues": [] }.`;
+
+  let parsedIssues: ParsedGeminiIssue[] = [];
+
+  try {
+    const geminiResponse = await ai.models.generateContent({
+      model: 'gemini-4-hydrogen',
+      contents: prompt,
+      config: {
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            issues: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  rule_id: { type: Type.STRING, nullable: true },
+                  issue_title: { type: Type.STRING },
+                  flagged_phrase: { type: Type.STRING },
+                  why: { type: Type.STRING },
+                  severity: { type: Type.STRING },
+                  suggested_fix: { type: Type.STRING },
+                },
+                required: [
+                  'issue_title',
+                  'flagged_phrase',
+                  'why',
+                  'severity',
+                  'suggested_fix',
+                ],
+              },
+            },
+          },
+          required: ['issues'],
+        },
+      },
+    });
+
+    const rawJson = (geminiResponse.text ?? '{"issues":[]}').trim();
+    const parsed = JSON.parse(rawJson) as { issues?: ParsedGeminiIssue[] };
+    if (Array.isArray(parsed.issues)) {
+      parsedIssues = parsed.issues;
+    }
+  } catch (aiError: unknown) {
+    console.error('[AI Review] Gemini API error:', aiError);
+    const detail = aiError instanceof Error ? aiError.message : 'Upstream AI service error';
+    throw new Error(`AI Review failed: ${detail}`);
+  }
+
   await prisma.issue.deleteMany({
     where: {
       contentId,
@@ -323,17 +317,26 @@ If no issues are found, return { "issues": [] }.`;
   const createdIssues: ReviewIssueResult[] = [];
 
   for (const item of parsedIssues) {
-    const matchedRuleId = rules.some((r) => r.id === item.rule_id) ? item.rule_id : null;
+    const matchedRuleId =
+      item.rule_id && rules.some((r) => r.id === item.rule_id) ? item.rule_id : null;
     const severityRaw = (item.severity || 'MEDIUM').toUpperCase();
     const cleanSeverity =
       severityRaw === 'HIGH' ? 'HIGH' : severityRaw === 'LOW' ? 'LOW' : 'MEDIUM';
+
+    const cleanPhrase = (item.flagged_phrase || '').trim();
+    let explanation = (
+      item.why || 'Potential violation of brand compliance standards.'
+    ).trim();
+    if (cleanPhrase && !explanation.toLowerCase().includes(cleanPhrase.toLowerCase())) {
+      explanation = `"${cleanPhrase}" — ${explanation}`;
+    }
 
     const issue = await prisma.issue.create({
       data: {
         contentId,
         ruleId: matchedRuleId,
         severity: cleanSeverity,
-        explanation: item.why || 'Potential violation of brand compliance standards.',
+        explanation,
         suggestedFix: item.suggested_fix || 'Review wording to ensure brand alignment.',
         status: 'OPEN',
         aiAssisted: true,
@@ -345,7 +348,8 @@ If no issues are found, return { "issues": [] }.`;
       id: issue.id,
       contentId: issue.contentId,
       ruleId: issue.ruleId,
-      ruleTitle: item.issue_title || issue.rule?.title || 'Brand Rule',
+      ruleTitle: item.issue_title || issue.rule?.title || 'Compliance Check',
+      flaggedPhrase: cleanPhrase || undefined,
       severity: issue.severity,
       why: issue.explanation,
       suggestedFix: issue.suggestedFix,
@@ -354,15 +358,29 @@ If no issues are found, return { "issues": [] }.`;
     });
   }
 
-  // Step F: Update Content status to "IN_REVIEW"
+  await prisma.publishLog.create({
+    data: {
+      contentId,
+      status: 'REVIEW_SNAPSHOT',
+      response: JSON.stringify({
+        originalBodyText: content.bodyText,
+        scannedAt: new Date().toISOString(),
+        rulesEvaluated: rulesContext.length,
+        factsEvaluated: factsContext.length,
+        issuesFound: createdIssues.length,
+      }),
+    },
+  });
+
   await prisma.content.update({
     where: { id: contentId },
     data: { status: 'IN_REVIEW' },
   });
 
+  revalidatePath('/dashboard', 'layout');
+  revalidatePath('/dashboard');
   revalidatePath('/dashboard/review');
   revalidatePath('/dashboard/approvals');
-  revalidatePath('/dashboard/insights');
 
   return createdIssues;
 }
@@ -395,7 +413,8 @@ export async function acceptIssue(issueId: string, newText: string): Promise<voi
     data: { status: 'ACCEPTED' },
   });
 
+  revalidatePath('/dashboard', 'layout');
+  revalidatePath('/dashboard');
   revalidatePath('/dashboard/review');
   revalidatePath('/dashboard/approvals');
-  revalidatePath('/dashboard/insights');
 }

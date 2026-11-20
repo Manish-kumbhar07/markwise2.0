@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import { prisma } from './prisma';
 import { createClient } from '../utils/supabase/server';
@@ -20,6 +21,48 @@ export interface UserWorkspaceContext {
 const rateLimitMap = new Map<string, number[]>();
 const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute
 const MAX_REQUESTS_PER_WINDOW = 5;
+
+// Short-lived per-user workspace cache (15s TTL) to eliminate redundant user/workspace
+// Postgres queries during rapid tab switching across the dashboard.
+const WORKSPACE_CACHE_TTL_MS = 15 * 1000;
+const userWorkspaceCache = new Map<
+  string,
+  { value: UserWorkspaceContext; expiresAt: number }
+>();
+
+const genericWorkspaceCache = new Map<
+  string,
+  { value: unknown; expiresAt: number }
+>();
+
+export async function getOrSetWorkspaceCache<T>(
+  cacheKey: string,
+  ttlMs: number,
+  loader: () => Promise<T>
+): Promise<T> {
+  const now = Date.now();
+  const hit = genericWorkspaceCache.get(cacheKey);
+  if (hit && hit.expiresAt > now) {
+    return hit.value as T;
+  }
+  const value = await loader();
+  genericWorkspaceCache.set(cacheKey, { value, expiresAt: now + ttlMs });
+  return value;
+}
+
+export function invalidateUserWorkspaceCache(userId?: string): void {
+  if (userId) {
+    userWorkspaceCache.delete(userId);
+    for (const key of Array.from(genericWorkspaceCache.keys())) {
+      if (key.startsWith(`${userId}:`)) {
+        genericWorkspaceCache.delete(key);
+      }
+    }
+  } else {
+    userWorkspaceCache.clear();
+    genericWorkspaceCache.clear();
+  }
+}
 
 /**
  * Enforce rate limiting per user (max 5 requests per minute)
@@ -44,15 +87,50 @@ export function checkRateLimit(identifier: string): { allowed: boolean; retryAft
 
 /**
  * Get or create an isolated, clean Workspace for a specific authenticated user (no mock data seeded).
+ * Uses a fast non-transactional read first (99.9% of requests) and only opens a transaction
+ * when onboarding a brand-new user without a workspace.
  */
 export async function getOrCreateUserWorkspace(
   userId: string,
   email?: string
 ): Promise<UserWorkspaceContext> {
+  const now = Date.now();
+  const cached = userWorkspaceCache.get(userId);
+  if (cached && cached.expiresAt > now) {
+    return cached.value;
+  }
+
   const userEmail = email || `${userId}@markwise.app`;
 
-  return prisma.$transaction(async (tx) => {
-    // Check if user already exists with an assigned workspace (by id or email)
+  // Fast single-query read path (avoids BEGIN/COMMIT transaction overhead on every navigation)
+  const fastUser = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      email: true,
+      workspaceId: true,
+      workspace: {
+        select: { name: true },
+      },
+    },
+  });
+
+  if (fastUser && fastUser.workspaceId && fastUser.workspace) {
+    const ctx: UserWorkspaceContext = {
+      userId: fastUser.id,
+      userEmail: fastUser.email,
+      workspaceId: fastUser.workspaceId,
+      workspaceName: fastUser.workspace.name,
+    };
+    userWorkspaceCache.set(userId, {
+      value: ctx,
+      expiresAt: now + WORKSPACE_CACHE_TTL_MS,
+    });
+    return ctx;
+  }
+
+  // First-time user provisioning path (transactional)
+  const createdCtx = await prisma.$transaction(async (tx) => {
     let existingUser =
       (await tx.user.findUnique({
         where: { id: userId },
@@ -72,7 +150,6 @@ export async function getOrCreateUserWorkspace(
       };
     }
 
-    // Create a clean isolated workspace with zero mock/demo records
     const workspaceName = 'My Workspace';
     const newWorkspace = await tx.workspace.create({
       data: {
@@ -80,7 +157,6 @@ export async function getOrCreateUserWorkspace(
       },
     });
 
-    // Link user to the newly created workspace
     existingUser = await tx.user.upsert({
       where: { id: existingUser?.id || userId },
       update: {
@@ -102,14 +178,21 @@ export async function getOrCreateUserWorkspace(
       workspaceName: newWorkspace.name,
     };
   });
+
+  userWorkspaceCache.set(userId, {
+    value: createdCtx,
+    expiresAt: Date.now() + WORKSPACE_CACHE_TTL_MS,
+  });
+
+  return createdCtx;
 }
 
 /**
- * Fetch the current user using the Supabase server client.
- * Redirects to /login if no authenticated user is found.
- * Creates an isolated Workspace on the fly for that user if it doesn't exist.
+ * Fetch and verify the current authenticated user using Supabase Auth.
+ * Deduplicated per-request via React cache() so DashboardLayout and child pages
+ * share a single Supabase auth check instead of calling getUser() multiple times.
  */
-export async function requireUserWorkspace(): Promise<UserWorkspaceContext> {
+export const requireUserWorkspace = cache(async (): Promise<UserWorkspaceContext> => {
   const supabase = await createClient();
   const {
     data: { user },
@@ -120,8 +203,8 @@ export async function requireUserWorkspace(): Promise<UserWorkspaceContext> {
     redirect('/login');
   }
 
-  return await getOrCreateUserWorkspace(user.id, user.email);
-}
+  return getOrCreateUserWorkspace(user.id, user.email);
+});
 
 /**
  * Legacy demo workspace helper for public unauthenticated landing page simulations only.
