@@ -72,9 +72,9 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
   return (
     <div className="w-full relative">
       {/* Outer macOS Window Frame */}
-      <div className="rounded-2xl border border-[#D5CDBD] shadow-[0_20px_50px_-10px_rgba(18,59,47,0.2)] bg-white overflow-hidden text-left transition-all duration-300 hover:shadow-[0_25px_60px_-12px_rgba(18,59,47,0.25)]">
+      <div className="rounded-2xl border border-[#9BA8AB] shadow-[0_20px_50px_-10px_rgba(18,59,47,0.2)] bg-white overflow-hidden text-left transition-all duration-300 hover:shadow-[0_25px_60px_-12px_rgba(18,59,47,0.25)]">
         {/* macOS Window Title Bar */}
-        <div className="bg-[#EFE9DE] border-b border-[#D8CFC0] px-4 py-2.5 flex items-center justify-between select-none">
+        <div className="bg-[#E5E9E9] border-b border-[#9BA8AB] px-4 py-2.5 flex items-center justify-between select-none">
           {/* Traffic light window controls */}
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-[#ED6A5E] border border-[#D04E42]/60 inline-block" />
@@ -96,12 +96,12 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
               type="button"
               onClick={handleReset}
               title="Reset sandbox to initial state"
-              className="text-[10px] font-mono font-medium text-[#5A6355] hover:text-[#123B2F] bg-white/70 hover:bg-white border border-[#D5CDBD] px-2 py-0.5 rounded-md transition-all flex items-center gap-1 cursor-pointer shadow-2xs active:scale-95 focus-visible:ring-2 focus-visible:ring-[#F47745] focus-visible:outline-none"
+              className="text-[10px] font-mono font-medium text-[#5A6355] hover:text-[#11212D] bg-white/70 hover:bg-white border border-[#9BA8AB] px-2 py-0.5 rounded-md transition-all flex items-center gap-1 cursor-pointer shadow-2xs active:scale-95 focus-visible:ring-2 focus-visible:ring-[#4A5C6A] focus-visible:outline-none"
             >
               <RotateCcw aria-hidden="true" className="w-2.5 h-2.5" />
               <span>Reset Demo</span>
             </button>
-            <div className="text-[10px] font-mono text-[#123B2F] font-semibold bg-[#123B2F]/10 px-1.5 py-0.5 rounded">
+            <div className="text-[10px] font-mono text-[#11212D] font-semibold bg-[#11212D]/10 px-1.5 py-0.5 rounded">
               Live Demo
             </div>
           </div>
@@ -111,7 +111,7 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
         <div className="overflow-x-auto min-w-0 w-full">
           <div className="grid grid-cols-12 w-full md:min-w-[580px] lg:min-w-0 min-h-[380px] text-xs">
             {/* Column 1: Left Mini Sidebar (Dark Forest Green - hidden on mobile) */}
-            <div className="hidden md:flex md:col-span-3 bg-[#123B2F] text-white p-3 flex-col justify-between border-r border-[#103429] select-none">
+            <div className="hidden md:flex md:col-span-3 bg-[#11212D] text-white p-3 flex-col justify-between border-r border-[#06141B] select-none">
               <div>
                 {/* Brand Header */}
                 <div className="flex items-center gap-1.5 pb-3 border-b border-white/10">
@@ -126,7 +126,7 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
                 {/* Navigation Items */}
                 <nav className="space-y-1 mt-3">
                   <div className="bg-white/15 text-white font-medium px-2 py-1.5 rounded-md flex items-center gap-2 text-[11px] shadow-2xs">
-                    <LayoutDashboard aria-hidden="true" className="w-3.5 h-3.5 text-[#F47745]" />
+                    <LayoutDashboard aria-hidden="true" className="w-3.5 h-3.5 text-[#4A5C6A]" />
                     <span>Review Cockpit</span>
                   </div>
                   <div className="text-[#A2B8AB] hover:text-white px-2 py-1.5 rounded-md flex items-center gap-2 text-[11px] transition-colors cursor-pointer">
@@ -154,7 +154,7 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
 
               {/* Bottom User Profile */}
               <div className="pt-3 border-t border-white/10 flex items-center gap-2">
-                <div className="w-5 h-5 rounded-full bg-[#E5EEDC] text-[#123B2F] flex items-center justify-center font-bold text-[9px] shrink-0">
+                <div className="w-5 h-5 rounded-full bg-[#E5EEDC] text-[#11212D] flex items-center justify-center font-bold text-[9px] shrink-0">
                   M
                 </div>
                 <div className="truncate text-[10px] text-[#A2B8AB]">
@@ -164,11 +164,11 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
             </div>
 
             {/* Column 2: Center Editor Pane (Hidden on screens < md to prioritize Issue Card readability) */}
-            <div className="hidden md:flex md:col-span-5 bg-[#FAF7F2] p-3 flex-col justify-between border-r border-[#E8DFD0]">
+            <div className="hidden md:flex md:col-span-5 bg-[#FAF7F2] p-3 flex-col justify-between border-r border-[#CCD0CE]">
               <div>
                 {/* Draft Header & Action Buttons */}
-                <div className="flex items-center justify-between pb-2 border-b border-[#E8DFD0]">
-                  <div className="text-xs font-semibold text-[#123B2F] truncate">
+                <div className="flex items-center justify-between pb-2 border-b border-[#CCD0CE]">
+                  <div className="text-xs font-semibold text-[#11212D] truncate">
                     Draft Content Editor
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -176,7 +176,7 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
                       <button
                         type="button"
                         onClick={handleReset}
-                        className="px-2 py-1 text-[10px] font-mono text-[#5A6355] hover:text-[#123B2F] border border-[#E8DFD0] hover:bg-white rounded-lg transition-all flex items-center gap-1 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#F47745] focus-visible:outline-none"
+                        className="px-2 py-1 text-[10px] font-mono text-[#5A6355] hover:text-[#11212D] border border-[#CCD0CE] hover:bg-white rounded-lg transition-all flex items-center gap-1 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#4A5C6A] focus-visible:outline-none"
                         title="Reset Demo"
                       >
                         <RotateCcw aria-hidden="true" className="w-2.5 h-2.5" />
@@ -187,16 +187,16 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
                       type="button"
                       onClick={handleRunReview}
                       disabled={isLoading}
-                      className="px-2.5 py-1 text-[10px] font-semibold text-white bg-[#123B2F] hover:bg-[#0c2921] active:scale-95 rounded-lg transition-all flex items-center gap-1 cursor-pointer shadow-2xs disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#F47745] focus-visible:outline-none"
+                      className="px-2.5 py-1 text-[10px] font-semibold text-white bg-[#11212D] hover:bg-[#06141B] active:scale-95 rounded-lg transition-all flex items-center gap-1 cursor-pointer shadow-2xs disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#4A5C6A] focus-visible:outline-none"
                     >
                       {isLoading ? (
                         <>
-                          <Loader2 aria-hidden="true" className="w-3 h-3 animate-spin text-[#F47745]" />
+                          <Loader2 aria-hidden="true" className="w-3 h-3 animate-spin text-[#4A5C6A]" />
                           <span>Auditing (1.5s)...</span>
                         </>
                       ) : (
                         <>
-                          <Sparkles aria-hidden="true" className="w-3 h-3 text-[#F47745]" />
+                          <Sparkles aria-hidden="true" className="w-3 h-3 text-[#4A5C6A]" />
                           <span>Run Review</span>
                         </>
                       )}
@@ -205,7 +205,7 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
                 </div>
 
                 {/* Editor Workspace Box with interactive Textarea */}
-                <div className="mt-2.5 p-2.5 rounded-xl bg-white border border-[#E8DFD0] text-[12px] text-[#242820] leading-relaxed shadow-2xs min-h-[190px] flex flex-col justify-between">
+                <div className="mt-2.5 p-2.5 rounded-xl bg-white border border-[#CCD0CE] text-[12px] text-[#06141B] leading-relaxed shadow-2xs min-h-[190px] flex flex-col justify-between">
                   <div>
                     <label htmlFor="hero-demo-textarea" className="sr-only">
                       Draft Copy for Review
@@ -216,7 +216,7 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
                       onChange={(e) => setInputText(e.target.value)}
                       rows={5}
                       placeholder="Type or paste draft copy here to test the review loop..."
-                      className="w-full text-[12px] font-medium text-[#242820] bg-transparent resize-none focus:outline-none leading-relaxed p-1 border-0"
+                      className="w-full text-[12px] font-medium text-[#06141B] bg-transparent resize-none focus:outline-none leading-relaxed p-1 border-0"
                     />
                   </div>
 
@@ -234,12 +234,12 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
                           <span>1 Issue Flagged</span>
                         </span>
                       ) : (
-                        <span className="text-[#7A8274]">
+                        <span className="text-[#4A5C6A]">
                           Awaiting Audit Scan
                         </span>
                       )}
                     </span>
-                    <span className="text-[#123B2F] text-[9px] font-mono font-semibold bg-[#123B2F]/5 px-1.5 py-0.5 rounded">
+                    <span className="text-[#11212D] text-[9px] font-mono font-semibold bg-[#11212D]/5 px-1.5 py-0.5 rounded">
                       Editable Sandbox
                     </span>
                   </div>
@@ -247,7 +247,7 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
               </div>
 
               {/* Editor Footer Status */}
-              <div className="pt-2 border-t border-[#E8DFD0] flex items-center justify-between text-[10px] text-[#7A8274] select-none">
+              <div className="pt-2 border-t border-[#CCD0CE] flex items-center justify-between text-[10px] text-[#4A5C6A] select-none">
                 <span>Words: {wordCount}</span>
                 <span className="flex items-center gap-1 text-[#3B4D3C] font-medium">
                   <Check aria-hidden="true" className="w-3 h-3 text-emerald-600 stroke-[2.5]" />
@@ -257,26 +257,26 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
             </div>
 
             {/* Column 3: Right Audit & Compliance Panel (Full width col-span-12 on mobile, col-span-4 on md+) */}
-            <div className="col-span-12 md:col-span-4 bg-[#FAF8F5] p-3 flex flex-col justify-between space-y-2">
+            <div className="col-span-12 md:col-span-4 bg-[#E5E9E9] p-3 flex flex-col justify-between space-y-2">
               <div>
                 {/* Mobile-only Draft Copy Context Banner */}
-                <div className="md:hidden mb-2.5 p-2 rounded-lg bg-white border border-[#E8DFD0] text-[11px] space-y-1 shadow-2xs">
+                <div className="md:hidden mb-2.5 p-2 rounded-lg bg-white border border-[#CCD0CE] text-[11px] space-y-1 shadow-2xs">
                   <div className="flex items-center justify-between text-[10px]">
                     <span className="font-mono font-bold uppercase text-[#4B5563]">
                       Draft Claim Under Audit:
                     </span>
-                    <span className="text-[9px] font-mono text-[#123B2F] font-semibold bg-[#123B2F]/10 px-1.5 py-0.5 rounded">
+                    <span className="text-[9px] font-mono text-[#11212D] font-semibold bg-[#11212D]/10 px-1.5 py-0.5 rounded">
                       Demo Copy
                     </span>
                   </div>
-                  <p className="font-medium text-[#123B2F] italic text-xs leading-snug">
+                  <p className="font-medium text-[#11212D] italic text-xs leading-snug">
                     &ldquo;{inputText}&rdquo;
                   </p>
                 </div>
 
                 {/* Panel Header */}
-                <div className="flex items-center justify-between pb-2 border-b border-[#E8DFD0]">
-                  <span className="text-xs font-bold text-[#123B2F]">
+                <div className="flex items-center justify-between pb-2 border-b border-[#CCD0CE]">
+                  <span className="text-xs font-bold text-[#11212D]">
                     Audit &amp; Compliance
                   </span>
                   <div className="flex items-center gap-1.5">
@@ -284,7 +284,7 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
                       <button
                         type="button"
                         onClick={handleReset}
-                        className="text-[9px] font-mono text-[#5A6355] hover:text-[#123B2F] flex items-center gap-0.5 hover:underline cursor-pointer focus-visible:ring-2 focus-visible:ring-[#F47745] focus-visible:outline-none"
+                        className="text-[9px] font-mono text-[#5A6355] hover:text-[#11212D] flex items-center gap-0.5 hover:underline cursor-pointer focus-visible:ring-2 focus-visible:ring-[#4A5C6A] focus-visible:outline-none"
                       >
                         <RotateCcw aria-hidden="true" className="w-2.5 h-2.5" />
                         <span>Reset</span>
@@ -312,12 +312,12 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
 
                 {/* State 1: Simulating AI Thinking (Loading 1.5s) */}
                 {isLoading && (
-                  <div className="mt-2.5 p-3 rounded-xl bg-white border border-[#E8DFD0] space-y-2.5 shadow-2xs text-center min-h-[200px] flex flex-col items-center justify-center animate-in fade-in">
-                    <Loader2 aria-hidden="true" className="w-6 h-6 animate-spin text-[#123B2F]" />
-                    <div className="text-[11px] font-bold text-[#123B2F]">
+                  <div className="mt-2.5 p-3 rounded-xl bg-white border border-[#CCD0CE] space-y-2.5 shadow-2xs text-center min-h-[200px] flex flex-col items-center justify-center animate-in fade-in">
+                    <Loader2 aria-hidden="true" className="w-6 h-6 animate-spin text-[#11212D]" />
+                    <div className="text-[11px] font-bold text-[#11212D]">
                       Simulating AI Reasoning...
                     </div>
-                    <p className="text-[10px] text-[#545B4E] max-w-[170px] leading-relaxed">
+                    <p className="text-[10px] text-[#4A5C6A] max-w-[170px] leading-relaxed">
                       Cross-referencing claims against active Brand Codex &amp; Fact Vault evidence.
                     </p>
                   </div>
@@ -325,22 +325,22 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
 
                 {/* State 2: Initial Prompt (Before clicking Run Review) */}
                 {!isLoading && !hasRunReview && !isAccepted && (
-                  <div className="mt-2.5 p-3 rounded-xl bg-white border border-dashed border-[#D5CDBD] space-y-2 shadow-2xs text-center min-h-[200px] flex flex-col items-center justify-center">
-                    <div className="w-7 h-7 rounded-full bg-[#123B2F]/10 text-[#123B2F] flex items-center justify-center">
-                      <Sparkles aria-hidden="true" className="w-3.5 h-3.5 text-[#F47745]" />
+                  <div className="mt-2.5 p-3 rounded-xl bg-white border border-dashed border-[#9BA8AB] space-y-2 shadow-2xs text-center min-h-[200px] flex flex-col items-center justify-center">
+                    <div className="w-7 h-7 rounded-full bg-[#11212D]/10 text-[#11212D] flex items-center justify-center">
+                      <Sparkles aria-hidden="true" className="w-3.5 h-3.5 text-[#4A5C6A]" />
                     </div>
-                    <div className="text-[11px] font-bold text-[#123B2F]">
+                    <div className="text-[11px] font-bold text-[#11212D]">
                       Pre-Publish Audit
                     </div>
-                    <p className="text-[10px] text-[#545B4E] leading-relaxed max-w-[170px]">
+                    <p className="text-[10px] text-[#4A5C6A] leading-relaxed max-w-[170px]">
                       Click <strong>&ldquo;Run Review&rdquo;</strong> to scan the pre-filled claim against active brand rules.
                     </p>
                     <button
                       type="button"
                       onClick={handleRunReview}
-                      className="px-2.5 py-1 text-[9px] font-semibold text-white bg-[#123B2F] hover:bg-[#1A4C3E] rounded-md transition-all shadow-2xs cursor-pointer flex items-center gap-1 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#F47745] focus-visible:outline-none"
+                      className="px-2.5 py-1 text-[9px] font-semibold text-white bg-[#11212D] hover:bg-[#253745] rounded-md transition-all shadow-2xs cursor-pointer flex items-center gap-1 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#4A5C6A] focus-visible:outline-none"
                     >
-                      <Sparkles aria-hidden="true" className="w-2.5 h-2.5 text-[#F47745]" />
+                      <Sparkles aria-hidden="true" className="w-2.5 h-2.5 text-[#4A5C6A]" />
                       <span>Run Review</span>
                     </button>
                   </div>
@@ -348,7 +348,7 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
 
                 {/* State 3: Explainable Issue Card (After Review Runs) */}
                 {!isLoading && hasRunReview && !isAccepted && (
-                  <div className="mt-2.5 p-2.5 rounded-xl bg-white border border-[#E8DFD0] space-y-2 shadow-2xs text-left animate-in fade-in zoom-in-95 duration-150">
+                  <div className="mt-2.5 p-2.5 rounded-xl bg-white border border-[#CCD0CE] space-y-2 shadow-2xs text-left animate-in fade-in zoom-in-95 duration-150">
                     {/* High Severity Badge + Score Impact */}
                     <div className="flex items-center justify-between">
                       <span className="bg-[#C53030] text-white text-[9px] font-bold px-1.5 py-0.2 rounded uppercase tracking-wider">
@@ -361,7 +361,7 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
                     </div>
 
                     {/* Issue Title */}
-                    <p className="text-[11px] font-bold text-[#242820] leading-tight">
+                    <p className="text-[11px] font-bold text-[#06141B] leading-tight">
                       Unsupported performance claim
                     </p>
 
@@ -370,7 +370,7 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
                       <div className="text-[8px] font-mono font-bold text-[#4B5563] uppercase tracking-wider">
                         WHY
                       </div>
-                      <p className="text-[#242820] leading-snug">
+                      <p className="text-[#06141B] leading-snug">
                         Superlative claim with no linked evidence
                       </p>
                     </div>
@@ -380,7 +380,7 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
                       <span className="text-[8px] font-mono font-bold text-[#4B5563] uppercase tracking-wider">
                         RULE
                       </span>
-                      <span className="font-mono text-[9px] font-semibold text-[#123B2F] bg-[#EAE5DA] px-1.5 py-0.2 rounded">
+                      <span className="font-mono text-[9px] font-semibold text-[#11212D] bg-[#EAE5DA] px-1.5 py-0.2 rounded">
                         BR-014 v1
                       </span>
                     </div>
@@ -406,7 +406,7 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
                         <button
                           type="button"
                           onClick={handleApplyFix}
-                          className="px-2.5 py-1 text-[9px] font-semibold text-white bg-[#123B2F] hover:bg-[#1A4C3E] rounded transition-colors shadow-2xs cursor-pointer flex items-center gap-1 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#F47745] focus-visible:outline-none"
+                          className="px-2.5 py-1 text-[9px] font-semibold text-white bg-[#11212D] hover:bg-[#253745] rounded transition-colors shadow-2xs cursor-pointer flex items-center gap-1 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#4A5C6A] focus-visible:outline-none"
                         >
                           <span>Apply Fix</span>
                           <Check aria-hidden="true" className="w-2.5 h-2.5" />
@@ -422,7 +422,7 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
                     <div className="w-7 h-7 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
                       <Check aria-hidden="true" className="w-4 h-4 stroke-[2.5]" />
                     </div>
-                    <div className="text-xs font-bold text-[#123B2F]">
+                    <div className="text-xs font-bold text-[#11212D]">
                       Issue Resolved
                     </div>
                     <p className="text-[10px] text-[#3A4E3D]">
@@ -431,7 +431,7 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
                     <button
                       type="button"
                       onClick={handleReset}
-                      className="text-[9px] font-mono text-[#123B2F] underline hover:text-[#C85A32] cursor-pointer pt-1 flex items-center justify-center gap-1 mx-auto focus-visible:ring-2 focus-visible:ring-[#F47745] focus-visible:outline-none rounded"
+                      className="text-[9px] font-mono text-[#11212D] underline hover:text-[#C85A32] cursor-pointer pt-1 flex items-center justify-center gap-1 mx-auto focus-visible:ring-2 focus-visible:ring-[#4A5C6A] focus-visible:outline-none rounded"
                     >
                       <RotateCcw aria-hidden="true" className="w-2.5 h-2.5" />
                       <span>Reset demo</span>
@@ -441,7 +441,7 @@ export function HeroDashboardMockup({ onAcceptFix }: HeroDashboardMockupProps) {
               </div>
 
               {/* Compliance Footer Status */}
-              <div className="pt-2 border-t border-[#E8DFD0] text-[9px] text-[#7A8274] flex items-center justify-between select-none">
+              <div className="pt-2 border-t border-[#CCD0CE] text-[9px] text-[#4A5C6A] flex items-center justify-between select-none">
                 <span>Policy: Marketing Codex</span>
                 <span className="text-emerald-700 font-medium">100% Traceable</span>
               </div>

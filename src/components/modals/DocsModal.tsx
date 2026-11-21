@@ -18,18 +18,18 @@ export function DocsModal({ isOpen, onClose }: DocsModalProps) {
       aria-modal="true"
       aria-labelledby="docs-title"
     >
-      <div className="bg-[#FAF6EF] border border-[#E8DFD0] rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative animate-in fade-in zoom-in-95 my-6 max-h-[90vh] flex flex-col">
+      <div className="bg-[#E5E9E9] border border-[#CCD0CE] rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative animate-in fade-in zoom-in-95 my-6 max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#E8DFD0] pb-4 shrink-0">
+        <div className="flex items-center justify-between border-b border-[#CCD0CE] pb-4 shrink-0">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-[#174C3B] text-white flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-[#253745] text-white flex items-center justify-center">
               <BookOpen className="w-4 h-4" />
             </div>
             <div>
-              <h3 id="docs-title" className="text-xl font-bold text-[#242820] font-inter">
+              <h3 id="docs-title" className="text-xl font-bold text-[#06141B] font-inter">
                 Markwise Enterprise Documentation
               </h3>
-              <p className="text-xs text-[#545B4E]">
+              <p className="text-xs text-[#4A5C6A]">
                 Architecture, Living Rule Schemas, and CI/CD Integrations
               </p>
             </div>
@@ -37,7 +37,7 @@ export function DocsModal({ isOpen, onClose }: DocsModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#7A8274] hover:text-[#242820] hover:bg-[#E8DFD0]/40 transition-colors"
+            className="p-1.5 rounded-lg text-[#4A5C6A] hover:text-[#06141B] hover:bg-[#CCD0CE]/40 transition-colors"
             aria-label="Close documentation"
           >
             <X className="w-5 h-5" />
@@ -45,14 +45,14 @@ export function DocsModal({ isOpen, onClose }: DocsModalProps) {
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex items-center gap-2 pt-4 border-b border-[#E8DFD0] shrink-0">
+        <div className="flex items-center gap-2 pt-4 border-b border-[#CCD0CE] shrink-0">
           <button
             type="button"
             onClick={() => setActiveTab('architecture')}
             className={`pb-2.5 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
               activeTab === 'architecture'
-                ? 'border-[#174C3B] text-[#174C3B]'
-                : 'border-transparent text-[#7A8274] hover:text-[#242820]'
+                ? 'border-[#253745] text-[#253745]'
+                : 'border-transparent text-[#4A5C6A] hover:text-[#06141B]'
             }`}
           >
             The 10-Step Loop
@@ -62,8 +62,8 @@ export function DocsModal({ isOpen, onClose }: DocsModalProps) {
             onClick={() => setActiveTab('rules')}
             className={`pb-2.5 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
               activeTab === 'rules'
-                ? 'border-[#174C3B] text-[#174C3B]'
-                : 'border-transparent text-[#7A8274] hover:text-[#242820]'
+                ? 'border-[#253745] text-[#253745]'
+                : 'border-transparent text-[#4A5C6A] hover:text-[#06141B]'
             }`}
           >
             Living Rule Syntax
@@ -73,8 +73,8 @@ export function DocsModal({ isOpen, onClose }: DocsModalProps) {
             onClick={() => setActiveTab('api')}
             className={`pb-2.5 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
               activeTab === 'api'
-                ? 'border-[#174C3B] text-[#174C3B]'
-                : 'border-transparent text-[#7A8274] hover:text-[#242820]'
+                ? 'border-[#253745] text-[#253745]'
+                : 'border-transparent text-[#4A5C6A] hover:text-[#06141B]'
             }`}
           >
             API & CI/CD
@@ -82,30 +82,30 @@ export function DocsModal({ isOpen, onClose }: DocsModalProps) {
         </div>
 
         {/* Content Body */}
-        <div className="overflow-y-auto py-5 space-y-4 text-xs sm:text-sm text-[#545B4E] leading-relaxed pr-1">
+        <div className="overflow-y-auto py-5 space-y-4 text-xs sm:text-sm text-[#4A5C6A] leading-relaxed pr-1">
           {activeTab === 'architecture' && (
             <div className="space-y-4">
-              <h4 className="font-bold text-[#242820] text-base">
+              <h4 className="font-bold text-[#06141B] text-base">
                 How Markwise Unifies AI Verification & Human Judgment
               </h4>
               <p>
                 Traditional brand guidelines fail because they are static documents disconnected from production workflows. Markwise implements a closed-loop pipeline where:
               </p>
-              <div className="bg-white p-4 rounded-xl border border-[#E8DFD0] space-y-2">
-                <div className="flex items-center gap-2 font-semibold text-[#174C3B]">
-                  <span className="w-2 h-2 rounded-full bg-[#174C3B]" />
+              <div className="bg-white p-4 rounded-xl border border-[#CCD0CE] space-y-2">
+                <div className="flex items-center gap-2 font-semibold text-[#253745]">
+                  <span className="w-2 h-2 rounded-full bg-[#253745]" />
                   <span>Autonomous AI Processing (Steps 2, 3, 5, 7, 8, 9)</span>
                 </div>
-                <p className="text-xs text-[#545B4E]">
+                <p className="text-xs text-[#4A5C6A]">
                   Handles high-throughput semantic evaluation, cross-referencing claims against evidence indices, generating causal explanations, and monitoring live digital footprints.
                 </p>
               </div>
-              <div className="bg-white p-4 rounded-xl border border-[#E8DFD0] space-y-2">
-                <div className="flex items-center gap-2 font-semibold text-[#F47745]">
-                  <span className="w-2 h-2 rounded-full bg-[#F47745]" />
+              <div className="bg-white p-4 rounded-xl border border-[#CCD0CE] space-y-2">
+                <div className="flex items-center gap-2 font-semibold text-[#4A5C6A]">
+                  <span className="w-2 h-2 rounded-full bg-[#4A5C6A]" />
                   <span>Human Strategic Governance (Steps 1, 4, 6, 10)</span>
                 </div>
-                <p className="text-xs text-[#545B4E]">
+                <p className="text-xs text-[#4A5C6A]">
                   Creators author content, brand editors approve nuanced phrasing, legal sign-offs apply cryptographic locks, and policy leads version company-wide standards.
                 </p>
               </div>
@@ -114,13 +114,13 @@ export function DocsModal({ isOpen, onClose }: DocsModalProps) {
 
           {activeTab === 'rules' && (
             <div className="space-y-3">
-              <h4 className="font-bold text-[#242820] text-base">
+              <h4 className="font-bold text-[#06141B] text-base">
                 Living Rule Definition (YAML Specification)
               </h4>
               <p>
                 Rules are stored in version control (Git-compatible) and evolve as brand stewards approve or reject edge cases:
               </p>
-              <pre className="p-4 bg-[#242820] text-[#F7F2E8] rounded-xl font-mono text-xs overflow-x-auto leading-normal">
+              <pre className="p-4 bg-[#06141B] text-[#F2F4F4] rounded-xl font-mono text-xs overflow-x-auto leading-normal">
 {`rule_id: FIN-08
 version: 2.4
 title: "Deposit Insurance & Partner Bank Pass-Through"
@@ -145,13 +145,13 @@ evolution_log:
 
           {activeTab === 'api' && (
             <div className="space-y-3">
-              <h4 className="font-bold text-[#242820] text-base">
+              <h4 className="font-bold text-[#06141B] text-base">
                 CI/CD Webhook & Pre-Publish Verification
               </h4>
               <p>
                 Block unverified content before it hits production with the Markwise CLI or REST API:
               </p>
-              <pre className="p-4 bg-[#242820] text-[#F7F2E8] rounded-xl font-mono text-xs overflow-x-auto leading-normal">
+              <pre className="p-4 bg-[#06141B] text-[#F2F4F4] rounded-xl font-mono text-xs overflow-x-auto leading-normal">
 {`# Pre-publish GitHub Action check
 curl -X POST https://api.markwise.com/v1/verify \\
   -H "Authorization: Bearer $MARKWISE_API_KEY" \\
@@ -170,14 +170,14 @@ curl -X POST https://api.markwise.com/v1/verify \\
         </div>
 
         {/* Footer */}
-        <div className="pt-4 border-t border-[#E8DFD0] flex items-center justify-between shrink-0">
-          <span className="text-xs text-[#7A8274]">
+        <div className="pt-4 border-t border-[#CCD0CE] flex items-center justify-between shrink-0">
+          <span className="text-xs text-[#4A5C6A]">
             Markwise SDK v3.8.2 · Enterprise OpenAPI Spec
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-white bg-[#174C3B] hover:bg-[#0e3025] rounded-lg transition-colors cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold text-white bg-[#253745] hover:bg-[#06141B] rounded-lg transition-colors cursor-pointer"
           >
             Close Viewer
           </button>

@@ -23,6 +23,7 @@ import {
   ExternalLink,
   Brain,
   Check,
+  Scale,
 } from 'lucide-react';
 import { createRule, deleteRule, type CreateRuleInput } from '@/app/actions/rules';
 import {
@@ -30,6 +31,8 @@ import {
   type PromoteIssueContext,
   type PromotedRuleOutcome,
 } from '@/components/dashboard/PromoteRuleModal';
+import { RulebookPacksPanel } from '@/components/dashboard/RulebookPacksPanel';
+import { INDUSTRY_RULEBOOK_PACKS } from '@/lib/rulebook-packs';
 import {
   Dialog,
   DialogTrigger,
@@ -92,7 +95,7 @@ export function RuleList({
   const [rules, setRules] = useState<RuleItem[]>(initialRules);
   const [corrections, setCorrections] =
     useState<CorrectionMemoryItem[]>(initialCorrections);
-  const [activeTab, setActiveTab] = useState<'RULES' | 'MEMORY'>('RULES');
+  const [activeTab, setActiveTab] = useState<'RULES' | 'MEMORY' | 'PACKS'>('RULES');
   const [search, setSearch] = useState('');
   const [severityFilter, setSeverityFilter] = useState<string>('ALL');
   const [memoryFilter, setMemoryFilter] = useState<'ALL' | 'UNPROMOTED' | 'CODIFIED'>('ALL');
@@ -288,6 +291,32 @@ export function RuleList({
     router.refresh();
   };
 
+  const handlePackInstalled = (
+    installedRules: RuleItem[],
+    packName: string,
+    skippedCount: number
+  ) => {
+    if (installedRules.length > 0) {
+      setRules((prev) => {
+        const existingIds = new Set(prev.map((r) => r.id));
+        const deduped = installedRules.filter((r) => !existingIds.has(r.id));
+        return [...deduped, ...prev];
+      });
+    }
+    if (installedRules.length > 0) {
+      setBannerMessage(
+        `Installed ${installedRules.length} versioned rule${
+          installedRules.length === 1 ? '' : 's'
+        } from "${packName}"${
+          skippedCount > 0 ? ` (${skippedCount} already active)` : ''
+        }.`
+      );
+    } else {
+      setBannerMessage(`All rules from "${packName}" are already active in your workspace.`);
+    }
+    router.refresh();
+  };
+
   const filteredRules = rules.filter((rule) => {
     const q = search.toLowerCase();
     const matchesSearch =
@@ -349,7 +378,7 @@ export function RuleList({
           <DialogTrigger asChild>
             <button
               type="button"
-              className="px-5 py-2.5 text-xs font-semibold rounded-xl bg-[#123B2F] dark:bg-emerald-500 hover:bg-[#1A4C3E] dark:hover:bg-emerald-400 text-white dark:text-gray-950 shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 shrink-0"
+              className="px-5 py-2.5 text-xs font-semibold rounded-xl bg-[#11212D] dark:bg-emerald-500 hover:bg-[#253745] dark:hover:bg-emerald-400 text-white dark:text-gray-950 shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 shrink-0"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
               <span>Create Rule</span>
@@ -382,7 +411,7 @@ export function RuleList({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Prohibited Absolute Security Claims"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-[#123B2F] dark:focus:ring-emerald-400 transition-colors"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-[#11212D] dark:focus:ring-emerald-400 transition-colors"
                 />
               </div>
 
@@ -394,7 +423,7 @@ export function RuleList({
                   <select
                     value={severity}
                     onChange={(e) => setSeverity(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[#123B2F] dark:focus:ring-emerald-400 cursor-pointer"
+                    className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[#11212D] dark:focus:ring-emerald-400 cursor-pointer"
                   >
                     <option value="HIGH">HIGH (Blocking)</option>
                     <option value="MEDIUM">MEDIUM (Warning)</option>
@@ -409,7 +438,7 @@ export function RuleList({
                   <select
                     value={type}
                     onChange={(e) => setType(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[#123B2F] dark:focus:ring-emerald-400 cursor-pointer"
+                    className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[#11212D] dark:focus:ring-emerald-400 cursor-pointer"
                   >
                     <option value="TERMINOLOGY">Terminology</option>
                     <option value="LEGAL">Legal Compliance</option>
@@ -429,7 +458,7 @@ export function RuleList({
                   value={definition}
                   onChange={(e) => setDefinition(e.target.value)}
                   placeholder="Explain exactly what is prohibited, why it matters, and how to fix it..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-[#123B2F] dark:focus:ring-emerald-400 transition-colors resize-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-[#11212D] dark:focus:ring-emerald-400 transition-colors resize-none"
                 />
               </div>
 
@@ -445,7 +474,7 @@ export function RuleList({
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="px-5 py-2 rounded-xl bg-[#123B2F] dark:bg-emerald-500 hover:bg-[#1A4C3E] dark:hover:bg-emerald-400 text-white dark:text-gray-950 text-xs font-semibold shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                  className="px-5 py-2 rounded-xl bg-[#11212D] dark:bg-emerald-500 hover:bg-[#253745] dark:hover:bg-emerald-400 text-white dark:text-gray-950 text-xs font-semibold shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                 >
                   {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>{isPending ? 'Saving...' : 'Save Rule'}</span>
@@ -464,7 +493,7 @@ export function RuleList({
             onClick={() => setActiveTab('RULES')}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
               activeTab === 'RULES'
-                ? 'bg-[#123B2F] dark:bg-emerald-500 text-white dark:text-gray-950 shadow-xs'
+                ? 'bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 shadow-xs'
                 : 'text-[var(--text-muted)] hover:text-[var(--text)]'
             }`}
           >
@@ -477,7 +506,7 @@ export function RuleList({
             onClick={() => setActiveTab('MEMORY')}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
               activeTab === 'MEMORY'
-                ? 'bg-[#123B2F] dark:bg-emerald-500 text-white dark:text-gray-950 shadow-xs'
+                ? 'bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 shadow-xs'
                 : 'text-[var(--text-muted)] hover:text-[var(--text)]'
             }`}
           >
@@ -488,12 +517,25 @@ export function RuleList({
                 className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
                   activeTab === 'MEMORY'
                     ? 'bg-white/20 text-white dark:bg-gray-950/20 dark:text-gray-950'
-                    : 'bg-[#F47745]/15 text-[#F47745]'
+                    : 'bg-[#4A5C6A]/15 text-[#4A5C6A]'
                 }`}
               >
                 {unpromotedCount} Ready
               </span>
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('PACKS')}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              activeTab === 'PACKS'
+                ? 'bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 shadow-xs'
+                : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+            }`}
+          >
+            <Scale className="w-3.5 h-3.5" />
+            <span>Industry Rulebooks ({INDUSTRY_RULEBOOK_PACKS.length} Packs)</span>
           </button>
         </div>
 
@@ -540,65 +582,67 @@ export function RuleList({
         </div>
       )}
 
-      {/* 2. Filters & Search Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={
-              activeTab === 'RULES'
-                ? 'Search rules by keyword, category, or definition...'
-                : 'Search accepted fixes, phrases, or drafts...'
-            }
-            className="w-full pl-10 pr-4 py-2 text-xs rounded-xl bg-[var(--card)] border border-[var(--border)] text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-[#123B2F] dark:focus:ring-emerald-400 transition-all shadow-2xs"
-          />
-        </div>
+      {/* 2. Filters & Search Bar (for Rules and Correction Memory tabs) */}
+      {activeTab !== 'PACKS' && (
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div className="relative flex-1 max-w-md">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={
+                activeTab === 'RULES'
+                  ? 'Search rules by keyword, category, or definition...'
+                  : 'Search accepted fixes, phrases, or drafts...'
+              }
+              className="w-full pl-10 pr-4 py-2 text-xs rounded-xl bg-[var(--card)] border border-[var(--border)] text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-[#11212D] dark:focus:ring-emerald-400 transition-all shadow-2xs"
+            />
+          </div>
 
-        {activeTab === 'RULES' ? (
-          <div className="flex items-center gap-1.5 p-1 bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xs">
-            {['ALL', 'HIGH', 'MEDIUM', 'LOW'].map((tier) => (
-              <button
-                key={tier}
-                type="button"
-                onClick={() => setSeverityFilter(tier)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                  severityFilter === tier
-                    ? 'bg-[#123B2F] dark:bg-emerald-500 text-white dark:text-gray-950 shadow-xs'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-                }`}
-              >
-                {tier}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <div className="flex items-center gap-1.5 p-1 bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xs">
-            {(
-              [
-                { id: 'ALL', label: `All (${corrections.length})` },
-                { id: 'UNPROMOTED', label: `Ready to Promote (${unpromotedCount})` },
-                { id: 'CODIFIED', label: `Codified (${codifiedCount})` },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setMemoryFilter(opt.id)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                  memoryFilter === opt.id
-                    ? 'bg-[#123B2F] dark:bg-emerald-500 text-white dark:text-gray-950 shadow-xs'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+          {activeTab === 'RULES' ? (
+            <div className="flex items-center gap-1.5 p-1 bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xs">
+              {['ALL', 'HIGH', 'MEDIUM', 'LOW'].map((tier) => (
+                <button
+                  key={tier}
+                  type="button"
+                  onClick={() => setSeverityFilter(tier)}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                    severityFilter === tier
+                      ? 'bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 shadow-xs'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {tier}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="flex items-center gap-1.5 p-1 bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xs">
+              {(
+                [
+                  { id: 'ALL', label: `All (${corrections.length})` },
+                  { id: 'UNPROMOTED', label: `Ready to Promote (${unpromotedCount})` },
+                  { id: 'CODIFIED', label: `Codified (${codifiedCount})` },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setMemoryFilter(opt.id)}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                    memoryFilter === opt.id
+                      ? 'bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 shadow-xs'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* 3A. Active Brand Rules View */}
       {activeTab === 'RULES' && (
@@ -657,7 +701,7 @@ export function RuleList({
                           onClick={() => toggleRuleHistory(rule.id)}
                           className={`inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-md border transition-colors cursor-pointer shrink-0 ${
                             isHistoryOpen
-                              ? 'bg-[#123B2F] dark:bg-emerald-500 text-white dark:text-gray-950 border-transparent'
+                              ? 'bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 border-transparent'
                               : 'bg-[var(--background)] text-[var(--text-muted)] hover:text-[var(--text)] border-[var(--border)]'
                           }`}
                           title="Inspect version history audit trail"
@@ -673,7 +717,7 @@ export function RuleList({
                       </div>
 
                       {/* Title */}
-                      <h3 className="text-base font-bold text-[var(--text)] font-serif group-hover:text-[#123B2F] dark:group-hover:text-emerald-400 transition-colors">
+                      <h3 className="text-base font-bold text-[var(--text)] font-serif group-hover:text-[#11212D] dark:group-hover:text-emerald-400 transition-colors">
                         {rule.title}
                       </h3>
 
@@ -816,12 +860,32 @@ export function RuleList({
                 <h3 className="text-base font-bold text-[var(--text)] font-serif">
                   No brand rules found
                 </h3>
-                <p className="text-xs text-[var(--text-muted)] mt-1 max-w-sm mx-auto">
+                <p className="text-xs text-[var(--text-muted)] mt-1 max-w-md mx-auto">
                   {search
                     ? `No rules matched your search query "${search}".`
-                    : 'Get started by creating your organization’s first brand rule, or promote an accepted fix from Correction Memory.'}
+                    : 'Create your first custom rule manually, promote an accepted fix, or install a curated Industry Compliance Rulebook Pack in 1 click.'}
                 </p>
               </div>
+              {!search && (
+                <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('PACKS')}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#11212D] dark:bg-emerald-500 hover:bg-[#253745] dark:hover:bg-emerald-400 text-white dark:text-gray-950 text-xs font-bold shadow-sm transition-all cursor-pointer"
+                  >
+                    <Scale className="w-3.5 h-3.5" />
+                    <span>Browse Industry Rulebooks (4 Packs)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsDialogOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--card)] text-xs font-semibold text-[var(--text)] cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Create Custom Rule</span>
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </>
@@ -832,7 +896,7 @@ export function RuleList({
         <div className="space-y-4">
           <div className="p-4 sm:p-5 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#123B2F] text-emerald-300 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-[#11212D] text-emerald-300 flex items-center justify-center shrink-0">
                 <Brain className="w-4 h-4" />
               </div>
               <div>
@@ -871,7 +935,7 @@ export function RuleList({
               <div>
                 <Link
                   href="/dashboard/review"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#123B2F] dark:bg-emerald-500 text-white dark:text-gray-950 text-xs font-semibold shadow-sm hover:opacity-90"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 text-xs font-semibold shadow-sm hover:opacity-90"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   Go to Content Review
@@ -918,7 +982,7 @@ export function RuleList({
                             Codified
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#F47745]/10 text-[#C84A1E] dark:text-[#F47745] border border-[#F47745]/25">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#4A5C6A]/10 text-[#C84A1E] dark:text-[#4A5C6A] border border-[#4A5C6A]/25">
                             Ready to Promote
                           </span>
                         )}
@@ -986,7 +1050,7 @@ export function RuleList({
                               draftTitle: item.draftTitle,
                             })
                           }
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#123B2F] dark:bg-emerald-500 hover:bg-[#1A4C3E] dark:hover:bg-emerald-400 text-white dark:text-gray-950 text-xs font-bold shadow-xs transition-all cursor-pointer active:scale-95"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#11212D] dark:bg-emerald-500 hover:bg-[#253745] dark:hover:bg-emerald-400 text-white dark:text-gray-950 text-xs font-bold shadow-xs transition-all cursor-pointer active:scale-95"
                         >
                           <GitBranch className="w-3.5 h-3.5" />
                           <span>Promote to Brand Rule</span>
@@ -999,6 +1063,14 @@ export function RuleList({
             </div>
           )}
         </div>
+      )}
+
+      {/* 3C. Opt-In Industry Compliance Rulebook Packs View */}
+      {activeTab === 'PACKS' && (
+        <RulebookPacksPanel
+          existingRules={rules}
+          onPackInstalled={handlePackInstalled}
+        />
       )}
 
       {/* Closed-Loop Promotion Modal */}

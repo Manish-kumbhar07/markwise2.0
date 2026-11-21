@@ -53,6 +53,9 @@ export interface OverviewData {
   brandHealthScore: number | null;
   rulesCount: number;
   factsCount: number;
+  expiredFactsCount?: number;
+  expiringFactsCount?: number;
+  driftedDraftsCount?: number;
   contentsCount: number;
   pendingApprovalsCount: number;
   activeTasks: ActiveTask[];
@@ -66,12 +69,17 @@ export function OverviewView({ data }: { data: OverviewData }) {
     brandHealthScore,
     rulesCount,
     factsCount,
+    expiredFactsCount = 0,
+    expiringFactsCount = 0,
+    driftedDraftsCount = 0,
     contentsCount,
     pendingApprovalsCount,
     activeTasks,
     recentActivities,
     weeklyHealthData,
   } = data;
+
+  const hasFreshnessAlert = expiredFactsCount > 0 || expiringFactsCount > 0;
 
   return (
     <div className="space-y-8">
@@ -93,7 +101,7 @@ export function OverviewView({ data }: { data: OverviewData }) {
         <div className="flex items-center gap-3">
           <Link
             href="/dashboard/review"
-            className="px-4 py-2 text-xs font-semibold rounded-xl bg-[#123B2F] dark:bg-emerald-500 hover:bg-[#1A4C3E] dark:hover:bg-emerald-400 text-white dark:text-gray-950 shadow-sm transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+            className="px-4 py-2 text-xs font-semibold rounded-xl bg-[#11212D] dark:bg-emerald-500 hover:bg-[#253745] dark:hover:bg-emerald-400 text-white dark:text-gray-950 shadow-sm transition-all flex items-center gap-2 cursor-pointer active:scale-95"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Scan New Draft</span>
@@ -186,12 +194,28 @@ export function OverviewView({ data }: { data: OverviewData }) {
             </div>
             <div className="mt-3 flex items-baseline gap-2">
               <span className="text-3xl font-bold text-[var(--text)]">{factsCount}</span>
-              <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                {factsCount === 0 ? 'None yet' : 'Verified'}
+              <span
+                className={`text-xs font-semibold ${
+                  expiredFactsCount > 0
+                    ? 'text-rose-600 dark:text-rose-400'
+                    : expiringFactsCount > 0
+                    ? 'text-amber-600 dark:text-amber-400'
+                    : 'text-emerald-600 dark:text-emerald-400'
+                }`}
+              >
+                {factsCount === 0
+                  ? 'None yet'
+                  : expiredFactsCount > 0
+                  ? `${expiredFactsCount} Expired`
+                  : expiringFactsCount > 0
+                  ? `${expiringFactsCount} Expiring`
+                  : 'Verified'}
               </span>
             </div>
             <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-              Approved evidence and citations
+              {driftedDraftsCount > 0
+                ? `${driftedDraftsCount} draft${driftedDraftsCount === 1 ? '' : 's'} impacted by stale proof`
+                : 'Approved evidence and citations'}
             </p>
           </motion.div>
         </Link>
@@ -222,6 +246,63 @@ export function OverviewView({ data }: { data: OverviewData }) {
           </motion.div>
         </Link>
       </div>
+
+      {/* Automated Evidence Freshness & Drift Alert Strip (only shown when stale/expiring facts exist) */}
+      {hasFreshnessAlert && (
+        <div
+          className={`p-4 sm:p-5 rounded-3xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+            expiredFactsCount > 0
+              ? 'bg-rose-500/8 border-rose-500/25'
+              : 'bg-amber-500/8 border-amber-500/25'
+          }`}
+        >
+          <div className="flex items-start gap-3">
+            <div
+              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                expiredFactsCount > 0
+                  ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                  : 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
+              }`}
+            >
+              <AlertTriangle className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="text-xs sm:text-sm font-bold text-[var(--text)]">
+                Evidence Freshness &amp; Drift Alert
+              </h3>
+              <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                {expiredFactsCount > 0 && (
+                  <>
+                    <strong className="text-rose-600 dark:text-rose-400">
+                      {expiredFactsCount} expired Fact Vault anchor
+                      {expiredFactsCount === 1 ? '' : 's'}
+                    </strong>
+                    {expiringFactsCount > 0 ? ' and ' : ''}
+                  </>
+                )}
+                {expiringFactsCount > 0 && (
+                  <strong className="text-amber-700 dark:text-amber-400">
+                    {expiringFactsCount} expiring within 30 days
+                  </strong>
+                )}
+                {driftedDraftsCount > 0
+                  ? ` — affecting ${driftedDraftsCount} saved draft${
+                      driftedDraftsCount === 1 ? '' : 's'
+                    }.`
+                  : '.'}
+              </p>
+            </div>
+          </div>
+
+          <Link
+            href="/dashboard/facts"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 text-xs font-bold shadow-xs hover:opacity-90 transition-opacity shrink-0 self-start sm:self-center"
+          >
+            <span>Renew in Fact Vault</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+      )}
 
       {/* 3. Main Chart: Real Per-Draft Compliance Breakdown */}
       <motion.div
@@ -272,7 +353,7 @@ export function OverviewView({ data }: { data: OverviewData }) {
 
             <Link
               href="/dashboard/review"
-              className="text-xs font-semibold text-[#123B2F] dark:text-emerald-400 hover:underline flex items-center gap-1"
+              className="text-xs font-semibold text-[#11212D] dark:text-emerald-400 hover:underline flex items-center gap-1"
             >
               <span>View all</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -308,7 +389,7 @@ export function OverviewView({ data }: { data: OverviewData }) {
                         </span>
                       )}
                     </div>
-                    <h4 className="text-xs sm:text-sm font-semibold text-[var(--text)] group-hover:text-[#123B2F] dark:group-hover:text-emerald-400 transition-colors line-clamp-1">
+                    <h4 className="text-xs sm:text-sm font-semibold text-[var(--text)] group-hover:text-[#11212D] dark:group-hover:text-emerald-400 transition-colors line-clamp-1">
                       {task.title}
                     </h4>
                     <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
@@ -383,7 +464,7 @@ export function OverviewView({ data }: { data: OverviewData }) {
                   key={act.id}
                   className="flex items-start gap-3.5 p-3 rounded-2xl hover:bg-[var(--background)]/60 transition-colors"
                 >
-                  <div className="mt-0.5 w-7 h-7 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-center text-[#123B2F] dark:text-emerald-400 shrink-0">
+                  <div className="mt-0.5 w-7 h-7 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-center text-[#11212D] dark:text-emerald-400 shrink-0">
                     {act.type === 'RULE_UPDATED' && <BookOpen className="w-3.5 h-3.5" />}
                     {act.type === 'CLAIM_ANCHORED' && <Database className="w-3.5 h-3.5" />}
                     {act.type === 'DIFF_APPROVED' && <ShieldCheck className="w-3.5 h-3.5" />}
@@ -402,7 +483,7 @@ export function OverviewView({ data }: { data: OverviewData }) {
                     <p className="text-[11px] text-[var(--text-muted)] mt-0.5 line-clamp-1">
                       {act.description}
                     </p>
-                    <span className="inline-block mt-1 text-[10px] font-medium text-[#123B2F] dark:text-emerald-400">
+                    <span className="inline-block mt-1 text-[10px] font-medium text-[#11212D] dark:text-emerald-400">
                       By {act.actor}
                     </span>
                   </div>

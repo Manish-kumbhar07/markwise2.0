@@ -163,7 +163,7 @@ export default function HowItWorksPage() {
   return (
     <div className="min-h-screen bg-brand-ivory dark:bg-brand-forest text-brand-ink dark:text-brand-ivory transition-colors duration-300 font-inter selection:bg-brand-coral/20 selection:text-brand-forest-light">
       {/* Top Header Bar */}
-      <header className="border-b border-brand-border dark:border-[#235A4A] bg-brand-cream/90 dark:bg-brand-forest-dark/90 backdrop-blur-md sticky top-0 z-40">
+      <header className="border-b border-brand-border dark:border-[#253745] bg-brand-cream/90 dark:bg-brand-forest-dark/90 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
@@ -173,7 +173,7 @@ export default function HowItWorksPage() {
               <ArrowLeft aria-hidden="true" className="w-3.5 h-3.5" />
               <span>Back to Home</span>
             </Link>
-            <span className="text-brand-border dark:text-[#235A4A]" aria-hidden="true">|</span>
+            <span className="text-brand-border dark:text-[#253745]" aria-hidden="true">|</span>
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-full bg-brand-forest dark:bg-white text-white dark:text-brand-forest flex items-center justify-center text-xs shadow-2xs">
                 <Workflow aria-hidden="true" className="w-3.5 h-3.5 text-brand-coral" />
@@ -229,7 +229,7 @@ export default function HowItWorksPage() {
               <User aria-hidden="true" className="w-3.5 h-3.5" />
               <span>Coral Orange: 4 Human Strategic Gates</span>
             </div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-cream dark:bg-white/5 border border-brand-border dark:border-[#235A4A] text-brand-subtle dark:text-zinc-400 text-xs font-mono">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-cream dark:bg-white/5 border border-brand-border dark:border-[#253745] text-brand-subtle dark:text-zinc-400 text-xs font-mono">
               <Check aria-hidden="true" className="w-3.5 h-3.5 text-emerald-600" />
               <span>Zero Drift · 100% Cryptographic Audit</span>
             </div>
@@ -247,7 +247,7 @@ export default function HowItWorksPage() {
             </span>
           </div>
 
-          <div className="bg-white dark:bg-brand-forest-dark/70 rounded-2xl border border-brand-border dark:border-[#235A4A] p-4 sm:p-6 shadow-xs overflow-x-auto">
+          <div className="bg-white dark:bg-brand-forest-dark/70 rounded-2xl border border-brand-border dark:border-[#253745] p-4 sm:p-6 shadow-xs overflow-x-auto">
             <div className="min-w-[840px] flex items-center justify-between">
               {LOOP_STEPS.map((step, idx) => {
                 const isSelected = activeStepIndex === idx;
@@ -289,7 +289,7 @@ export default function HowItWorksPage() {
                       </span>
                     </button>
                     {idx < LOOP_STEPS.length - 1 && (
-                      <div className="w-4 sm:w-6 h-[2px] bg-brand-border dark:bg-[#235A4A] mx-1 shrink-0 self-center mb-6" />
+                      <div className="w-4 sm:w-6 h-[2px] bg-brand-border dark:bg-[#253745] mx-1 shrink-0 self-center mb-6" />
                     )}
                   </div>
                 );
@@ -298,8 +298,8 @@ export default function HowItWorksPage() {
           </div>
 
           {/* Active Step Spotlight Panel */}
-          <div className="bg-brand-cream dark:bg-brand-forest-dark/80 rounded-2xl border-2 border-brand-border dark:border-[#235A4A] p-6 sm:p-8 shadow-xs space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-brand-border dark:border-[#235A4A]">
+          <div className="bg-brand-cream dark:bg-brand-forest-dark/80 rounded-2xl border-2 border-brand-border dark:border-[#253745] p-6 sm:p-8 shadow-xs space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-brand-border dark:border-[#253745]">
               <div className="flex items-center gap-3">
                 <div
                   className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-sm shrink-0 ${
@@ -328,7 +328,7 @@ export default function HowItWorksPage() {
                 >
                   {isActiveAI ? 'Autonomous AI Step' : 'Human Strategic Gate'}
                 </span>
-                <span className="text-xs text-brand-subtle dark:text-zinc-400 font-mono bg-white dark:bg-white/10 px-2.5 py-1 rounded-full border border-brand-border dark:border-[#235A4A]">
+                <span className="text-xs text-brand-subtle dark:text-zinc-400 font-mono bg-white dark:bg-white/10 px-2.5 py-1 rounded-full border border-brand-border dark:border-[#253745]">
                   {activeStep.latency}
                 </span>
               </div>
@@ -354,7 +354,7 @@ export default function HowItWorksPage() {
 
             {/* Technical Payloads Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-4 rounded-xl bg-white dark:bg-white/5 border border-brand-border dark:border-[#235A4A] space-y-1">
+              <div className="p-4 rounded-xl bg-white dark:bg-white/5 border border-brand-border dark:border-[#253745] space-y-1">
                 <span className="text-[10px] font-mono uppercase font-bold text-brand-subtle block">
                   Input Contract
                 </span>
@@ -362,7 +362,7 @@ export default function HowItWorksPage() {
                   {activeStep.input}
                 </p>
               </div>
-              <div className="p-4 rounded-xl bg-white dark:bg-white/5 border border-brand-border dark:border-[#235A4A] space-y-1">
+              <div className="p-4 rounded-xl bg-white dark:bg-white/5 border border-brand-border dark:border-[#253745] space-y-1">
                 <span className="text-[10px] font-mono uppercase font-bold text-brand-subtle block">
                   Output Artifact
                 </span>
@@ -393,7 +393,7 @@ export default function HowItWorksPage() {
               <button
                 type="button"
                 onClick={() => setActiveStepIndex((prev) => (prev > 0 ? prev - 1 : LOOP_STEPS.length - 1))}
-                className="px-4 py-2 rounded-full border border-brand-border dark:border-[#235A4A] bg-white dark:bg-white/10 hover:bg-brand-cream text-xs font-semibold text-brand-ink dark:text-brand-ivory transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-2xs"
+                className="px-4 py-2 rounded-full border border-brand-border dark:border-[#253745] bg-white dark:bg-white/10 hover:bg-brand-cream text-xs font-semibold text-brand-ink dark:text-brand-ivory transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-2xs"
               >
                 <ChevronLeft aria-hidden="true" className="w-4 h-4" />
                 <span>Previous Step</span>
@@ -415,7 +415,7 @@ export default function HowItWorksPage() {
 
         {/* 2. Full Connected Vertical Timeline */}
         <section aria-labelledby="vertical-timeline-heading" className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-brand-border dark:border-[#235A4A]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-brand-border dark:border-[#253745]">
             <div>
               <h2 id="vertical-timeline-heading" className="text-2xl font-bold font-serif text-brand-ink dark:text-brand-ivory">
                 2. Detailed Vertical Timeline &amp; Descriptions
@@ -426,7 +426,7 @@ export default function HowItWorksPage() {
             </div>
 
             {/* Filter Toggle Buttons */}
-            <div className="flex items-center gap-1 bg-brand-cream dark:bg-brand-forest-dark p-1 rounded-xl border border-brand-border dark:border-[#235A4A] shrink-0">
+            <div className="flex items-center gap-1 bg-brand-cream dark:bg-brand-forest-dark p-1 rounded-xl border border-brand-border dark:border-[#253745] shrink-0">
               <button
                 type="button"
                 onClick={() => setFilter('all')}
@@ -466,7 +466,7 @@ export default function HowItWorksPage() {
           </div>
 
           {/* Connected Timeline Track */}
-          <div className="relative pl-6 sm:pl-10 space-y-8 before:absolute before:left-3 sm:before:left-5 before:top-4 before:bottom-4 before:w-0.5 before:bg-brand-border dark:before:bg-[#235A4A]">
+          <div className="relative pl-6 sm:pl-10 space-y-8 before:absolute before:left-3 sm:before:left-5 before:top-4 before:bottom-4 before:w-0.5 before:bg-brand-border dark:before:bg-[#253745]">
             {filteredSteps.map((step) => {
               const Icon = STEP_ICONS[step.iconName] || Sparkles;
               const isAI = step.actor === 'AI';
@@ -498,7 +498,7 @@ export default function HowItWorksPage() {
                     }`}
                   >
                     {/* Card Header */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-brand-border dark:border-[#235A4A]">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-brand-border dark:border-[#253745]">
                       <div className="flex items-center gap-3">
                         <div
                           className={`w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0 shadow-2xs ${
@@ -552,7 +552,7 @@ export default function HowItWorksPage() {
 
                     {/* Technical Contracts Grid */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                      <div className="bg-brand-cream dark:bg-white/5 rounded-xl p-3 space-y-1 border border-brand-border dark:border-[#235A4A]">
+                      <div className="bg-brand-cream dark:bg-white/5 rounded-xl p-3 space-y-1 border border-brand-border dark:border-[#253745]">
                         <span className="text-[9px] uppercase font-mono font-bold text-brand-subtle block">
                           Input Contract
                         </span>
@@ -560,7 +560,7 @@ export default function HowItWorksPage() {
                           {step.input}
                         </p>
                       </div>
-                      <div className="bg-brand-cream dark:bg-white/5 rounded-xl p-3 space-y-1 border border-brand-border dark:border-[#235A4A]">
+                      <div className="bg-brand-cream dark:bg-white/5 rounded-xl p-3 space-y-1 border border-brand-border dark:border-[#253745]">
                         <span className="text-[9px] uppercase font-mono font-bold text-brand-subtle block">
                           Output Artifact
                         </span>
@@ -657,7 +657,7 @@ export default function HowItWorksPage() {
         </section>
 
         {/* 4. Bottom Action CTA */}
-        <section className="bg-white dark:bg-brand-forest-dark/80 rounded-2xl border border-brand-border dark:border-[#235A4A] p-8 sm:p-10 text-center space-y-4 shadow-xs">
+        <section className="bg-white dark:bg-brand-forest-dark/80 rounded-2xl border border-brand-border dark:border-[#253745] p-8 sm:p-10 text-center space-y-4 shadow-xs">
           <h2 className="text-2xl sm:text-3xl font-bold font-serif text-brand-forest dark:text-brand-ivory">
             Ready to Deploy the 10-Step Loop to Your Brand?
           </h2>
@@ -674,7 +674,7 @@ export default function HowItWorksPage() {
             </Link>
             <Link
               href="/trust"
-              className="px-6 py-2.5 text-xs sm:text-sm font-semibold text-brand-forest dark:text-brand-ivory border border-brand-border-dark dark:border-[#235A4A] bg-white dark:bg-white/10 rounded-full hover:bg-white/80 transition-all cursor-pointer"
+              className="px-6 py-2.5 text-xs sm:text-sm font-semibold text-brand-forest dark:text-brand-ivory border border-brand-border-dark dark:border-[#253745] bg-white dark:bg-white/10 rounded-full hover:bg-white/80 transition-all cursor-pointer"
             >
               <span>Security &amp; Trust Center</span>
             </Link>

@@ -47,18 +47,18 @@ export function getStepCategory(actor: 'AI' | 'Human'): {
 } {
   if (actor === 'AI') {
     return {
-      color: '#174C3B',
-      bgColor: '#edf4f1',
-      borderColor: '#174C3B',
-      textColor: '#174C3B',
+      color: '#253745',
+      bgColor: '#E5E9E9',
+      borderColor: '#253745',
+      textColor: '#253745',
       label: 'Autonomous AI Step',
     };
   }
   return {
-    color: '#F47745',
-    bgColor: '#fef1ec',
-    borderColor: '#F47745',
-    textColor: '#F47745',
+    color: '#4A5C6A',
+    bgColor: '#E5E9E9',
+    borderColor: '#4A5C6A',
+    textColor: '#4A5C6A',
     label: 'Human Governance Step',
   };
 }

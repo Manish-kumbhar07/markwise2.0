@@ -7,7 +7,7 @@ const Table = React.forwardRef<
   <div className="relative w-full overflow-auto">
     <table
       ref={ref}
-      className={`w-full caption-bottom text-sm text-[#242820] ${className}`}
+      className={`w-full caption-bottom text-sm text-[#06141B] ${className}`}
       {...props}
     />
   </div>
@@ -20,7 +20,7 @@ const TableHeader = React.forwardRef<
 >(({ className = '', ...props }, ref) => (
   <thead
     ref={ref}
-    className={`border-b border-[#E8DFD0] bg-[#F7F2E8]/60 text-xs text-[#7A8274] uppercase tracking-wider font-mono ${className}`}
+    className={`border-b border-[#CCD0CE] bg-[#F2F4F4]/60 text-xs text-[#4A5C6A] uppercase tracking-wider font-mono ${className}`}
     {...props}
   />
 ));
@@ -32,7 +32,7 @@ const TableBody = React.forwardRef<
 >(({ className = '', ...props }, ref) => (
   <tbody
     ref={ref}
-    className={`divide-y divide-[#E8DFD0]/70 [&_tr:last-child]:border-0 ${className}`}
+    className={`divide-y divide-[#CCD0CE]/70 [&_tr:last-child]:border-0 ${className}`}
     {...props}
   />
 ));
@@ -44,7 +44,7 @@ const TableFooter = React.forwardRef<
 >(({ className = '', ...props }, ref) => (
   <tfoot
     ref={ref}
-    className={`border-t border-[#E8DFD0] bg-[#FFFCF6] font-medium [&>tr]:last:border-b-0 ${className}`}
+    className={`border-t border-[#CCD0CE] bg-[#FFFFFF] font-medium [&>tr]:last:border-b-0 ${className}`}
     {...props}
   />
 ));
@@ -56,7 +56,7 @@ const TableRow = React.forwardRef<
 >(({ className = '', ...props }, ref) => (
   <tr
     ref={ref}
-    className={`border-b border-[#E8DFD0]/60 transition-colors duration-150 ${className}`}
+    className={`border-b border-[#CCD0CE]/60 transition-colors duration-150 ${className}`}
     {...props}
   />
 ));
@@ -68,7 +68,7 @@ const TableHead = React.forwardRef<
 >(({ className = '', ...props }, ref) => (
   <th
     ref={ref}
-    className={`h-11 px-4 text-left align-middle font-semibold text-[#545B4E] [&:has([role=checkbox])]:pr-0 ${className}`}
+    className={`h-11 px-4 text-left align-middle font-semibold text-[#4A5C6A] [&:has([role=checkbox])]:pr-0 ${className}`}
     {...props}
   />
 ));
@@ -92,7 +92,7 @@ const TableCaption = React.forwardRef<
 >(({ className = '', ...props }, ref) => (
   <caption
     ref={ref}
-    className={`mt-4 text-xs text-[#7A8274] ${className}`}
+    className={`mt-4 text-xs text-[#4A5C6A] ${className}`}
     {...props}
   />
 ));

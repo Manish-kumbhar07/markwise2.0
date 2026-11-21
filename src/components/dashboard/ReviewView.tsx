@@ -21,6 +21,8 @@ import {
   AlertTriangle,
   Square,
   GitBranch,
+  Upload,
+  FileText,
 } from 'lucide-react';
 import type {
   ReviewContentResult,
@@ -49,6 +51,13 @@ interface ScannedSourceMeta {
   url: string;
   hostname: string;
   wordCount: number;
+}
+
+interface UploadedDocMeta {
+  filename: string;
+  format: string;
+  wordCount: number;
+  truncated: boolean;
 }
 
 function buildInitialAppliedMap(issues: ReviewIssueResult[]): Record<string, boolean> {
@@ -110,6 +119,7 @@ export function ReviewView({
   // Independent, non-blocking async states (never uses useTransition so dashboard navigation & buttons never freeze)
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isScanningUrl, setIsScanningUrl] = useState(false);
+  const [isExtractingDoc, setIsExtractingDoc] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isLoadingDraft, setIsLoadingDraft] = useState(false);
 
@@ -121,9 +131,12 @@ export function ReviewView({
     text: string;
   } | null>(null);
 
-  // Live Website URL Scanner state
+  // Live Website URL & Document Upload Intake state
+  const [intakeMode, setIntakeMode] = useState<'url' | 'document'>('url');
   const [scanUrlInput, setScanUrlInput] = useState(websiteUrl || '');
   const [scannedSource, setScannedSource] = useState<ScannedSourceMeta | null>(null);
+  const [uploadedDoc, setUploadedDoc] = useState<UploadedDocMeta | null>(null);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [editorMode, setEditorMode] = useState<'edit' | 'highlight'>('edit');
   const [promotingIssue, setPromotingIssue] = useState<PromoteIssueContext | null>(null);
 
@@ -131,6 +144,7 @@ export function ReviewView({
   const activeControllerRef = useRef<AbortController | null>(null);
   const activeRunIdRef = useRef(0);
   const draftLoadControllerRef = useRef<AbortController | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const stopActiveProcess = useCallback((showStoppedNotice = false) => {
     const wasRunning = activeControllerRef.current !== null;
@@ -141,6 +155,7 @@ export function ReviewView({
     }
     setIsAnalyzing(false);
     setIsScanningUrl(false);
+    setIsExtractingDoc(false);
     if (showStoppedNotice && wasRunning) {
       setStatusMessage({
         type: 'info',
@@ -159,7 +174,9 @@ export function ReviewView({
 
   const characterCount = bodyText.length;
   const wordCount = bodyText.trim() ? bodyText.trim().split(/\s+/).length : 0;
-  const targetLabel = scannedSource
+  const targetLabel = uploadedDoc
+    ? uploadedDoc.filename
+    : scannedSource
     ? scannedSource.hostname
     : extractTargetDisplay(workspaceName, websiteUrl);
 
@@ -189,6 +206,7 @@ export function ReviewView({
     setIssues([]);
     setAppliedFixes({});
     setScannedSource(null);
+    setUploadedDoc(null);
     setEditorMode('edit');
     setStatusMessage(null);
   };
@@ -206,6 +224,7 @@ export function ReviewView({
 
     setStatusMessage(null);
     setScannedSource(null);
+    setUploadedDoc(null);
     setIsLoadingDraft(true);
 
     try {
@@ -452,6 +471,7 @@ export function ReviewView({
       setContentId('');
       setIssues([]);
       setAppliedFixes({});
+      setUploadedDoc(null);
       setScannedSource({
         url: payload.finalUrl || targetUrl,
         hostname: payload.hostname || targetUrl,
@@ -472,6 +492,99 @@ export function ReviewView({
       setIsScanningUrl(false);
       if (activeControllerRef.current === controller) {
         activeControllerRef.current = null;
+      }
+    }
+  };
+
+  const handleUploadDocument = async (file: File) => {
+    const ext = file.name.toLowerCase();
+    if (
+      !ext.endsWith('.pdf') &&
+      !ext.endsWith('.docx') &&
+      !ext.endsWith('.md') &&
+      !ext.endsWith('.markdown') &&
+      !ext.endsWith('.txt')
+    ) {
+      setStatusMessage({
+        type: 'error',
+        text: 'Unsupported file format. Please upload a PDF, DOCX, Markdown (.md), or TXT file.',
+      });
+      return;
+    }
+
+    if (file.size > 4 * 1024 * 1024) {
+      setStatusMessage({
+        type: 'error',
+        text: 'Document exceeds the 4 MB limit. Please upload a smaller file.',
+      });
+      return;
+    }
+
+    stopActiveProcess(false);
+    const controller = new AbortController();
+    activeControllerRef.current = controller;
+    const runId = ++activeRunIdRef.current;
+
+    setIsExtractingDoc(true);
+    setStatusMessage(null);
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const res = await fetch('/api/review/extract-document', {
+        method: 'POST',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+        credentials: 'include',
+        signal: controller.signal,
+        body: formData,
+      });
+
+      const payload = await res.json().catch(() => ({}));
+      if (runId !== activeRunIdRef.current || controller.signal.aborted) {
+        return;
+      }
+
+      if (!res.ok) {
+        throw new Error(payload.error || 'Could not extract text from uploaded document.');
+      }
+
+      const docTitle = `Doc Scan: ${payload.title || file.name}`;
+      const extractedCopy: string = payload.extractedText || '';
+
+      setTitle(docTitle);
+      setBodyText(extractedCopy);
+      setContentId('');
+      setIssues([]);
+      setAppliedFixes({});
+      setScannedSource(null);
+      setUploadedDoc({
+        filename: payload.filename || file.name,
+        format: payload.format || 'DOC',
+        wordCount: payload.wordCount || 0,
+        truncated: Boolean(payload.truncated),
+      });
+      setIsExtractingDoc(false);
+
+      // Immediately launch abortable AI compliance scan on the extracted document copy
+      await runReviewForCopy('', extractedCopy, docTitle, controller, runId);
+    } catch (err: unknown) {
+      if (isAbortError(err) || runId !== activeRunIdRef.current) {
+        return;
+      }
+      setStatusMessage({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to process uploaded document.',
+      });
+      setIsExtractingDoc(false);
+      if (activeControllerRef.current === controller) {
+        activeControllerRef.current = null;
+      }
+    } finally {
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
       }
     }
   };
@@ -540,6 +653,7 @@ export function ReviewView({
     setIssues([]);
     setAppliedFixes({});
     setScannedSource(null);
+    setUploadedDoc(null);
     setEditorMode('edit');
     setStatusMessage(null);
   };
@@ -583,7 +697,7 @@ export function ReviewView({
         return (
           <mark
             key={idx}
-            className="px-1 py-0.5 rounded bg-[#F47745]/20 text-[#C84A1E] dark:text-[#F47745] border-b-2 border-[#F47745] font-semibold"
+            className="px-1 py-0.5 rounded bg-[#4A5C6A]/20 text-[#C84A1E] dark:text-[#4A5C6A] border-b-2 border-[#4A5C6A] font-semibold"
           >
             {segment}
           </mark>
@@ -593,7 +707,7 @@ export function ReviewView({
     });
   };
 
-  const isBusy = isAnalyzing || isScanningUrl;
+  const isBusy = isAnalyzing || isScanningUrl || isExtractingDoc;
 
   return (
     <div className="space-y-6">
@@ -648,9 +762,15 @@ export function ReviewView({
           {/* Instant Stop Button when scanning or analyzing */}
           {isBusy ? (
             <div className="inline-flex items-center gap-2">
-              <div className="px-4 py-2.5 rounded-xl bg-[#123B2F]/90 dark:bg-emerald-500/20 text-white dark:text-emerald-300 border border-emerald-500/30 text-xs font-bold flex items-center gap-2">
+              <div className="px-4 py-2.5 rounded-xl bg-[#11212D]/90 dark:bg-emerald-500/20 text-white dark:text-emerald-300 border border-emerald-500/30 text-xs font-bold flex items-center gap-2">
                 <Loader2 className="w-4 h-4 animate-spin text-emerald-300 dark:text-emerald-400" />
-                <span>{isScanningUrl ? 'Fetching Webpage...' : 'Analyzing Policies...'}</span>
+                <span>
+                  {isScanningUrl
+                    ? 'Fetching Webpage...'
+                    : isExtractingDoc
+                    ? 'Extracting Document...'
+                    : 'Analyzing Policies...'}
+                </span>
               </div>
               <button
                 type="button"
@@ -669,7 +789,7 @@ export function ReviewView({
               disabled={!bodyText.trim()}
               whileHover={bodyText.trim() ? { scale: 1.02 } : {}}
               whileTap={bodyText.trim() ? { scale: 0.98 } : {}}
-              className="relative px-5 py-2.5 rounded-xl bg-[#123B2F] dark:bg-emerald-500 hover:bg-[#1A4C3E] dark:hover:bg-emerald-400 text-white dark:text-gray-950 text-xs font-bold shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              className="relative px-5 py-2.5 rounded-xl bg-[#11212D] dark:bg-emerald-500 hover:bg-[#253745] dark:hover:bg-emerald-400 text-white dark:text-gray-950 text-xs font-bold shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <Sparkles className="w-4 h-4" />
               <span>Run AI Review</span>
@@ -678,72 +798,182 @@ export function ReviewView({
         </div>
       </div>
 
-      {/* 2. Live Website URL Scanner Card */}
-      <form
-        onSubmit={handleScanLiveUrl}
-        className="p-4 sm:p-5 rounded-3xl bg-[var(--card)] border border-[var(--border)] shadow-xs space-y-3"
-      >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+      {/* 2. Multi-Source Intake Card: Live Website URL Scanner & Document Upload (PDF / DOCX / MD) */}
+      <div className="p-4 sm:p-5 rounded-3xl bg-[var(--card)] border border-[var(--border)] shadow-xs space-y-3.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-              <Globe className="w-4 h-4" />
+              {intakeMode === 'url' ? (
+                <Globe className="w-4 h-4" />
+              ) : (
+                <FileText className="w-4 h-4" />
+              )}
             </div>
             <div>
               <h2 className="text-sm font-bold text-[var(--text)]">
-                Live Website Compliance Scanner
+                {intakeMode === 'url'
+                  ? 'Live Website Compliance Scanner'
+                  : 'Document Compliance Scanner (PDF · DOCX · MD)'}
               </h2>
               <p className="text-[11px] text-[var(--text-muted)]">
-                Enter any public webpage URL to extract live marketing copy and audit it instantly.
+                {intakeMode === 'url'
+                  ? 'Enter any public webpage URL to extract live marketing copy and audit it instantly.'
+                  : 'Drop a press release, pitch deck PDF, Word doc, or Markdown brief to extract and audit automatically.'}
               </p>
             </div>
           </div>
 
-          {websiteUrl && scanUrlInput !== websiteUrl && (
+          <div className="inline-flex items-center p-1 rounded-xl bg-[var(--background)] border border-[var(--border)] self-start sm:self-auto shrink-0">
             <button
               type="button"
-              onClick={() => setScanUrlInput(websiteUrl)}
-              className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline self-start sm:self-auto cursor-pointer"
-            >
-              Use Workspace Website ({extractTargetDisplay(workspaceName, websiteUrl)})
-            </button>
-          )}
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-          <div className="relative flex-1">
-            <Link2 className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={scanUrlInput}
-              onChange={(e) => setScanUrlInput(e.target.value)}
-              placeholder="https://yourcompany.com/pricing"
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[#123B2F]/20 dark:focus:ring-emerald-400/20"
-            />
-          </div>
-
-          {isScanningUrl ? (
-            <button
-              type="button"
-              onClick={() => stopActiveProcess(true)}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0"
-            >
-              <Square className="w-3.5 h-3.5 fill-current" />
-              <span>Stop Fetch</span>
-            </button>
-          ) : (
-            <button
-              type="submit"
-              disabled={!scanUrlInput.trim()}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#123B2F] dark:bg-emerald-500 hover:bg-[#1A4C3E] dark:hover:bg-emerald-400 text-white dark:text-gray-950 text-xs font-semibold shadow-xs transition-all cursor-pointer disabled:opacity-50 shrink-0"
+              onClick={() => setIntakeMode('url')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                intakeMode === 'url'
+                  ? 'bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 shadow-2xs'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+              }`}
             >
               <Globe className="w-3.5 h-3.5" />
-              <span>Fetch &amp; Scan Live Page</span>
+              <span>Live URL</span>
             </button>
-          )}
+            <button
+              type="button"
+              onClick={() => setIntakeMode('document')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                intakeMode === 'document'
+                  ? 'bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 shadow-2xs'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+              }`}
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>Upload Doc</span>
+            </button>
+          </div>
         </div>
 
+        {intakeMode === 'url' ? (
+          <form onSubmit={handleScanLiveUrl} className="space-y-2.5">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <div className="relative flex-1">
+                <Link2 className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={scanUrlInput}
+                  onChange={(e) => setScanUrlInput(e.target.value)}
+                  placeholder="https://yourcompany.com/pricing"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[#11212D]/20 dark:focus:ring-emerald-400/20"
+                />
+              </div>
+
+              {isScanningUrl ? (
+                <button
+                  type="button"
+                  onClick={() => stopActiveProcess(true)}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0"
+                >
+                  <Square className="w-3.5 h-3.5 fill-current" />
+                  <span>Stop Fetch</span>
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={!scanUrlInput.trim()}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#11212D] dark:bg-emerald-500 hover:bg-[#253745] dark:hover:bg-emerald-400 text-white dark:text-gray-950 text-xs font-semibold shadow-xs transition-all cursor-pointer disabled:opacity-50 shrink-0"
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  <span>Fetch &amp; Scan Live Page</span>
+                </button>
+              )}
+            </div>
+
+            {websiteUrl && scanUrlInput !== websiteUrl && (
+              <button
+                type="button"
+                onClick={() => setScanUrlInput(websiteUrl)}
+                className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+              >
+                Use Workspace Website ({extractTargetDisplay(workspaceName, websiteUrl)})
+              </button>
+            )}
+          </form>
+        ) : (
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDraggingFile(true);
+            }}
+            onDragLeave={() => setIsDraggingFile(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDraggingFile(false);
+              const droppedFile = e.dataTransfer.files?.[0];
+              if (droppedFile) {
+                void handleUploadDocument(droppedFile);
+              }
+            }}
+            className={`p-4 rounded-2xl border-2 border-dashed transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+              isDraggingFile
+                ? 'border-emerald-500 bg-emerald-500/10'
+                : 'border-[var(--border)] bg-[var(--background)]/70 hover:border-emerald-500/40'
+            }`}
+          >
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".pdf,.docx,.md,.markdown,.txt"
+              onChange={(e) => {
+                const chosen = e.target.files?.[0];
+                if (chosen) {
+                  void handleUploadDocument(chosen);
+                }
+              }}
+              className="hidden"
+            />
+
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+                {isExtractingDoc ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <Upload className="w-5 h-5" />
+                )}
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[var(--text)]">
+                  {isExtractingDoc
+                    ? 'Extracting clean copy from your document...'
+                    : 'Drag & drop a PDF, DOCX, Markdown, or TXT file here'}
+                </p>
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  Max 4 MB • Automatically parses content and runs Brand Rules &amp; Fact Vault review
+                </p>
+              </div>
+            </div>
+
+            {isExtractingDoc ? (
+              <button
+                type="button"
+                onClick={() => stopActiveProcess(true)}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0"
+              >
+                <Square className="w-3.5 h-3.5 fill-current" />
+                <span>Stop Upload</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#11212D] dark:bg-emerald-500 hover:bg-[#253745] dark:hover:bg-emerald-400 text-white dark:text-gray-950 text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>Browse &amp; Scan File</span>
+              </button>
+            )}
+          </div>
+        )}
+
         {scannedSource && (
-          <div className="flex flex-wrap items-center gap-2 text-[11px] text-emerald-700 dark:text-emerald-400 pt-1">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] text-emerald-700 dark:text-emerald-400 pt-0.5">
             <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
             <span>
               Extracted <strong>{scannedSource.wordCount} words</strong> live from{' '}
@@ -751,7 +981,19 @@ export function ReviewView({
             </span>
           </div>
         )}
-      </form>
+
+        {uploadedDoc && (
+          <div className="flex flex-wrap items-center gap-2 text-[11px] text-emerald-700 dark:text-emerald-400 pt-0.5">
+            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              Extracted <strong>{uploadedDoc.wordCount} words</strong> from{' '}
+              <span className="font-mono font-semibold">{uploadedDoc.filename}</span> (
+              {uploadedDoc.format})
+              {uploadedDoc.truncated ? ' — trimmed to first 5,000 characters for review.' : ''}
+            </span>
+          </div>
+        )}
+      </div>
 
       {/* Draft Switcher (only shown if workspace has saved drafts) */}
       {drafts.length > 0 && (
@@ -760,7 +1002,7 @@ export function ReviewView({
           <select
             value={contentId}
             onChange={(e) => void handleSelectDraft(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[#123B2F] dark:focus:ring-emerald-400 cursor-pointer max-w-xs"
+            className="px-3 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[#11212D] dark:focus:ring-emerald-400 cursor-pointer max-w-xs"
           >
             <option value="">+ Start New Blank Draft</option>
             {drafts.map((draft) => (
@@ -810,7 +1052,7 @@ export function ReviewView({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Enter draft headline..."
-                className="w-full text-lg sm:text-xl font-bold font-serif text-[var(--text)] bg-transparent border-b border-[var(--border)] focus:outline-none focus:border-[#123B2F] dark:focus:border-emerald-400 py-1 transition-colors"
+                className="w-full text-lg sm:text-xl font-bold font-serif text-[var(--text)] bg-transparent border-b border-[var(--border)] focus:outline-none focus:border-[#11212D] dark:focus:border-emerald-400 py-1 transition-colors"
               />
             </div>
 
@@ -828,7 +1070,7 @@ export function ReviewView({
                         onClick={() => setEditorMode('highlight')}
                         className={`px-2 py-0.5 rounded-md inline-flex items-center gap-1 cursor-pointer transition-colors ${
                           editorMode === 'highlight'
-                            ? 'bg-[#F47745] text-white'
+                            ? 'bg-[#4A5C6A] text-white'
                             : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                         }`}
                       >
@@ -840,7 +1082,7 @@ export function ReviewView({
                         onClick={() => setEditorMode('edit')}
                         className={`px-2 py-0.5 rounded-md inline-flex items-center gap-1 cursor-pointer transition-colors ${
                           editorMode === 'edit'
-                            ? 'bg-[#123B2F] dark:bg-emerald-500 text-white dark:text-gray-950'
+                            ? 'bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950'
                             : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                         }`}
                       >
@@ -868,7 +1110,7 @@ export function ReviewView({
                   value={bodyText}
                   onChange={(e) => setBodyText(e.target.value)}
                   placeholder="Paste or write your website or marketing copy here, or scan a live URL above..."
-                  className="w-full p-4 sm:p-5 rounded-2xl border border-[var(--border)] bg-[var(--background)] text-sm text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-[#123B2F] dark:focus:ring-emerald-400 transition-colors leading-relaxed resize-y font-sans shadow-inner"
+                  className="w-full p-4 sm:p-5 rounded-2xl border border-[var(--border)] bg-[var(--background)] text-sm text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-[#11212D] dark:focus:ring-emerald-400 transition-colors leading-relaxed resize-y font-sans shadow-inner"
                 />
               )}
             </div>
@@ -893,12 +1135,12 @@ export function ReviewView({
             {/* Panel Header */}
             <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
               <div className="flex items-center gap-2">
-                <ShieldAlert className="w-5 h-5 text-[#F47745]" />
+                <ShieldAlert className="w-5 h-5 text-[#4A5C6A]" />
                 <h3 className="text-base font-bold text-[var(--text)] font-serif">
                   Detected Policy Issues
                 </h3>
               </div>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F47745]/10 text-[#F47745] border border-[#F47745]/20">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#4A5C6A]/10 text-[#4A5C6A] border border-[#4A5C6A]/20">
                 {openIssues.length} Open
               </span>
             </div>
@@ -912,6 +1154,8 @@ export function ReviewView({
                     <p className="text-xs font-bold text-[var(--text)]">
                       {isScanningUrl
                         ? 'Fetching live webpage copy...'
+                        : isExtractingDoc
+                        ? 'Parsing uploaded document copy...'
                         : 'Checking copy against rules & Fact Vault...'}
                     </p>
                     <p className="text-[11px] text-[var(--text-muted)]">
@@ -972,7 +1216,7 @@ export function ReviewView({
 
                       {/* Flagged Phrase Pill if present */}
                       {issue.flaggedPhrase && (
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F47745]/10 border border-[#F47745]/25 text-[11px] font-medium text-[#C84A1E] dark:text-[#F47745]">
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#4A5C6A]/10 border border-[#4A5C6A]/25 text-[11px] font-medium text-[#C84A1E] dark:text-[#4A5C6A]">
                           <span>Flagged:</span>
                           <span className="font-mono">&ldquo;{issue.flaggedPhrase}&rdquo;</span>
                         </div>
@@ -1033,7 +1277,7 @@ export function ReviewView({
                               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                                 isFixed
                                   ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 cursor-default'
-                                  : 'bg-[#123B2F] dark:bg-emerald-500 hover:bg-[#1A4C3E] dark:hover:bg-emerald-400 text-white dark:text-gray-950 shadow-2xs active:scale-95'
+                                  : 'bg-[#11212D] dark:bg-emerald-500 hover:bg-[#253745] dark:hover:bg-emerald-400 text-white dark:text-gray-950 shadow-2xs active:scale-95'
                               }`}
                             >
                               {isFixed ? (

@@ -3,27 +3,31 @@
 @tailwind utilities;
 
 :root {
-  --background: #F7F2E8;
-  --foreground: #242820;
-  --card: #FFFCF6;
-  --border: #E8DFD0;
-  --text: #242820;
-  --text-primary: #242820;
-  --text-muted: #545B4E;
-  --sidebar: #123B2F;
-  --accent: #F47745;
+  --background: #F2F4F4;
+  --foreground: #06141B;
+  --card: #FFFFFF;
+  --border: #CCD0CE;
+  --muted: #CCD0CE;
+  --muted-foreground: #4A5C6A;
+  --text: #06141B;
+  --text-primary: #06141B;
+  --text-muted: #4A5C6A;
+  --sidebar: #11212D;
+  --accent: #253745;
 }
 
 .dark {
-  --background: #0a0a0a;
-  --foreground: #EDEDED;
-  --card: #121212;
-  --border: #262626;
-  --text: #EDEDED;
-  --text-primary: #EDEDED;
-  --text-muted: #A3A3A3;
-  --sidebar: #121212;
-  --accent: #F47745;
+  --background: #06141B;
+  --card: #11212D;
+  --border: #253745;
+  --muted: #4A5C6A;
+  --muted-foreground: #9BA8AB;
+  --foreground: #CCD0CE;
+  --text: #CCD0CE;
+  --text-primary: #CCD0CE;
+  --text-muted: #9BA8AB;
+  --sidebar: #11212D;
+  --accent: #4A5C6A;
 }
 
 body {
@@ -46,5 +50,5 @@ body {
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #7A8274;
+  background: #4A5C6A;
 }

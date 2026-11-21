@@ -54,7 +54,7 @@ export default function TrustCenterPage() {
   return (
     <div className="min-h-screen bg-brand-ivory dark:bg-brand-forest text-brand-ink dark:text-brand-ivory transition-colors duration-300 font-inter selection:bg-brand-coral/20 selection:text-brand-forest-light">
       {/* Top Header Bar */}
-      <header className="border-b border-brand-border dark:border-[#235A4A] bg-brand-cream/90 dark:bg-brand-forest-dark/90 backdrop-blur-md sticky top-0 z-40">
+      <header className="border-b border-brand-border dark:border-[#253745] bg-brand-cream/90 dark:bg-brand-forest-dark/90 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
@@ -64,7 +64,7 @@ export default function TrustCenterPage() {
               <ArrowLeft aria-hidden="true" className="w-3.5 h-3.5" />
               <span>Back to Home</span>
             </Link>
-            <span className="text-brand-border dark:text-[#235A4A]" aria-hidden="true">|</span>
+            <span className="text-brand-border dark:text-[#253745]" aria-hidden="true">|</span>
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-full bg-brand-forest dark:bg-white text-white dark:text-brand-forest flex items-center justify-center text-xs shadow-2xs">
                 <Shield aria-hidden="true" className="w-3.5 h-3.5 text-brand-coral" />
@@ -98,7 +98,7 @@ export default function TrustCenterPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Left Column: Document Navigation Sidebar */}
           <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-6">
-            <div className="bg-white dark:bg-brand-forest-dark/70 rounded-2xl border border-brand-border dark:border-[#235A4A] p-5 shadow-xs space-y-4">
+            <div className="bg-white dark:bg-brand-forest-dark/70 rounded-2xl border border-brand-border dark:border-[#253745] p-5 shadow-xs space-y-4">
               <div className="space-y-1">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-brand-coral block">
                   Security Architecture
@@ -111,7 +111,7 @@ export default function TrustCenterPage() {
                 </p>
               </div>
 
-              <nav aria-label="Trust Center Sections" className="space-y-1 pt-2 border-t border-brand-border dark:border-[#235A4A]/60">
+              <nav aria-label="Trust Center Sections" className="space-y-1 pt-2 border-t border-brand-border dark:border-[#253745]/60">
                 {SECTIONS.map((sec) => {
                   const Icon = sec.icon;
                   const isActive = activeSection === sec.id;
@@ -132,7 +132,7 @@ export default function TrustCenterPage() {
                 })}
               </nav>
 
-              <div className="p-3.5 rounded-xl bg-brand-cream dark:bg-white/5 border border-brand-border dark:border-[#235A4A] space-y-2 text-xs">
+              <div className="p-3.5 rounded-xl bg-brand-cream dark:bg-white/5 border border-brand-border dark:border-[#253745] space-y-2 text-xs">
                 <div className="flex items-center gap-1.5 text-brand-forest dark:text-emerald-300 font-bold text-[11px]">
                   <ShieldCheck aria-hidden="true" className="w-4 h-4 text-emerald-600" />
                   <span>Enterprise Security Assurance</span>
@@ -154,7 +154,7 @@ export default function TrustCenterPage() {
           {/* Right Column: Editorial Document Content */}
           <main className="lg:col-span-8 space-y-12">
             {/* Header / Document Overview */}
-            <div className="space-y-4 pb-8 border-b border-brand-border dark:border-[#235A4A]">
+            <div className="space-y-4 pb-8 border-b border-brand-border dark:border-[#253745]">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-forest/10 dark:bg-white/10 text-brand-forest dark:text-brand-ivory text-xs font-semibold uppercase tracking-wider">
                 <Shield aria-hidden="true" className="w-3.5 h-3.5 text-brand-coral" />
                 <span>Enterprise Security &amp; Data Sovereignty</span>
@@ -188,7 +188,7 @@ export default function TrustCenterPage() {
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="bg-white dark:bg-brand-forest-dark/50 p-4.5 rounded-xl border border-brand-border dark:border-[#235A4A] space-y-2">
+                <div className="bg-white dark:bg-brand-forest-dark/50 p-4.5 rounded-xl border border-brand-border dark:border-[#253745] space-y-2">
                   <span className="font-bold text-xs text-brand-forest dark:text-brand-ivory block">
                     PostgreSQL Row-Level Security (RLS)
                   </span>
@@ -196,7 +196,7 @@ export default function TrustCenterPage() {
                     Policies are enforced directly at the SQL database engine tier using authenticated JWT claims (`auth.uid()` and `workspace_id`). No API vulnerability or query bug can bypass RLS boundaries.
                   </p>
                 </div>
-                <div className="bg-white dark:bg-brand-forest-dark/50 p-4.5 rounded-xl border border-brand-border dark:border-[#235A4A] space-y-2">
+                <div className="bg-white dark:bg-brand-forest-dark/50 p-4.5 rounded-xl border border-brand-border dark:border-[#253745] space-y-2">
                   <span className="font-bold text-xs text-brand-forest dark:text-brand-ivory block">
                     Ephemeral Volatile Memory Scans
                   </span>
@@ -204,7 +204,7 @@ export default function TrustCenterPage() {
                     Interactive draft content is analyzed exclusively in volatile worker memory and discarded immediately following rule evaluation. Markwise never caches raw draft copy to secondary disk.
                   </p>
                 </div>
-                <div className="bg-white dark:bg-brand-forest-dark/50 p-4.5 rounded-xl border border-brand-border dark:border-[#235A4A] space-y-2">
+                <div className="bg-white dark:bg-brand-forest-dark/50 p-4.5 rounded-xl border border-brand-border dark:border-[#253745] space-y-2">
                   <span className="font-bold text-xs text-brand-forest dark:text-brand-ivory block">
                     Encryption Standards
                   </span>
@@ -212,7 +212,7 @@ export default function TrustCenterPage() {
                     All network traffic is enforced via TLS 1.3 with Perfect Forward Secrecy. Database records, Fact Vault documents, and rule embeddings are encrypted at rest with AES-256.
                   </p>
                 </div>
-                <div className="bg-white dark:bg-brand-forest-dark/50 p-4.5 rounded-xl border border-brand-border dark:border-[#235A4A] space-y-2">
+                <div className="bg-white dark:bg-brand-forest-dark/50 p-4.5 rounded-xl border border-brand-border dark:border-[#253745] space-y-2">
                   <span className="font-bold text-xs text-brand-forest dark:text-brand-ivory block">
                     Workspace-Scoped Token Expiry
                   </span>
@@ -224,7 +224,7 @@ export default function TrustCenterPage() {
             </section>
 
             {/* Section 2: Zero LLM Training Guarantee */}
-            <section id="zero-training" className="scroll-mt-24 space-y-6 pt-6 border-t border-brand-border dark:border-[#235A4A]">
+            <section id="zero-training" className="scroll-mt-24 space-y-6 pt-6 border-t border-brand-border dark:border-[#253745]">
               <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-brand-forest dark:text-emerald-300">
                 <EyeOff aria-hidden="true" className="w-4 h-4 text-brand-coral" />
                 <span>02. Model Governance &amp; IP Protection</span>
@@ -259,7 +259,7 @@ export default function TrustCenterPage() {
             </section>
 
             {/* Section 3: Responsible AI & Human Approval */}
-            <section id="responsible-ai" className="scroll-mt-24 space-y-6 pt-6 border-t border-brand-border dark:border-[#235A4A]">
+            <section id="responsible-ai" className="scroll-mt-24 space-y-6 pt-6 border-t border-brand-border dark:border-[#253745]">
               <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-brand-forest dark:text-emerald-300">
                 <UserCheck aria-hidden="true" className="w-4 h-4 text-brand-coral" />
                 <span>03. Algorithmic Gatekeeping</span>
@@ -272,7 +272,7 @@ export default function TrustCenterPage() {
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                <div className="p-4.5 rounded-xl bg-white dark:bg-brand-forest-dark/50 border border-brand-border dark:border-[#235A4A] space-y-1.5">
+                <div className="p-4.5 rounded-xl bg-white dark:bg-brand-forest-dark/50 border border-brand-border dark:border-[#253745] space-y-1.5">
                   <span className="font-bold text-brand-forest dark:text-brand-ivory block">
                     Causal Reasoning
                   </span>
@@ -280,7 +280,7 @@ export default function TrustCenterPage() {
                     No black-box probability scores. Every flag quotes the offending text, cites the exact Rule ID, and explains the statutory or brand rationale.
                   </p>
                 </div>
-                <div className="p-4.5 rounded-xl bg-white dark:bg-brand-forest-dark/50 border border-brand-border dark:border-[#235A4A] space-y-1.5">
+                <div className="p-4.5 rounded-xl bg-white dark:bg-brand-forest-dark/50 border border-brand-border dark:border-[#253745] space-y-1.5">
                   <span className="font-bold text-brand-forest dark:text-brand-ivory block">
                     Fact Vault Proof Anchors
                   </span>
@@ -288,7 +288,7 @@ export default function TrustCenterPage() {
                     Numerical assertions and superlatives must anchor to unexpired evidence documents (e.g. SEC filings, clinical reports).
                   </p>
                 </div>
-                <div className="p-4.5 rounded-xl bg-white dark:bg-brand-forest-dark/50 border border-brand-border dark:border-[#235A4A] space-y-1.5">
+                <div className="p-4.5 rounded-xl bg-white dark:bg-brand-forest-dark/50 border border-brand-border dark:border-[#253745] space-y-1.5">
                   <span className="font-bold text-brand-forest dark:text-brand-ivory block">
                     Strict Publishing Gate
                   </span>
@@ -300,7 +300,7 @@ export default function TrustCenterPage() {
             </section>
 
             {/* Section 4: Audit Trails & SHA-256 Seals */}
-            <section id="audit-trails" className="scroll-mt-24 space-y-6 pt-6 border-t border-brand-border dark:border-[#235A4A]">
+            <section id="audit-trails" className="scroll-mt-24 space-y-6 pt-6 border-t border-brand-border dark:border-[#253745]">
               <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-brand-forest dark:text-emerald-300">
                 <Hash aria-hidden="true" className="w-4 h-4 text-brand-coral" />
                 <span>04. Cryptographic Provenance</span>
@@ -312,7 +312,7 @@ export default function TrustCenterPage() {
                 When an asset clears review and receives final approval, Markwise generates an immutable <strong>SHA-256 cryptographic seal</strong> binding the approved copy, the active rule version, and the reviewer credentials into a tamper-evident audit record.
               </p>
 
-              <div className="bg-white dark:bg-brand-forest-dark/60 rounded-2xl border border-brand-border dark:border-[#235A4A] p-5 sm:p-6 space-y-4 shadow-xs">
+              <div className="bg-white dark:bg-brand-forest-dark/60 rounded-2xl border border-brand-border dark:border-[#253745] p-5 sm:p-6 space-y-4 shadow-xs">
                 <div className="space-y-1">
                   <span className="text-[10px] font-mono text-brand-coral font-bold uppercase tracking-wider">
                     How Cryptographic Proof Operates
@@ -323,7 +323,7 @@ export default function TrustCenterPage() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                  <div className="p-3.5 rounded-xl bg-brand-cream dark:bg-white/5 border border-brand-border dark:border-[#235A4A] space-y-1">
+                  <div className="p-3.5 rounded-xl bg-brand-cream dark:bg-white/5 border border-brand-border dark:border-[#253745] space-y-1">
                     <span className="font-bold text-brand-forest dark:text-emerald-300 block">
                       1. Rule Version Snapshot
                     </span>
@@ -331,7 +331,7 @@ export default function TrustCenterPage() {
                       Rules are anchored to an exact Git-like version hash (e.g. `BR-014 v2.4`). Edits create a new semantic version.
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-brand-cream dark:bg-white/5 border border-brand-border dark:border-[#235A4A] space-y-1">
+                  <div className="p-3.5 rounded-xl bg-brand-cream dark:bg-white/5 border border-brand-border dark:border-[#253745] space-y-1">
                     <span className="font-bold text-brand-forest dark:text-emerald-300 block">
                       2. SHA-256 Digest
                     </span>
@@ -339,7 +339,7 @@ export default function TrustCenterPage() {
                       Generates a cryptographic digest of text + cited evidence + rule set + approver token.
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-brand-cream dark:bg-white/5 border border-brand-border dark:border-[#235A4A] space-y-1">
+                  <div className="p-3.5 rounded-xl bg-brand-cream dark:bg-white/5 border border-brand-border dark:border-[#253745] space-y-1">
                     <span className="font-bold text-brand-forest dark:text-emerald-300 block">
                       3. Staging Drift Detection
                     </span>
@@ -352,7 +352,7 @@ export default function TrustCenterPage() {
             </section>
 
             {/* Section 5: SOC 2 Compliance Roadmap */}
-            <section id="soc2-roadmap" className="scroll-mt-24 space-y-6 pt-6 border-t border-brand-border dark:border-[#235A4A]">
+            <section id="soc2-roadmap" className="scroll-mt-24 space-y-6 pt-6 border-t border-brand-border dark:border-[#253745]">
               <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-brand-forest dark:text-emerald-300">
                 <ShieldCheck aria-hidden="true" className="w-4 h-4 text-brand-coral" />
                 <span>05. Compliance Roadmap</span>
@@ -365,7 +365,7 @@ export default function TrustCenterPage() {
               </p>
 
               <div className="space-y-4">
-                <div className="p-5 rounded-2xl bg-white dark:bg-brand-forest-dark/50 border border-brand-border dark:border-[#235A4A] space-y-2">
+                <div className="p-5 rounded-2xl bg-white dark:bg-brand-forest-dark/50 border border-brand-border dark:border-[#253745] space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-brand-forest dark:text-emerald-300 font-mono">Phase 1: Architecture Alignment &amp; Security Controls</span>
                     <span className="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold px-2 py-0.5 rounded text-[10px]">COMPLETE</span>
@@ -375,7 +375,7 @@ export default function TrustCenterPage() {
                   </p>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-white dark:bg-brand-forest-dark/50 border border-brand-border dark:border-[#235A4A] space-y-2">
+                <div className="p-5 rounded-2xl bg-white dark:bg-brand-forest-dark/50 border border-brand-border dark:border-[#253745] space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-brand-forest dark:text-emerald-300 font-mono">Phase 2: SOC 2 Type I Readiness (Q2 2026)</span>
                     <span className="bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-bold px-2 py-0.5 rounded text-[10px]">IN PROGRESS</span>
@@ -385,7 +385,7 @@ export default function TrustCenterPage() {
                   </p>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-white dark:bg-brand-forest-dark/50 border border-brand-border dark:border-[#235A4A] space-y-2">
+                <div className="p-5 rounded-2xl bg-white dark:bg-brand-forest-dark/50 border border-brand-border dark:border-[#253745] space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-brand-forest dark:text-emerald-300 font-mono">Phase 3: SOC 2 Type II Observation (Q4 2026)</span>
                     <span className="bg-brand-cream dark:bg-white/10 text-brand-muted dark:text-zinc-400 font-bold px-2 py-0.5 rounded text-[10px]">SCHEDULED</span>
@@ -398,7 +398,7 @@ export default function TrustCenterPage() {
             </section>
 
             {/* Bottom CTA */}
-            <div className="bg-brand-cream dark:bg-brand-forest-dark rounded-2xl border border-brand-border dark:border-[#235A4A] p-8 text-center space-y-4">
+            <div className="bg-brand-cream dark:bg-brand-forest-dark rounded-2xl border border-brand-border dark:border-[#253745] p-8 text-center space-y-4">
               <h3 className="text-xl font-bold font-serif text-brand-forest dark:text-brand-ivory">
                 Experience Enterprise Brand Governance
               </h3>
@@ -415,7 +415,7 @@ export default function TrustCenterPage() {
                 </Link>
                 <Link
                   href="/how-it-works"
-                  className="px-6 py-2.5 text-xs sm:text-sm font-semibold text-brand-forest dark:text-brand-ivory border border-brand-border-dark dark:border-[#235A4A] bg-white dark:bg-white/10 rounded-full hover:bg-white/80 transition-all cursor-pointer"
+                  className="px-6 py-2.5 text-xs sm:text-sm font-semibold text-brand-forest dark:text-brand-ivory border border-brand-border-dark dark:border-[#253745] bg-white dark:bg-white/10 rounded-full hover:bg-white/80 transition-all cursor-pointer"
                 >
                   <span>The 10-Step Loop</span>
                 </Link>

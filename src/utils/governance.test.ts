@@ -21,11 +21,11 @@ test('isValidTab checks allowed navigation tabs', () => {
 
 test('getStepCategory returns forest green tokens for AI and coral for Human', () => {
   const aiTokens = getStepCategory('AI');
-  assert.equal(aiTokens.color, '#174C3B');
+  assert.equal(aiTokens.color, '#253745');
   assert.equal(aiTokens.label, 'Autonomous AI Step');
 
   const humanTokens = getStepCategory('Human');
-  assert.equal(humanTokens.color, '#F47745');
+  assert.equal(humanTokens.color, '#4A5C6A');
   assert.equal(humanTokens.label, 'Human Governance Step');
 });
 

@@ -23,7 +23,11 @@ export function isHttpsContext(headers?: Headers | null, url?: string): boolean 
     return true;
   }
 
-  if ((process.env.APP_URL || '').startsWith('https://')) {
+  if (
+    process.env.VERCEL === '1' ||
+    Boolean(process.env.VERCEL_URL) ||
+    (process.env.APP_URL || '').startsWith('https://')
+  ) {
     return true;
   }
 

@@ -31,7 +31,7 @@ export default function DashboardError({ error, reset }: DashboardErrorProps) {
         <div className="pt-2 flex items-center justify-center gap-3">
           <button
             onClick={() => reset()}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#123B2F] dark:bg-emerald-500 hover:bg-[#184e3e] dark:hover:bg-emerald-600 text-white text-xs font-semibold shadow-md transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#11212D] dark:bg-emerald-500 hover:bg-[#184e3e] dark:hover:bg-emerald-600 text-white text-xs font-semibold shadow-md transition-all"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Try Again

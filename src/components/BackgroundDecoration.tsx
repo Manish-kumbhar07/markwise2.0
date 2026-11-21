@@ -8,7 +8,7 @@ export function BackgroundDecoration() {
       <div
         className="absolute -top-32 -right-32 w-[620px] h-[620px] rounded-full blur-[140px] opacity-[0.06]"
         style={{
-          background: 'radial-gradient(circle, #F47745 0%, #F7F2E8 70%)',
+          background: 'radial-gradient(circle, #4A5C6A 0%, #F2F4F4 70%)',
         }}
       />
 
@@ -16,7 +16,7 @@ export function BackgroundDecoration() {
       <div
         className="absolute top-[35%] -left-48 w-[720px] h-[720px] rounded-full blur-[160px] opacity-[0.05]"
         style={{
-          background: 'radial-gradient(circle, #174C3B 0%, #F7F2E8 70%)',
+          background: 'radial-gradient(circle, #253745 0%, #F2F4F4 70%)',
         }}
       />
 
@@ -24,7 +24,7 @@ export function BackgroundDecoration() {
       <div
         className="absolute -bottom-48 right-12 w-[800px] h-[800px] rounded-full blur-[180px] opacity-[0.04]"
         style={{
-          background: 'radial-gradient(circle, #174C3B 0%, #F47745 40%, transparent 80%)',
+          background: 'radial-gradient(circle, #253745 0%, #4A5C6A 40%, transparent 80%)',
         }}
       />
 
@@ -40,7 +40,7 @@ export function BackgroundDecoration() {
             height="48"
             patternUnits="userSpaceOnUse"
           >
-            <circle cx="2" cy="2" r="1" fill="#174C3B" />
+            <circle cx="2" cy="2" r="1" fill="#253745" />
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill="url(#markwise-subtle-grid)" />

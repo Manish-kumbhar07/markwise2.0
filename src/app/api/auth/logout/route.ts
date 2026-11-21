@@ -4,6 +4,7 @@ import { buildAuthCookieOptions, isHttpsContext } from '@/utils/supabase/cookie-
 import { getSupabaseConfig } from '@/utils/supabase/config';
 
 export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 
 export async function POST(request: NextRequest) {
   const { supabaseUrl, supabaseAnonKey } = getSupabaseConfig();

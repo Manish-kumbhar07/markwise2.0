@@ -56,7 +56,7 @@ export function BrandHealthChart({ data }: { data?: HealthDataPoint[] }) {
         </div>
         <Link
           href="/dashboard/review"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#123B2F] dark:bg-emerald-500 text-white dark:text-gray-950 text-xs font-semibold hover:opacity-90 transition-opacity"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#11212D] dark:bg-[#CCD0CE] text-white dark:text-[#06141B] text-xs font-semibold hover:opacity-90 transition-opacity"
         >
           <Sparkles className="w-3.5 h-3.5" />
           <span>Run First Review</span>
@@ -66,11 +66,11 @@ export function BrandHealthChart({ data }: { data?: HealthDataPoint[] }) {
   }
 
   const isDark = resolvedTheme === 'dark';
-  const textColor = isDark ? '#A3A3A3' : '#545B4E';
-  const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
-  const tooltipBg = isDark ? '#121212' : '#FFFCF6';
-  const tooltipBorder = isDark ? '#262626' : '#E8DFD0';
-  const tooltipText = isDark ? '#EDEDED' : '#242820';
+  const textColor = isDark ? '#9BA8AB' : '#4A5C6A';
+  const gridColor = isDark ? 'rgba(74, 92, 106, 0.28)' : 'rgba(74, 92, 106, 0.14)';
+  const tooltipBg = isDark ? '#11212D' : '#FFFFFF';
+  const tooltipBorder = isDark ? '#253745' : '#CCD0CE';
+  const tooltipText = isDark ? '#CCD0CE' : '#06141B';
 
   return (
     <div className="w-full h-72">
@@ -99,12 +99,12 @@ export function BrandHealthChart({ data }: { data?: HealthDataPoint[] }) {
               borderColor: tooltipBorder,
               borderRadius: '12px',
               color: tooltipText,
-              boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
+              boxShadow: '0 8px 24px rgba(6,20,27,0.18)',
               fontSize: '12px',
               padding: '10px 14px',
             }}
             labelStyle={{ fontWeight: 600, color: tooltipText, marginBottom: '4px' }}
-            cursor={{ fill: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)' }}
+            cursor={{ fill: isDark ? 'rgba(155,168,171,0.06)' : 'rgba(17,33,45,0.04)' }}
           />
           <Legend
             verticalAlign="top"
@@ -115,21 +115,21 @@ export function BrandHealthChart({ data }: { data?: HealthDataPoint[] }) {
           <Bar
             name="Clean Drafts"
             dataKey="verified"
-            fill={isDark ? '#10B981' : '#123B2F'}
+            fill={isDark ? '#CCD0CE' : '#11212D'}
             radius={[6, 6, 0, 0]}
             maxBarSize={28}
           />
           <Bar
             name="Open Flags"
             dataKey="flagged"
-            fill="#F47745"
+            fill={isDark ? '#4A5C6A' : '#9BA8AB'}
             radius={[6, 6, 0, 0]}
             maxBarSize={28}
           />
           <Bar
             name="Resolved Fixes"
             dataKey="resolved"
-            fill={isDark ? '#34D399' : '#174C3B'}
+            fill={isDark ? '#9BA8AB' : '#253745'}
             radius={[6, 6, 0, 0]}
             maxBarSize={28}
           />

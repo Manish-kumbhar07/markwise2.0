@@ -3,6 +3,7 @@ import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 
 function isAllowedOrigin(request: NextRequest): boolean {
   const requestedWith = request.headers.get('x-requested-with');

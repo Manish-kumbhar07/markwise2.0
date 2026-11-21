@@ -4,6 +4,7 @@ import { ReviewView, type DraftSummary } from '@/components/dashboard/ReviewView
 import { type ReviewContentResult } from '@/app/actions/review';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 interface ReviewPageProps {
   searchParams?: Promise<{ contentId?: string }> | { contentId?: string };

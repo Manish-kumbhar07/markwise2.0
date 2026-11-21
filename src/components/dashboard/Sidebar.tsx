@@ -61,10 +61,10 @@ export function Sidebar() {
         <Link
           href="/"
           prefetch={true}
-          className="group relative flex items-center justify-center w-12 h-12 rounded-2xl bg-[#123B2F] text-white shadow-md hover:shadow-lg transition-transform duration-150 hover:scale-105"
+          className="group relative flex items-center justify-center w-12 h-12 rounded-2xl bg-[#11212D] dark:bg-[#06141B] border border-[#253745] text-[#CCD0CE] shadow-md hover:shadow-lg transition-transform duration-150 hover:scale-105"
           title="Markwise Home"
         >
-          <Shield className="w-6 h-6 stroke-[2.2] text-[#F47745] group-hover:rotate-6 transition-transform" />
+          <Shield className="w-6 h-6 stroke-[2.2] text-[#CCD0CE] group-hover:rotate-6 transition-transform" />
           <span className="sr-only">Markwise Home</span>
         </Link>
       </div>
@@ -95,7 +95,7 @@ export function Sidebar() {
               {isActive && (
                 <motion.div
                   layoutId="active-pill"
-                  className="absolute inset-0 rounded-xl bg-[#123B2F]/10 dark:bg-emerald-500/20 border border-[#123B2F]/20 dark:border-emerald-400/40 shadow-[0_0_15px_rgba(16,185,129,0.25)]"
+                  className="absolute inset-0 rounded-xl bg-[#11212D]/10 dark:bg-[#253745] border border-[#11212D]/20 dark:border-[#4A5C6A] shadow-[0_0_15px_rgba(74,92,106,0.25)]"
                   transition={{ type: 'spring', stiffness: 520, damping: 36 }}
                 />
               )}
@@ -104,7 +104,7 @@ export function Sidebar() {
               <div
                 className={`relative z-10 flex items-center justify-center transition-transform duration-150 group-hover:scale-110 active:scale-95 ${
                   isActive
-                    ? 'text-[#123B2F] dark:text-emerald-400 font-semibold'
+                    ? 'text-[#11212D] dark:text-[#CCD0CE] font-semibold'
                     : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                 }`}
               >
@@ -113,11 +113,11 @@ export function Sidebar() {
 
               {/* Left active vertical accent bar */}
               {isActive && (
-                <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-1.5 h-6 bg-[#123B2F] dark:bg-emerald-400 rounded-r-full shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
+                <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-1.5 h-6 bg-[#11212D] dark:bg-[#CCD0CE] rounded-r-full shadow-[0_0_8px_rgba(155,168,171,0.45)]" />
               )}
 
               {/* Tooltip on hover */}
-              <div className="absolute left-16 px-2.5 py-1 rounded-md bg-[#242820] text-white text-xs font-medium opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-100 shadow-lg whitespace-nowrap z-50">
+              <div className="absolute left-16 px-2.5 py-1 rounded-md bg-[#06141B] dark:bg-[#253745] text-[#CCD0CE] text-xs font-medium opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-100 shadow-lg whitespace-nowrap z-50 border border-[#253745] dark:border-[#4A5C6A]">
                 {item.name}
               </div>
             </Link>
@@ -134,7 +134,7 @@ export function Sidebar() {
           title="Return to Public Website"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2] transition-transform duration-150 group-hover:-translate-x-0.5" />
-          <div className="absolute left-16 px-2.5 py-1 rounded-md bg-[#242820] text-white text-xs font-medium opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-100 shadow-lg whitespace-nowrap z-50">
+          <div className="absolute left-16 px-2.5 py-1 rounded-md bg-[#06141B] dark:bg-[#253745] text-[#CCD0CE] text-xs font-medium opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-100 shadow-lg whitespace-nowrap z-50 border border-[#253745] dark:border-[#4A5C6A]">
             Exit to Home
           </div>
         </Link>

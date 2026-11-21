@@ -5,29 +5,29 @@ import { Shield, ArrowLeft, Lock, Database, EyeOff, FileText } from 'lucide-reac
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="min-h-screen bg-[#F7F2E8] dark:bg-[#123B2F] text-[#242820] dark:text-[#F7F2E8] py-12 px-4 sm:px-6 lg:px-8 font-inter transition-colors duration-200">
+    <div className="min-h-screen bg-[#F2F4F4] dark:bg-[#11212D] text-[#06141B] dark:text-[#F2F4F4] py-12 px-4 sm:px-6 lg:px-8 font-inter transition-colors duration-200">
       <div className="max-w-4xl mx-auto space-y-8">
         {/* Navigation */}
         <div className="flex items-center justify-between">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-[#174C3B] dark:text-[#F47745] hover:underline"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-[#253745] dark:text-[#4A5C6A] hover:underline"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Back to Home
           </Link>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-[#174C3B]/10 dark:bg-[#174C3B]/30 text-[#174C3B] dark:text-[#F7F2E8]">
-            <Shield className="w-3.5 h-3.5 text-[#F47745]" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-[#253745]/10 dark:bg-[#253745]/30 text-[#253745] dark:text-[#F2F4F4]">
+            <Shield className="w-3.5 h-3.5 text-[#4A5C6A]" />
             Privacy & Trust Architecture
           </div>
         </div>
 
         {/* Header */}
-        <div className="border-b border-[#E8DFD0] dark:border-[#205243] pb-6 space-y-2">
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#174C3B] dark:text-[#F7F2E8]">
+        <div className="border-b border-[#CCD0CE] dark:border-[#205243] pb-6 space-y-2">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#253745] dark:text-[#F2F4F4]">
             Privacy Policy
           </h1>
-          <p className="text-xs sm:text-sm text-[#545B4E] dark:text-[#C5CEBC]">
+          <p className="text-xs sm:text-sm text-[#4A5C6A] dark:text-[#C5CEBC]">
             Effective Date: November 2026 · Markwise Brand Governance Platform
           </p>
         </div>
@@ -44,10 +44,10 @@ export default function PrivacyPolicyPage() {
         </div>
 
         {/* Content Sections */}
-        <div className="bg-[#FFFCF6] dark:bg-[#164336] border border-[#E8DFD0] dark:border-[#205243] rounded-2xl p-6 sm:p-8 space-y-6 text-xs sm:text-sm text-[#545B4E] dark:text-[#D1D9CB] leading-relaxed">
+        <div className="bg-[#FFFFFF] dark:bg-[#164336] border border-[#CCD0CE] dark:border-[#205243] rounded-2xl p-6 sm:p-8 space-y-6 text-xs sm:text-sm text-[#4A5C6A] dark:text-[#D1D9CB] leading-relaxed">
           <section className="space-y-2">
-            <h2 className="text-base font-bold text-[#242820] dark:text-[#F7F2E8] flex items-center gap-2">
-              <Database className="w-4 h-4 text-[#F47745]" />
+            <h2 className="text-base font-bold text-[#06141B] dark:text-[#F2F4F4] flex items-center gap-2">
+              <Database className="w-4 h-4 text-[#4A5C6A]" />
               1. Information We Collect
             </h2>
             <p>
@@ -62,8 +62,8 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-base font-bold text-[#242820] dark:text-[#F7F2E8] flex items-center gap-2">
-              <EyeOff className="w-4 h-4 text-[#F47745]" />
+            <h2 className="text-base font-bold text-[#06141B] dark:text-[#F2F4F4] flex items-center gap-2">
+              <EyeOff className="w-4 h-4 text-[#4A5C6A]" />
               2. How Your Data is Used
             </h2>
             <p>
@@ -77,8 +77,8 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-base font-bold text-[#242820] dark:text-[#F7F2E8] flex items-center gap-2">
-              <Lock className="w-4 h-4 text-[#F47745]" />
+            <h2 className="text-base font-bold text-[#06141B] dark:text-[#F2F4F4] flex items-center gap-2">
+              <Lock className="w-4 h-4 text-[#4A5C6A]" />
               3. Data Security & Storage
             </h2>
             <p>
@@ -87,12 +87,12 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-base font-bold text-[#242820] dark:text-[#F7F2E8] flex items-center gap-2">
-              <FileText className="w-4 h-4 text-[#F47745]" />
+            <h2 className="text-base font-bold text-[#06141B] dark:text-[#F2F4F4] flex items-center gap-2">
+              <FileText className="w-4 h-4 text-[#4A5C6A]" />
               4. Contact
             </h2>
             <p>
-              For security or data privacy inquiries regarding Markwise, contact our compliance engineering team at <span className="font-mono text-[#174C3B] dark:text-[#F47745]">compliance@markwise.ai</span>.
+              For security or data privacy inquiries regarding Markwise, contact our compliance engineering team at <span className="font-mono text-[#253745] dark:text-[#4A5C6A]">compliance@markwise.ai</span>.
             </p>
           </section>
         </div>

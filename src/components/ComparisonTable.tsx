@@ -75,36 +75,36 @@ export function ComparisonTable() {
     <div className="w-full space-y-6">
       {/* Header */}
       <div className="text-center max-w-3xl mx-auto space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#174C3B]/10 dark:bg-white/10 text-[#174C3B] dark:text-[#E5EEDC] border border-[#174C3B]/20 dark:border-white/20">
-          <Shield className="w-3.5 h-3.5 text-[#174C3B] dark:text-[#E5EEDC]" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#253745]/10 dark:bg-white/10 text-[#253745] dark:text-[#E5EEDC] border border-[#253745]/20 dark:border-white/20">
+          <Shield className="w-3.5 h-3.5 text-[#253745] dark:text-[#E5EEDC]" />
           <span>Competitive Differentiation</span>
         </div>
-        <h3 className="text-2xl sm:text-4xl font-bold tracking-tight text-[#242820] dark:text-[#F7F2E8] font-inter">
+        <h3 className="text-2xl sm:text-4xl font-bold tracking-tight text-[#06141B] dark:text-[#F2F4F4] font-inter">
           Markwise vs. Generic AI
         </h3>
-        <p className="text-xs sm:text-sm text-[#545B4E] dark:text-[#CBD5C0] max-w-2xl mx-auto">
+        <p className="text-xs sm:text-sm text-[#4A5C6A] dark:text-[#CBD5C0] max-w-2xl mx-auto">
           Generic foundation models generate persuasive words. Markwise guarantees factual accuracy, legal defensibility, and continuous organizational learning.
         </p>
       </div>
 
       {/* Comparison Table Wrapper */}
-      <div className="rounded-2xl border border-[#E8DFD0] dark:border-[#235A4A] bg-white dark:bg-[#164638] shadow-sm overflow-hidden">
+      <div className="rounded-2xl border border-[#CCD0CE] dark:border-[#253745] bg-white dark:bg-[#253745] shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[620px]">
             <thead>
-              <tr className="border-b border-[#E8DFD0] dark:border-[#235A4A] bg-[#FAF8F5] dark:bg-[#103429]">
-                <th className="py-4 px-5 text-xs font-bold text-[#545B4E] dark:text-[#CBD5C0] uppercase tracking-wider w-2/5">
+              <tr className="border-b border-[#CCD0CE] dark:border-[#253745] bg-[#E5E9E9] dark:bg-[#06141B]">
+                <th className="py-4 px-5 text-xs font-bold text-[#4A5C6A] dark:text-[#CBD5C0] uppercase tracking-wider w-2/5">
                   Governance Capability
                 </th>
-                <th className="py-4 px-5 text-xs font-bold text-[#7A8274] dark:text-[#CBD5C0] uppercase tracking-wider w-3/10 text-center">
+                <th className="py-4 px-5 text-xs font-bold text-[#4A5C6A] dark:text-[#CBD5C0] uppercase tracking-wider w-3/10 text-center">
                   Generic AI
                   <span className="block text-[10px] font-normal text-[#8C9485] normal-case mt-0.5">
                     (ChatGPT, Copilot, Jasper)
                   </span>
                 </th>
-                <th className="py-4 px-5 text-xs font-bold text-[#123B2F] dark:text-emerald-300 uppercase tracking-wider w-3/10 text-center bg-[#E5EEDC]/40 dark:bg-[#123B2F]/60 border-l border-r border-[#C5D6BB] dark:border-[#235A4A] relative">
+                <th className="py-4 px-5 text-xs font-bold text-[#11212D] dark:text-emerald-300 uppercase tracking-wider w-3/10 text-center bg-[#E5EEDC]/40 dark:bg-[#11212D]/60 border-l border-r border-[#C5D6BB] dark:border-[#253745] relative">
                   <div className="flex items-center justify-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5 text-[#F47745]" />
+                    <Sparkles className="w-3.5 h-3.5 text-[#4A5C6A]" />
                     <span>Markwise</span>
                   </div>
                   <span className="block text-[10px] font-mono text-emerald-800 dark:text-emerald-300 font-semibold normal-case mt-0.5">
@@ -113,14 +113,14 @@ export function ComparisonTable() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E8DFD0]/80 dark:divide-[#235A4A]/60 text-xs sm:text-sm">
+            <tbody className="divide-y divide-[#CCD0CE]/80 dark:divide-[#253745]/60 text-xs sm:text-sm">
               {rows.map((row) => (
                 <tr
                   key={row.feature}
-                  className="hover:bg-[#FAF8F5]/60 dark:hover:bg-white/5 transition-colors"
+                  className="hover:bg-[#E5E9E9]/60 dark:hover:bg-white/5 transition-colors"
                 >
                   {/* Feature Name */}
-                  <td className="py-4 px-5 font-semibold text-[#242820] dark:text-[#F7F2E8]">
+                  <td className="py-4 px-5 font-semibold text-[#06141B] dark:text-[#F2F4F4]">
                     <span className="block text-sm">{row.feature}</span>
                   </td>
 
@@ -138,14 +138,14 @@ export function ComparisonTable() {
                           <span>No</span>
                         </div>
                       )}
-                      <span className="text-[11px] text-[#545B4E] dark:text-[#CBD5C0] max-w-[170px] leading-tight mt-0.5">
+                      <span className="text-[11px] text-[#4A5C6A] dark:text-[#CBD5C0] max-w-[170px] leading-tight mt-0.5">
                         {row.genericAi.detail}
                       </span>
                     </div>
                   </td>
 
                   {/* Markwise Column (Subtle Forest Green Background) */}
-                  <td className="py-4 px-5 text-center bg-[#E5EEDC]/40 dark:bg-[#123B2F]/60 border-l border-r border-[#C5D6BB] dark:border-[#235A4A]">
+                  <td className="py-4 px-5 text-center bg-[#E5EEDC]/40 dark:bg-[#11212D]/60 border-l border-r border-[#C5D6BB] dark:border-[#253745]">
                     <div className="flex flex-col items-center justify-center gap-1">
                       <div className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-emerald-600 dark:bg-emerald-500 text-white font-bold text-xs shadow-2xs">
                         <Check className="w-3.5 h-3.5 stroke-[3]" />
@@ -163,7 +163,7 @@ export function ComparisonTable() {
         </div>
 
         {/* Table Footer Banner */}
-        <div className="p-4 bg-[#FAF8F5] dark:bg-[#103429] border-t border-[#E8DFD0] dark:border-[#235A4A] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#545B4E] dark:text-[#CBD5C0]">
+        <div className="p-4 bg-[#E5E9E9] dark:bg-[#06141B] border-t border-[#CCD0CE] dark:border-[#253745] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#4A5C6A] dark:text-[#CBD5C0]">
           <span className="font-medium text-center sm:text-left">
             Built for enterprise legal, communications, and brand stewardship teams.
           </span>

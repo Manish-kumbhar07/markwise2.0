@@ -4,6 +4,8 @@ import { checkRateLimit } from '@/lib/workspace';
 import { scanPublicWebpage } from '@/lib/url-scanner';
 
 export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+export const maxDuration = 30;
 
 function isAllowedOrigin(request: NextRequest): boolean {
   const requestedWith = request.headers.get('x-requested-with');

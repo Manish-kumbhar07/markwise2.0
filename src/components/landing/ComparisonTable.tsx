@@ -80,47 +80,47 @@ export function ComparisonTable() {
   return (
     <div className="w-full space-y-6">
       <div className="text-center max-w-3xl mx-auto space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-forest/10 dark:bg-white/10 text-brand-forest dark:text-brand-ivory border border-brand-forest/20 dark:border-white/20">
-          <Shield aria-hidden="true" className="w-3.5 h-3.5 text-brand-coral" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#11212D]/10 dark:bg-[#11212D] text-[#11212D] dark:text-[#CCD0CE] border border-[#11212D]/20 dark:border-[#253745]">
+          <Shield aria-hidden="true" className="w-3.5 h-3.5 text-[#253745] dark:text-[#9BA8AB]" />
           <span>Why Markwise vs. ChatGPT</span>
         </div>
-        <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-brand-ink dark:text-brand-ivory font-serif">
+        <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-brand-ink dark:text-[#CCD0CE] font-serif">
           Markwise vs. ChatGPT &amp; Generic AI
         </h2>
-        <p className="text-xs sm:text-sm text-brand-muted dark:text-zinc-300 max-w-2xl mx-auto">
+        <p className="text-xs sm:text-sm text-brand-muted dark:text-[#9BA8AB] max-w-2xl mx-auto">
           Generic chat models generate persuasive copy without accountability. Markwise enforces your rules, cites verified evidence, and records every approval in Prisma history.
         </p>
       </div>
 
-      <div className="rounded-2xl border border-brand-border dark:border-[#235A4A] bg-white dark:bg-brand-forest/40 shadow-xs overflow-hidden">
+      <div className="rounded-2xl border border-brand-border dark:border-[#253745] bg-white dark:bg-[#11212D] shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[620px]">
             <thead>
-              <tr className="border-b border-brand-border dark:border-[#235A4A] bg-brand-cream dark:bg-brand-forest-dark">
-                <th className="py-4 px-5 text-xs font-bold text-brand-muted dark:text-zinc-300 uppercase tracking-wider w-1/3">
+              <tr className="border-b border-brand-border dark:border-[#253745] bg-brand-cream dark:bg-[#06141B]">
+                <th className="py-4 px-5 text-xs font-bold text-brand-muted dark:text-[#9BA8AB] uppercase tracking-wider w-1/3">
                   Governance Capability
                 </th>
-                <th className="py-4 px-5 text-xs font-bold text-brand-subtle dark:text-zinc-300 uppercase tracking-wider w-1/3 text-center">
+                <th className="py-4 px-5 text-xs font-bold text-brand-subtle dark:text-[#9BA8AB] uppercase tracking-wider w-1/3 text-center">
                   ChatGPT &amp; Generic AI
-                  <span className="block text-[10px] font-normal text-brand-subtle normal-case mt-0.5">
+                  <span className="block text-[10px] font-normal text-brand-subtle dark:text-[#4A5C6A] normal-case mt-0.5">
                     (ChatGPT, Copilot, Jasper)
                   </span>
                 </th>
-                <th className="py-4 px-5 text-xs font-bold text-brand-forest dark:text-emerald-300 uppercase tracking-wider w-1/3 text-center bg-brand-forest/10 dark:bg-brand-forest/70 border-l border-r border-brand-border-dark dark:border-[#235A4A]">
+                <th className="py-4 px-5 text-xs font-bold text-[#06141B] dark:text-[#CCD0CE] uppercase tracking-wider w-1/3 text-center bg-[#CCD0CE]/45 dark:bg-[#11212D] border-l border-r border-[#9BA8AB] dark:border-[#253745]">
                   <div className="flex items-center justify-center gap-1">
-                    <Sparkles aria-hidden="true" className="w-3.5 h-3.5 text-brand-coral" />
+                    <Sparkles aria-hidden="true" className="w-3.5 h-3.5 text-[#253745] dark:text-[#9BA8AB]" />
                     <span>Markwise</span>
                   </div>
-                  <span className="block text-[10px] font-mono text-emerald-800 dark:text-emerald-300 font-semibold normal-case mt-0.5">
+                  <span className="block text-[10px] font-mono text-[#4A5C6A] dark:text-[#9BA8AB] font-semibold normal-case mt-0.5">
                     Brand Governance System
                   </span>
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-brand-border/80 dark:divide-[#235A4A]/60 text-xs sm:text-sm">
+            <tbody className="divide-y divide-brand-border/80 dark:divide-[#253745] text-xs sm:text-sm">
               {ROWS.map((row) => (
-                <tr key={row.feature} className="hover:bg-brand-cream/50 dark:hover:bg-white/5 transition-colors">
-                  <td className="py-4 px-5 font-semibold text-brand-ink dark:text-brand-ivory">
+                <tr key={row.feature} className="hover:bg-brand-cream/50 dark:hover:bg-[#253745]/30 transition-colors">
+                  <td className="py-4 px-5 font-semibold text-brand-ink dark:text-[#CCD0CE]">
                     <span className="block text-sm">{row.feature}</span>
                   </td>
 
@@ -137,19 +137,19 @@ export function ComparisonTable() {
                           <span>{row.generic.label}</span>
                         </div>
                       )}
-                      <span className="text-[11px] text-brand-muted dark:text-zinc-300 max-w-[190px] leading-tight mt-0.5">
+                      <span className="text-[11px] text-brand-muted dark:text-[#9BA8AB] max-w-[190px] leading-tight mt-0.5">
                         {row.generic.note}
                       </span>
                     </div>
                   </td>
 
-                  <td className="py-4 px-5 text-center bg-brand-forest/5 dark:bg-brand-forest/70 border-l border-r border-brand-border-dark dark:border-[#235A4A]">
+                  <td className="py-4 px-5 text-center bg-[#CCD0CE]/20 dark:bg-[#06141B]/50 border-l border-r border-[#9BA8AB]/60 dark:border-[#253745]">
                     <div className="flex flex-col items-center justify-center gap-1">
-                      <div className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-brand-forest-light dark:bg-emerald-600 text-white font-bold text-xs shadow-2xs">
+                      <div className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-[#11212D] dark:bg-[#CCD0CE] text-white dark:text-[#06141B] font-bold text-xs shadow-2xs">
                         <Check aria-hidden="true" className="w-3.5 h-3.5 stroke-[3]" />
                         <span>{row.markwise.label}</span>
                       </div>
-                      <span className="text-[11px] text-brand-forest-dark dark:text-emerald-200 font-medium max-w-[220px] leading-tight mt-0.5">
+                      <span className="text-[11px] text-[#06141B] dark:text-[#CCD0CE] font-medium max-w-[220px] leading-tight mt-0.5">
                         {row.markwise.note}
                       </span>
                     </div>
@@ -160,11 +160,11 @@ export function ComparisonTable() {
           </table>
         </div>
 
-        <div className="p-4 bg-brand-cream dark:bg-brand-forest-dark border-t border-brand-border dark:border-[#235A4A] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-brand-muted dark:text-zinc-300">
+        <div className="p-4 bg-[#E5E9E9]/70 dark:bg-[#06141B] border-t border-[#CCD0CE] dark:border-[#253745] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#4A5C6A] dark:text-[#9BA8AB]">
           <span className="font-medium text-center sm:text-left">
             Built for brand, marketing, and compliance teams who need traceable pre-publish review.
           </span>
-          <span className="text-emerald-700 dark:text-emerald-300 font-mono font-semibold text-[11px]">
+          <span className="text-[#11212D] dark:text-[#CCD0CE] font-mono font-semibold text-[11px]">
             Rule Citations · Fact Vault · Prisma History
           </span>
         </div>

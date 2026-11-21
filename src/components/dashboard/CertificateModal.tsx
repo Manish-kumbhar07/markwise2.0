@@ -138,15 +138,15 @@ export function CertificateModal({
         }
       };
 
-      // Deep Forest Emerald Header Banner
-      doc.setFillColor(18, 59, 47);
+      // Deep Slate Navy Header Banner (#11212D)
+      doc.setFillColor(17, 33, 45);
       doc.rect(0, 0, pageWidth, 108, 'F');
 
-      // Subtle Coral Accent Strip
-      doc.setFillColor(244, 119, 69);
+      // Muted Slate Accent Strip (#4A5C6A)
+      doc.setFillColor(74, 92, 106);
       doc.rect(0, 108, pageWidth, 4, 'F');
 
-      doc.setTextColor(255, 252, 246);
+      doc.setTextColor(204, 208, 206);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(10);
       doc.text('MARKWISE ENTERPRISE BRAND GOVERNANCE', margin, 36);
@@ -156,7 +156,7 @@ export function CertificateModal({
 
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(9.5);
-      doc.setTextColor(210, 232, 224);
+      doc.setTextColor(155, 168, 171);
       doc.text(`Certificate ID: ${certId}   |   Workspace: ${workspaceName}`, margin, 86);
 
       // Verdict Badge on right of banner
@@ -234,7 +234,7 @@ export function CertificateModal({
       // Cryptographic Integrity Fingerprint
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(8.5);
-      doc.setTextColor(18, 59, 47);
+      doc.setTextColor(17, 33, 45);
       doc.text('SHA-256 CONTENT & AUDIT FINGERPRINT', margin, y);
       y += 12;
       doc.setFillColor(244, 246, 245);
@@ -249,7 +249,7 @@ export function CertificateModal({
       // Final Verified Copy Section
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(10);
-      doc.setTextColor(18, 59, 47);
+      doc.setTextColor(17, 33, 45);
       doc.text('APPROVED / AUDITED COPY TEXT', margin, y);
       y += 14;
 
@@ -272,7 +272,7 @@ export function CertificateModal({
       ensureSpace(64);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(10);
-      doc.setTextColor(18, 59, 47);
+      doc.setTextColor(17, 33, 45);
       doc.text(
         `RULE CITATIONS & ISSUE RESOLUTION TRAIL (${item.issues.length} TOTAL  |  ${item.acceptedIssuesCount} RESOLVED  |  ${item.openIssuesCount} OPEN)`,
         margin,
@@ -335,7 +335,7 @@ export function CertificateModal({
         y += 6;
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(9.5);
-        doc.setTextColor(18, 59, 47);
+        doc.setTextColor(17, 33, 45);
         doc.text('REVIEWER SIGN-OFF NOTE', margin, y);
         y += 12;
         const noteLines = doc.splitTextToSize(item.reviewerNote, contentWidth - 20);
@@ -394,7 +394,7 @@ export function CertificateModal({
           {/* Action Header (hidden when printing) */}
           <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-[var(--border)] bg-[var(--background)]/80 print:hidden">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-[#123B2F] text-white flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-[#11212D] text-white flex items-center justify-center">
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <div>
@@ -410,7 +410,7 @@ export function CertificateModal({
                 type="button"
                 onClick={handleDownloadPdf}
                 disabled={isExportingPdf}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#123B2F] hover:bg-[#19503f] dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white text-xs font-semibold shadow-sm transition-colors disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#11212D] hover:bg-[#19503f] dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white text-xs font-semibold shadow-sm transition-colors disabled:opacity-50"
               >
                 <Download className="w-3.5 h-3.5" />
                 {isExportingPdf ? 'Building PDF...' : 'Download PDF'}
@@ -422,7 +422,7 @@ export function CertificateModal({
                 disabled={isExportingJson}
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--background)] text-[var(--text)] text-xs font-semibold transition-colors disabled:opacity-50"
               >
-                <FileJson className="w-3.5 h-3.5 text-[#F47745]" />
+                <FileJson className="w-3.5 h-3.5 text-[#4A5C6A]" />
                 {isExportingJson ? 'Exporting...' : 'JSON Audit'}
               </button>
 
@@ -456,17 +456,17 @@ export function CertificateModal({
           {/* Printable Certificate Body */}
           <div
             id="markwise-certificate-sheet"
-            className="overflow-y-auto p-6 sm:p-8 space-y-6 bg-[#FFFCF6] dark:bg-[#111312] text-[#242820] dark:text-[#EDEDED] print:overflow-visible print:bg-white print:text-black"
+            className="overflow-y-auto p-6 sm:p-8 space-y-6 bg-[#FFFFFF] dark:bg-[#06141B] text-[#06141B] dark:text-[#CCD0CE] print:overflow-visible print:bg-white print:text-black"
           >
             {/* Official Crest Banner */}
-            <div className="rounded-2xl bg-[#123B2F] text-[#FFFCF6] p-6 border-b-4 border-[#F47745] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="rounded-2xl bg-[#11212D] dark:bg-[#11212D] text-[#FFFFFF] dark:text-[#CCD0CE] p-6 border-b-4 border-[#4A5C6A] dark:border-t dark:border-x dark:border-[#253745] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1.5">
                 <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-300">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   Markwise Brand Governance Audit Record
                 </div>
                 <h2 className="text-2xl font-extrabold tracking-tight">{item.title}</h2>
-                <p className="text-xs text-emerald-100/80">
+                <p className="text-xs text-emerald-100/80 dark:text-[#9BA8AB]">
                   Workspace: <span className="font-semibold text-white">{workspaceName}</span>
                   {' • '}
                   Certificate ID: <span className="font-mono text-white">{certId}</span>
@@ -497,7 +497,7 @@ export function CertificateModal({
                   <span className="text-3xl font-extrabold leading-none">
                     {item.complianceScore}%
                   </span>
-                  <span className="block text-[10px] uppercase tracking-wider text-emerald-200">
+                  <span className="block text-[10px] uppercase tracking-wider text-emerald-200 dark:text-[#9BA8AB]">
                     Compliance Score
                   </span>
                 </div>
@@ -506,30 +506,30 @@ export function CertificateModal({
 
             {/* Key Verification Metadata Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="rounded-xl p-3 bg-[#F7F2E8] dark:bg-[#1a1d1b] border border-[#E8DFD0] dark:border-[#2a2e2b]">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#545B4E] dark:text-[#9aa39a]">
+              <div className="rounded-xl p-3 bg-[#F2F4F4] dark:bg-[#11212D] border border-[#CCD0CE] dark:border-[#253745]">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#4A5C6A] dark:text-[#9BA8AB]">
                   Reviewer / Signer
                 </div>
                 <div className="text-xs font-semibold mt-1 truncate" title={signer}>
                   {signer}
                 </div>
               </div>
-              <div className="rounded-xl p-3 bg-[#F7F2E8] dark:bg-[#1a1d1b] border border-[#E8DFD0] dark:border-[#2a2e2b]">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#545B4E] dark:text-[#9aa39a]">
+              <div className="rounded-xl p-3 bg-[#F2F4F4] dark:bg-[#11212D] border border-[#CCD0CE] dark:border-[#253745]">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#4A5C6A] dark:text-[#9BA8AB]">
                   Timestamp
                 </div>
                 <div className="text-xs font-semibold mt-1">{timestamp}</div>
               </div>
-              <div className="rounded-xl p-3 bg-[#F7F2E8] dark:bg-[#1a1d1b] border border-[#E8DFD0] dark:border-[#2a2e2b]">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#545B4E] dark:text-[#9aa39a]">
+              <div className="rounded-xl p-3 bg-[#F2F4F4] dark:bg-[#11212D] border border-[#CCD0CE] dark:border-[#253745]">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#4A5C6A] dark:text-[#9BA8AB]">
                   Policies &amp; Facts
                 </div>
                 <div className="text-xs font-semibold mt-1">
                   {item.rulesEvaluated ?? 0} Rules • {item.factsEvaluated ?? 0} Facts
                 </div>
               </div>
-              <div className="rounded-xl p-3 bg-[#F7F2E8] dark:bg-[#1a1d1b] border border-[#E8DFD0] dark:border-[#2a2e2b]">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#545B4E] dark:text-[#9aa39a]">
+              <div className="rounded-xl p-3 bg-[#F2F4F4] dark:bg-[#11212D] border border-[#CCD0CE] dark:border-[#253745]">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#4A5C6A] dark:text-[#9BA8AB]">
                   Redline Changes
                 </div>
                 <div className="text-xs font-mono font-semibold mt-1">
@@ -546,20 +546,20 @@ export function CertificateModal({
             </div>
 
             {/* SHA-256 Integrity Fingerprint */}
-            <div className="rounded-xl p-3.5 bg-[#F7F2E8]/70 dark:bg-[#161917] border border-[#E8DFD0] dark:border-[#2a2e2b] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="rounded-xl p-3.5 bg-[#F2F4F4]/70 dark:bg-[#11212D] border border-[#CCD0CE] dark:border-[#253745] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="min-w-0">
-                <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#123B2F] dark:text-emerald-400">
+                <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#11212D] dark:text-emerald-400">
                   <Fingerprint className="w-3.5 h-3.5" />
                   SHA-256 Content &amp; Audit Integrity Fingerprint
                 </div>
-                <p className="text-[11px] font-mono text-[#545B4E] dark:text-[#b5bdb5] break-all mt-1">
+                <p className="text-[11px] font-mono text-[#4A5C6A] dark:text-[#9BA8AB] break-all mt-1">
                   {hash}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleCopyHash}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E8DFD0] dark:border-[#2a2e2b] bg-white dark:bg-[#1f2421] text-[11px] font-semibold shrink-0 hover:opacity-80 print:hidden"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#CCD0CE] dark:border-[#253745] bg-white dark:bg-[#06141B] text-[11px] font-semibold shrink-0 hover:opacity-80 print:hidden"
               >
                 {copiedHash ? (
                   <>
@@ -577,11 +577,11 @@ export function CertificateModal({
 
             {/* Audited Copy Snapshot */}
             <div className="space-y-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#123B2F] dark:text-emerald-400">
+              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#11212D] dark:text-emerald-400">
                 <FileText className="w-3.5 h-3.5" />
                 Verified Copy Snapshot
               </div>
-              <div className="rounded-xl p-4 bg-white dark:bg-[#171a18] border border-[#E8DFD0] dark:border-[#2a2e2b] text-sm leading-relaxed whitespace-pre-wrap">
+              <div className="rounded-xl p-4 bg-white dark:bg-[#11212D] border border-[#CCD0CE] dark:border-[#253745] text-sm leading-relaxed whitespace-pre-wrap">
                 {item.bodyText}
               </div>
             </div>
@@ -589,11 +589,11 @@ export function CertificateModal({
             {/* Rule Citation & Resolution Audit Trail */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#123B2F] dark:text-emerald-400">
+                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#11212D] dark:text-emerald-400">
                   <Scale className="w-3.5 h-3.5" />
                   Rule Citations &amp; Issue Resolution Trail
                 </div>
-                <span className="text-[11px] font-mono text-[#545B4E] dark:text-[#9aa39a]">
+                <span className="text-[11px] font-mono text-[#4A5C6A] dark:text-[#9BA8AB]">
                   {item.acceptedIssuesCount} Resolved • {item.openIssuesCount} Open
                 </span>
               </div>
@@ -608,7 +608,7 @@ export function CertificateModal({
                   {item.issues.map((iss) => (
                     <div
                       key={iss.id}
-                      className="rounded-xl p-3.5 bg-white dark:bg-[#171a18] border border-[#E8DFD0] dark:border-[#2a2e2b] space-y-1.5"
+                      className="rounded-xl p-3.5 bg-white dark:bg-[#11212D] border border-[#CCD0CE] dark:border-[#253745] space-y-1.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2 flex-wrap">
@@ -642,7 +642,7 @@ export function CertificateModal({
                             : 'OPEN FLAG'}
                         </span>
                       </div>
-                      <p className="text-xs text-[#545B4E] dark:text-[#b5bdb5]">
+                      <p className="text-xs text-[#4A5C6A] dark:text-[#9BA8AB]">
                         {iss.explanation}
                       </p>
                       <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
@@ -656,8 +656,8 @@ export function CertificateModal({
 
             {/* Reviewer Note */}
             {item.reviewerNote && (
-              <div className="rounded-xl p-4 bg-[#F7F2E8] dark:bg-[#1a1d1b] border border-[#E8DFD0] dark:border-[#2a2e2b]">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#545B4E] dark:text-[#9aa39a] mb-1">
+              <div className="rounded-xl p-4 bg-[#F2F4F4] dark:bg-[#11212D] border border-[#CCD0CE] dark:border-[#253745]">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#4A5C6A] dark:text-[#9BA8AB] mb-1">
                   Reviewer Sign-Off Note
                 </div>
                 <p className="text-xs italic leading-relaxed">&ldquo;{item.reviewerNote}&rdquo;</p>

@@ -1,13 +1,14 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { GoogleGenAI, Type } from '@google/genai';
+import { Type } from '@google/genai';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { checkRateLimit, invalidateUserWorkspaceCache } from '@/lib/workspace';
 import { extractFlaggedPhraseFromExplanation } from '@/lib/redline';
+import { generateContentResilient, getGeminiClient } from '@/lib/gemini';
 
 export const dynamic = 'force-dynamic';
-
-const AI_TIMEOUT_MS = 20000;
+export const runtime = 'nodejs';
+export const maxDuration = 60;
 
 function isAllowedOrigin(request: NextRequest): boolean {
   const requestedWith = request.headers.get('x-requested-with');
@@ -41,41 +42,6 @@ async function resolveAuth() {
     userEmail: dbUser.email,
     workspaceId: dbUser.workspaceId,
   };
-}
-
-function raceWithAbortAndTimeout<T>(
-  promise: Promise<T>,
-  signal: AbortSignal,
-  timeoutMs: number
-): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    if (signal.aborted) {
-      reject(new DOMException('Synthesis canceled by user.', 'AbortError'));
-      return;
-    }
-    const onAbort = () => {
-      clearTimeout(timer);
-      reject(new DOMException('Synthesis canceled by user.', 'AbortError'));
-    };
-    const timer = setTimeout(() => {
-      signal.removeEventListener('abort', onAbort);
-      reject(new Error('Rule synthesis timed out. You can still edit and save manually.'));
-    }, timeoutMs);
-
-    signal.addEventListener('abort', onAbort, { once: true });
-    promise.then(
-      (v) => {
-        clearTimeout(timer);
-        signal.removeEventListener('abort', onAbort);
-        resolve(v);
-      },
-      (e) => {
-        clearTimeout(timer);
-        signal.removeEventListener('abort', onAbort);
-        reject(e);
-      }
-    );
-  });
 }
 
 function normalizeSeverity(raw?: string): 'HIGH' | 'MEDIUM' | 'LOW' {
@@ -166,8 +132,7 @@ export async function POST(request: NextRequest) {
         changeReason: `Synthesized from accepted fix on "${issue.content.title}": replaced "${flaggedPhrase}" with "${issue.suggestedFix}".`,
       };
 
-      const apiKey = process.env.GEMINI_API_KEY;
-      if (!apiKey) {
+      if (!getGeminiClient()) {
         return NextResponse.json({
           proposal: fallbackDraft,
           existingRules,
@@ -176,15 +141,6 @@ export async function POST(request: NextRequest) {
       }
 
       try {
-        const ai = new GoogleGenAI({
-          apiKey,
-          httpOptions: {
-            headers: {
-              'User-Agent': 'aistudio-build',
-            },
-          },
-        });
-
         const prompt = `You are Markwise's Brand Policy Architect.
 A human reviewer accepted a specific copy correction on a draft titled "${issue.content.title}".
 Generalize this specific correction into a crisp, reusable, organization-wide Brand Governance Rule so future drafts never repeat the same violation.
@@ -197,7 +153,7 @@ Accepted Correction Details:
 - Linked Rule (if any): ${issue.rule ? `${issue.rule.title} (id: ${issue.rule.id})` : 'None'}
 
 Existing Workspace Brand Rules (${existingRules.length}):
-${JSON.stringify(existingRules.map((r) => ({ id: r.id, title: r.title, type: r.type, severity: r.severity, definition: r.definition })))}
+${JSON.stringify(existingRules.map((r) => ({ id: r.id, title: r.title, type: r.type, severity: r.severity, definition: r.definition.slice(0, 280) })))}
 
 Instructions:
 1. Decide whether this correction is best codified as a NEW Brand Rule ("CREATE_NEW") or as an upgrade/refinement to one of the Existing Workspace Brand Rules ("UPGRADE_EXISTING", providing its exact "target_rule_id").
@@ -206,30 +162,28 @@ Instructions:
 4. Pick "severity" ("HIGH", "MEDIUM", or "LOW") and "type" ("TERMINOLOGY", "LEGAL", "TONE", or "STYLE").
 5. Write a concise 1-sentence "change_reason" summarizing what was learned from this accepted correction.`;
 
-        const response = await raceWithAbortAndTimeout(
-          ai.models.generateContent({
-            model: 'gemini-4-hydrogen',
-            contents: prompt,
-            config: {
-              responseMimeType: 'application/json',
-              responseSchema: {
-                type: Type.OBJECT,
-                properties: {
-                  action: { type: Type.STRING },
-                  target_rule_id: { type: Type.STRING, nullable: true },
-                  title: { type: Type.STRING },
-                  definition: { type: Type.STRING },
-                  severity: { type: Type.STRING },
-                  type: { type: Type.STRING },
-                  change_reason: { type: Type.STRING },
-                },
-                required: ['action', 'title', 'definition', 'severity', 'type', 'change_reason'],
+        const { response } = await generateContentResilient({
+          contents: prompt,
+          signal: request.signal,
+          primaryTimeoutMs: 14_000,
+          fallbackTimeoutMs: 18_000,
+          config: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                action: { type: Type.STRING },
+                target_rule_id: { type: Type.STRING, nullable: true },
+                title: { type: Type.STRING },
+                definition: { type: Type.STRING },
+                severity: { type: Type.STRING },
+                type: { type: Type.STRING },
+                change_reason: { type: Type.STRING },
               },
+              required: ['action', 'title', 'definition', 'severity', 'type', 'change_reason'],
             },
-          }),
-          request.signal,
-          AI_TIMEOUT_MS
-        );
+          },
+        });
 
         if (request.signal.aborted) {
           return NextResponse.json({ canceled: true }, { status: 499 });

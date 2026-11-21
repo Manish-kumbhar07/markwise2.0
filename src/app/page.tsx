@@ -11,13 +11,11 @@ import { Footer } from '@/components/landing/Footer';
 
 export default function HomePage() {
   return (
-    <div className="bg-brand-ivory dark:bg-brand-forest min-h-screen text-brand-ink dark:text-brand-ivory selection:bg-brand-coral/20 selection:text-brand-forest-light overflow-x-hidden font-inter transition-colors duration-300">
+    <div className="bg-[#F2F4F4] dark:bg-[#06141B] min-h-screen text-[#06141B] dark:text-[#CCD0CE] selection:bg-[#4A5C6A]/25 selection:text-[#06141B] dark:selection:bg-[#4A5C6A]/45 dark:selection:text-[#CCD0CE] overflow-x-hidden font-sans transition-colors duration-300">
       <Navbar />
 
       <main id="main-content" tabIndex={-1} className="space-y-20 md:space-y-28 focus:outline-none">
         <Hero />
-
-        <CreatorQuote />
 
         <TheLoopSection />
 
@@ -32,6 +30,10 @@ export default function HomePage() {
         <section id="pricing" aria-label="Enterprise Pricing" className="scroll-mt-24">
           <PricingSection />
         </section>
+
+        <div className="pb-8">
+          <CreatorQuote />
+        </div>
       </main>
 
       <Footer />

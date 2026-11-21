@@ -1,12 +1,13 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { GoogleGenAI, Type } from '@google/genai';
+import { Type } from '@google/genai';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { checkRateLimit } from '@/lib/workspace';
+import { formatGeminiError, generateContentResilient } from '@/lib/gemini';
 
 export const dynamic = 'force-dynamic';
-
-const AI_TIMEOUT_MS = 25000;
+export const runtime = 'nodejs';
+export const maxDuration = 60;
 
 interface ParsedGeminiIssue {
   rule_id?: string | null;
@@ -54,44 +55,6 @@ async function resolveUserWorkspace() {
     userId: dbUser.id,
     workspaceId: dbUser.workspaceId,
   };
-}
-
-function raceWithAbortAndTimeout<T>(
-  promise: Promise<T>,
-  signal: AbortSignal,
-  timeoutMs: number
-): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    if (signal.aborted) {
-      reject(new DOMException('Analysis canceled by user.', 'AbortError'));
-      return;
-    }
-
-    const onAbort = () => {
-      clearTimeout(timer);
-      reject(new DOMException('Analysis canceled by user.', 'AbortError'));
-    };
-
-    const timer = setTimeout(() => {
-      signal.removeEventListener('abort', onAbort);
-      reject(new Error('AI analysis timed out after 25 seconds. Please try again.'));
-    }, timeoutMs);
-
-    signal.addEventListener('abort', onAbort, { once: true });
-
-    promise.then(
-      (value) => {
-        clearTimeout(timer);
-        signal.removeEventListener('abort', onAbort);
-        resolve(value);
-      },
-      (err) => {
-        clearTimeout(timer);
-        signal.removeEventListener('abort', onAbort);
-        reject(err);
-      }
-    );
-  });
 }
 
 export async function POST(request: NextRequest) {
@@ -190,98 +153,77 @@ export async function POST(request: NextRequest) {
       id: r.id,
       title: r.title,
       severity: r.severity,
-      type: r.type,
-      version: r.version,
-      definition: r.definition,
+      definition: r.definition.slice(0, 320),
     }));
 
     const factsContext = facts.map((f) => ({
-      id: f.id,
-      claim: f.claim,
-      evidenceSource: f.evidenceSource,
-      expiryDate: f.expiryDate.toISOString().slice(0, 10),
+      claim: f.claim.slice(0, 240),
+      source: f.evidenceSource.slice(0, 140),
+      expiry: f.expiryDate.toISOString().slice(0, 10),
       expired: f.expiryDate < now || f.status !== 'ACTIVE',
     }));
 
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      return NextResponse.json(
-        { error: 'Gemini API key is not configured on the server.' },
-        { status: 500 }
-      );
-    }
+    const systemInstruction = `You are Markwise, a fast, deterministic brand governance and compliance reviewer.
+Evaluate the Draft Copy against the workspace's Active Brand Rules and Fact Vault anchors.
+Rules:
+1. Flag any phrase that violates an active Brand Rule, makes an unsubstantiated superlative/absolute claim (e.g., "100% guaranteed", "fastest", "zero risk", "unbreakable") without matching active Fact Vault evidence, or relies on an EXPIRED Fact Vault anchor.
+2. If Active Brand Rules is empty, still flag high-risk unsubstantiated marketing, performance, or legal claims under standard FTC advertising substantiation standards and note no custom rule is linked yet.
+3. Return at most the 8 highest-impact issues. Keep explanations crisp (1-2 sentences).
+4. For every issue:
+   - "flagged_phrase": EXACT verbatim substring from Draft Copy (2-12 words).
+   - "why": concise causal explanation quoting the exact flagged phrase in double quotes and citing the matched rule or missing/expired Fact Vault anchor.
+   - "suggested_fix": drop-in compliant replacement phrase for "flagged_phrase".
+   - "severity": strictly "HIGH", "MEDIUM", or "LOW".
+5. If fully compliant, return {"issues":[]}.`;
 
-    const ai = new GoogleGenAI({
-      apiKey,
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build',
-        },
-      },
-    });
-
-    const prompt = `You are Markwise, a deterministic brand governance and compliance reviewer.
-Analyze the following draft copy against the workspace's active Brand Rules and Fact Vault evidence anchors.
-
-Draft Copy:
+    const prompt = `Draft Copy:
 """
 ${content.bodyText}
 """
 
-Active Workspace Brand Rules (${rulesContext.length}):
+Active Brand Rules (${rulesContext.length}):
 ${JSON.stringify(rulesContext)}
 
-Fact Vault Evidence Anchors (${factsContext.length}):
-${JSON.stringify(factsContext)}
+Fact Vault Anchors (${factsContext.length}):
+${JSON.stringify(factsContext)}`;
 
-Instructions:
-1. Flag any phrase that violates an active Brand Rule, makes an unsubstantiated superlative/absolute claim (e.g., "100% guaranteed", "fastest", "zero risk", "unbreakable") without matching active Fact Vault evidence, or relies on an EXPIRED Fact Vault anchor.
-2. If Active Workspace Brand Rules is empty, still flag high-risk unsubstantiated marketing, performance, or legal claims under standard FTC advertising substantiation hygiene and mention that no custom rule is linked yet.
-3. For every issue:
-   - Set "flagged_phrase" to the EXACT verbatim substring from the Draft Copy that triggered the flag (keep it concise, 2-12 words).
-   - Set "why" to a clear, causal explanation that quotes the exact flagged phrase in double quotes and cites the matched rule or missing/expired Fact Vault evidence.
-   - Set "suggested_fix" to a drop-in compliant replacement phrase for "flagged_phrase".
-   - Set "severity" strictly to "HIGH", "MEDIUM", or "LOW".
-4. If the copy is fully compliant and makes no unsupported claims, return { "issues": [] }.`;
-
-    const geminiResponse = await raceWithAbortAndTimeout(
-      ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
-        contents: prompt,
-        config: {
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: Type.OBJECT,
-            properties: {
-              issues: {
-                type: Type.ARRAY,
-                items: {
-                  type: Type.OBJECT,
-                  properties: {
-                    rule_id: { type: Type.STRING, nullable: true },
-                    issue_title: { type: Type.STRING },
-                    flagged_phrase: { type: Type.STRING },
-                    why: { type: Type.STRING },
-                    severity: { type: Type.STRING },
-                    suggested_fix: { type: Type.STRING },
-                  },
-                  required: [
-                    'issue_title',
-                    'flagged_phrase',
-                    'why',
-                    'severity',
-                    'suggested_fix',
-                  ],
+    const { response: geminiResponse } = await generateContentResilient({
+      contents: prompt,
+      signal: request.signal,
+      primaryTimeoutMs: 16_000,
+      fallbackTimeoutMs: 22_000,
+      config: {
+        systemInstruction,
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            issues: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  rule_id: { type: Type.STRING, nullable: true },
+                  issue_title: { type: Type.STRING },
+                  flagged_phrase: { type: Type.STRING },
+                  why: { type: Type.STRING },
+                  severity: { type: Type.STRING },
+                  suggested_fix: { type: Type.STRING },
                 },
+                required: [
+                  'issue_title',
+                  'flagged_phrase',
+                  'why',
+                  'severity',
+                  'suggested_fix',
+                ],
               },
             },
-            required: ['issues'],
           },
+          required: ['issues'],
         },
-      }),
-      request.signal,
-      AI_TIMEOUT_MS
-    );
+      },
+    });
 
     if (request.signal.aborted) {
       return NextResponse.json({ canceled: true }, { status: 499 });
@@ -298,11 +240,10 @@ Instructions:
       },
     });
 
-    const createdIssues = [];
-
-    for (const item of parsedIssues) {
+    const ruleIdSet = new Set(rules.map((r) => r.id));
+    const normalizedItems = parsedIssues.slice(0, 12).map((item) => {
       const matchedRuleId =
-        item.rule_id && rules.some((r) => r.id === item.rule_id) ? item.rule_id : null;
+        item.rule_id && ruleIdSet.has(item.rule_id) ? item.rule_id : null;
       const severityRaw = (item.severity || 'MEDIUM').toUpperCase();
       const cleanSeverity =
         severityRaw === 'HIGH' ? 'HIGH' : severityRaw === 'LOW' ? 'LOW' : 'MEDIUM';
@@ -315,51 +256,64 @@ Instructions:
         explanation = `"${cleanPhrase}" — ${explanation}`;
       }
 
-      const issue = await prisma.issue.create({
+      return {
+        matchedRuleId,
+        cleanSeverity,
+        cleanPhrase,
+        explanation,
+        suggestedFix: item.suggested_fix || 'Review wording to ensure brand alignment.',
+        issueTitle: item.issue_title,
+      };
+    });
+
+    const [createdRecords] = await Promise.all([
+      Promise.all(
+        normalizedItems.map((norm) =>
+          prisma.issue.create({
+            data: {
+              contentId: content.id,
+              ruleId: norm.matchedRuleId,
+              severity: norm.cleanSeverity,
+              explanation: norm.explanation,
+              suggestedFix: norm.suggestedFix,
+              status: 'OPEN',
+              aiAssisted: true,
+            },
+            include: { rule: true },
+          })
+        )
+      ),
+      prisma.publishLog.create({
         data: {
           contentId: content.id,
-          ruleId: matchedRuleId,
-          severity: cleanSeverity,
-          explanation,
-          suggestedFix: item.suggested_fix || 'Review wording to ensure brand alignment.',
-          status: 'OPEN',
-          aiAssisted: true,
+          status: 'REVIEW_SNAPSHOT',
+          response: JSON.stringify({
+            originalBodyText: content.bodyText,
+            scannedAt: new Date().toISOString(),
+            rulesEvaluated: rulesContext.length,
+            factsEvaluated: factsContext.length,
+            issuesFound: normalizedItems.length,
+          }),
         },
-        include: { rule: true },
-      });
+      }),
+      prisma.content.update({
+        where: { id: content.id },
+        data: { status: 'IN_REVIEW' },
+      }),
+    ]);
 
-      createdIssues.push({
-        id: issue.id,
-        contentId: issue.contentId,
-        ruleId: issue.ruleId,
-        ruleTitle: item.issue_title || issue.rule?.title || 'Compliance Check',
-        flaggedPhrase: cleanPhrase || undefined,
-        severity: issue.severity,
-        why: issue.explanation,
-        suggestedFix: issue.suggestedFix,
-        status: issue.status,
-        aiAssisted: issue.aiAssisted,
-      });
-    }
-
-    await prisma.publishLog.create({
-      data: {
-        contentId: content.id,
-        status: 'REVIEW_SNAPSHOT',
-        response: JSON.stringify({
-          originalBodyText: content.bodyText,
-          scannedAt: new Date().toISOString(),
-          rulesEvaluated: rulesContext.length,
-          factsEvaluated: factsContext.length,
-          issuesFound: createdIssues.length,
-        }),
-      },
-    });
-
-    await prisma.content.update({
-      where: { id: content.id },
-      data: { status: 'IN_REVIEW' },
-    });
+    const createdIssues = createdRecords.map((issue, idx) => ({
+      id: issue.id,
+      contentId: issue.contentId,
+      ruleId: issue.ruleId,
+      ruleTitle: normalizedItems[idx]?.issueTitle || issue.rule?.title || 'Compliance Check',
+      flaggedPhrase: normalizedItems[idx]?.cleanPhrase || undefined,
+      severity: issue.severity,
+      why: issue.explanation,
+      suggestedFix: issue.suggestedFix,
+      status: issue.status,
+      aiAssisted: issue.aiAssisted,
+    }));
 
     return NextResponse.json({
       contentId: content.id,
@@ -372,8 +326,7 @@ Instructions:
       return NextResponse.json({ canceled: true }, { status: 499 });
     }
     console.error('[API /api/review/analyze] Error:', err);
-    const message =
-      err instanceof Error ? err.message : 'Unable to complete AI compliance review.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    const formatted = formatGeminiError(err, 'Unable to complete AI compliance review.');
+    return NextResponse.json({ error: formatted.message }, { status: formatted.status });
   }
 }

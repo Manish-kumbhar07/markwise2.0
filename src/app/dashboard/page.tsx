@@ -7,6 +7,7 @@ import {
   type ActivityItem,
 } from '@/components/dashboard/OverviewView';
 import type { HealthDataPoint } from '@/components/dashboard/BrandHealthChart';
+import { analyzeEvidenceFreshness } from '@/lib/evidence-freshness';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,10 +35,17 @@ export default async function DashboardPage() {
   }
 
   let rules: Array<{ id: string; title: string; definition: string; createdAt: Date }> = [];
-  let facts: Array<{ id: string; claim: string; evidenceSource: string }> = [];
+  let facts: Array<{
+    id: string;
+    claim: string;
+    evidenceSource: string;
+    expiryDate: Date;
+    status: string;
+  }> = [];
   let contents: Array<{
     id: string;
     title: string;
+    bodyText: string;
     status: string;
     issues: Array<{ id: string; severity: string; status: string }>;
   }> = [];
@@ -163,11 +171,16 @@ export default async function DashboardPage() {
       };
     });
 
+  const freshnessSummary = analyzeEvidenceFreshness(facts, contents);
+
   const overviewData: OverviewData = {
     workspaceName,
     brandHealthScore,
     rulesCount: rules.length,
     factsCount: facts.length,
+    expiredFactsCount: freshnessSummary.expiredCount,
+    expiringFactsCount: freshnessSummary.expiringSoonCount,
+    driftedDraftsCount: freshnessSummary.driftedDraftsCount,
     contentsCount: contents.length,
     pendingApprovalsCount: pendingApprovals.length,
     activeTasks,

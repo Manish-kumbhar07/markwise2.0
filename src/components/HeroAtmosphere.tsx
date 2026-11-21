@@ -13,25 +13,25 @@ export function HeroAtmosphere() {
           <linearGradient id="domeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="#C8BCAB" stopOpacity="0.45" />
             <stop offset="60%" stopColor="#B5A995" stopOpacity="0.3" />
-            <stop offset="100%" stopColor="#FAF6EF" stopOpacity="0" />
+            <stop offset="100%" stopColor="#E5E9E9" stopOpacity="0" />
           </linearGradient>
 
           {/* Forest hill primary gradient */}
           <linearGradient id="hillDark" x1="50%" y1="0%" x2="50%" y2="100%">
-            <stop offset="0%" stopColor="#123B2F" stopOpacity="0.95" />
+            <stop offset="0%" stopColor="#11212D" stopOpacity="0.95" />
             <stop offset="100%" stopColor="#0B261E" stopOpacity="1" />
           </linearGradient>
 
           {/* Forest hill secondary gradient */}
           <linearGradient id="hillSoft" x1="30%" y1="0%" x2="70%" y2="100%">
-            <stop offset="0%" stopColor="#225A4A" stopOpacity="0.85" />
+            <stop offset="0%" stopColor="#253745" stopOpacity="0.85" />
             <stop offset="100%" stopColor="#164336" stopOpacity="0.95" />
           </linearGradient>
 
           {/* Compass rose glow */}
           <radialGradient id="compassGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#D5CDBD" stopOpacity="0.3" />
-            <stop offset="100%" stopColor="#F7F2E8" stopOpacity="0" />
+            <stop offset="0%" stopColor="#9BA8AB" stopOpacity="0.3" />
+            <stop offset="100%" stopColor="#F2F4F4" stopOpacity="0" />
           </radialGradient>
         </defs>
 
@@ -137,20 +137,20 @@ export function HeroAtmosphere() {
         {/* 4. Elegant Curved Trajectory Line with Anchor Nodes */}
         <path
           d="M210 180 C 420 200, 560 350, 740 345"
-          stroke="#123B2F"
+          stroke="#11212D"
           strokeWidth="1.5"
           fill="none"
           strokeDasharray="2 6"
           opacity="0.4"
         />
         {/* Trajectory node dot on the left */}
-        <circle cx="210" cy="180" r="3" fill="#123B2F" opacity="0.5" />
+        <circle cx="210" cy="180" r="3" fill="#11212D" opacity="0.5" />
         {/* Trajectory node dot on the connecting curve */}
-        <circle cx="560" cy="340" r="3.5" fill="#123B2F" opacity="0.6" />
-        <circle cx="740" cy="345" r="4" fill="#123B2F" opacity="0.8" />
+        <circle cx="560" cy="340" r="3.5" fill="#11212D" opacity="0.6" />
+        <circle cx="740" cy="345" r="4" fill="#11212D" opacity="0.8" />
 
         {/* 5. Whimsical 3-Radiant Spark Accent (Top Right of Mockup Window) */}
-        <g transform="translate(1330, 115)" stroke="#123B2F" strokeWidth="2.5" strokeLinecap="round" opacity="0.85">
+        <g transform="translate(1330, 115)" stroke="#11212D" strokeWidth="2.5" strokeLinecap="round" opacity="0.85">
           <line x1="-12" y1="-8" x2="-22" y2="-18" />
           <line x1="0" y1="-12" x2="0" y2="-26" />
           <line x1="12" y1="-8" x2="22" y2="-18" />

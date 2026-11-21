@@ -5,6 +5,7 @@ import { buildAuthCookieOptions, isHttpsContext } from '@/utils/supabase/cookie-
 import { getSupabaseConfig } from '@/utils/supabase/config';
 
 export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

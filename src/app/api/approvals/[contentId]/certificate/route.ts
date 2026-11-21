@@ -9,6 +9,8 @@ import {
 } from '@/lib/redline';
 
 export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+export const maxDuration = 30;
 
 function safeParseJson<T>(raw: string): T | null {
   try {

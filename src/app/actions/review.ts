@@ -1,9 +1,10 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { GoogleGenAI, Type } from '@google/genai';
+import { Type } from '@google/genai';
 import { prisma } from '@/lib/prisma';
 import { requireUserWorkspace, checkRateLimit } from '@/lib/workspace';
+import { formatGeminiError, generateContentResilient } from '@/lib/gemini';
 
 export interface ReviewIssueResult {
   id: string;
@@ -218,22 +219,6 @@ export async function runAIReview(
     expired: f.expiryDate < now || f.status !== 'ACTIVE',
   }));
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    throw new Error(
-      'Gemini API key is not configured. Please add GEMINI_API_KEY in Settings > Secrets.'
-    );
-  }
-
-  const ai = new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
-    },
-  });
-
   const prompt = `You are Markwise, a deterministic brand governance and compliance reviewer.
 Analyze the following draft copy against the workspace's active Brand Rules and Fact Vault evidence anchors.
 
@@ -261,9 +246,10 @@ Instructions:
   let parsedIssues: ParsedGeminiIssue[] = [];
 
   try {
-    const geminiResponse = await ai.models.generateContent({
-      model: 'gemini-4-hydrogen',
+    const { response: geminiResponse } = await generateContentResilient({
       contents: prompt,
+      primaryTimeoutMs: 16_000,
+      fallbackTimeoutMs: 22_000,
       config: {
         responseMimeType: 'application/json',
         responseSchema: {
@@ -303,8 +289,8 @@ Instructions:
     }
   } catch (aiError: unknown) {
     console.error('[AI Review] Gemini API error:', aiError);
-    const detail = aiError instanceof Error ? aiError.message : 'Upstream AI service error';
-    throw new Error(`AI Review failed: ${detail}`);
+    const formatted = formatGeminiError(aiError, 'Upstream AI service error.');
+    throw new Error(`AI Review failed: ${formatted.message}`);
   }
 
   await prisma.issue.deleteMany({

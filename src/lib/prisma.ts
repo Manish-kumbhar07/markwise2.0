@@ -118,12 +118,21 @@ function hydrate(model: string, record: AnyRecord, include: AnyRecord | undefine
       copy.facts = store.facts.filter((f) => f.workspaceId === record.id);
     }
   }
-  if (model === 'content' && include.issues) {
-    const issueInclude = typeof include.issues === 'object' ? include.issues.include : undefined;
-    const issueOrderBy = typeof include.issues === 'object' ? include.issues.orderBy : undefined;
-    let issues = store.issues.filter((i) => i.contentId === record.id);
-    if (issueOrderBy) issues = sortRecords(issues, issueOrderBy);
-    copy.issues = issues.map((i) => hydrate('issue', i, issueInclude, store));
+  if (model === 'content') {
+    if (include.issues) {
+      const issueInclude = typeof include.issues === 'object' ? include.issues.include : undefined;
+      const issueOrderBy = typeof include.issues === 'object' ? include.issues.orderBy : undefined;
+      let issues = store.issues.filter((i) => i.contentId === record.id);
+      if (issueOrderBy) issues = sortRecords(issues, issueOrderBy);
+      copy.issues = issues.map((i) => hydrate('issue', i, issueInclude, store));
+    }
+    if (include.publishLogs) {
+      const logOrderBy =
+        typeof include.publishLogs === 'object' ? include.publishLogs.orderBy : undefined;
+      let logs = store.publishLogs.filter((l) => l.contentId === record.id);
+      if (logOrderBy) logs = sortRecords(logs, logOrderBy);
+      copy.publishLogs = logs;
+    }
   }
   if (model === 'issue') {
     if (include.content) {
@@ -151,6 +160,14 @@ function createModelDelegate(model: string, collectionKey: keyof InMemoryStore) 
       if (args.orderBy) list = sortRecords(list, args.orderBy);
       const found = list[0] ?? null;
       return found ? applySelect(hydrate(model, found, args.include, store), args.select) : null;
+    },
+    async findFirstOrThrow(args: AnyRecord = {}) {
+      const store = getInMemoryStore();
+      let list = store[collectionKey].filter((r) => matchesWhere(r, args.where, store));
+      if (args.orderBy) list = sortRecords(list, args.orderBy);
+      const found = list[0];
+      if (!found) throw new Error(`${model} record not found`);
+      return applySelect(hydrate(model, found, args.include, store), args.select);
     },
     async findUnique(args: AnyRecord = {}) {
       const store = getInMemoryStore();
@@ -204,6 +221,18 @@ function createModelDelegate(model: string, collectionKey: keyof InMemoryStore) 
       const updated = { ...store[collectionKey][idx], ...(args.data || {}) };
       store[collectionKey][idx] = updated;
       return applySelect(hydrate(model, updated, args.include, store), args.select);
+    },
+    async updateMany(args: AnyRecord = {}) {
+      const store = getInMemoryStore();
+      let count = 0;
+      store[collectionKey] = store[collectionKey].map((r) => {
+        if (matchesWhere(r, args.where, store)) {
+          count += 1;
+          return { ...r, ...(args.data || {}) };
+        }
+        return r;
+      });
+      return { count };
     },
     async upsert(args: AnyRecord) {
       const store = getInMemoryStore();
@@ -265,7 +294,9 @@ function createMockPrismaClient(): PrismaClient {
     content: createModelDelegate('content', 'contents'),
     issue: createModelDelegate('issue', 'issues'),
     publishLog: createModelDelegate('publishLog', 'publishLogs'),
-    $transaction: async (fn: (tx: AnyRecord) => Promise<any>) => fn(mock),
+    $transaction: async (
+      arg: ((tx: AnyRecord) => Promise<any>) | Array<Promise<any>>
+    ) => (Array.isArray(arg) ? Promise.all(arg) : arg(mock)),
     $disconnect: async () => {},
   };
   return mock as unknown as PrismaClient;
@@ -273,7 +304,7 @@ function createMockPrismaClient(): PrismaClient {
 
 function initPrisma(): PrismaClient {
   if (!process.env.DATABASE_URL) {
-    console.warn('[AI Studio] DATABASE_URL not set — using in-memory Prisma store');
+    console.warn('[Markwise DB] DATABASE_URL not set — using in-memory store');
     return createMockPrismaClient();
   }
   try {
@@ -281,7 +312,7 @@ function initPrisma(): PrismaClient {
       log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
     });
   } catch (err) {
-    console.warn('[AI Studio] PrismaClient initialization failed — using in-memory store:', err);
+    console.warn('[Markwise DB] PrismaClient initialization failed — using in-memory store:', err);
     return createMockPrismaClient();
   }
 }

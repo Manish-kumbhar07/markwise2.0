@@ -104,7 +104,7 @@ export function RedlineDiffViewer({
                 onClick={() => setCompareSource('applied')}
                 className={`px-2 py-0.5 rounded-md font-semibold transition-colors ${
                   activeMode === 'applied'
-                    ? 'bg-[#123B2F] dark:bg-emerald-500 text-white'
+                    ? 'bg-[#11212D] dark:bg-emerald-500 text-white'
                     : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                 }`}
               >
@@ -115,7 +115,7 @@ export function RedlineDiffViewer({
                 onClick={() => setCompareSource('proposed')}
                 className={`px-2 py-0.5 rounded-md font-semibold transition-colors ${
                   activeMode === 'proposed'
-                    ? 'bg-[#F47745] text-white'
+                    ? 'bg-[#4A5C6A] text-white'
                     : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                 }`}
               >
@@ -131,7 +131,7 @@ export function RedlineDiffViewer({
               type="button"
               onClick={onApplyAllFixes}
               disabled={isBusy}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F47745] hover:bg-[#e56735] text-white text-[11px] font-semibold shadow-sm transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#4A5C6A] hover:bg-[#e56735] text-white text-[11px] font-semibold shadow-sm transition-colors disabled:opacity-50"
             >
               <Sparkles className="w-3 h-3" />
               Apply All Suggested Fixes
