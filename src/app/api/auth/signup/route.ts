@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { DEMO_USER_EMAIL, DEMO_USER_ID } from '@/lib/workspace-constants';
 import { buildAuthCookieOptions, isHttpsContext } from '@/utils/supabase/cookie-options';
-import { getSupabaseConfig } from '@/utils/supabase/config';
+import { DEMO_SESSION_COOKIE, getSupabaseConfig } from '@/utils/supabase/config';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -38,14 +38,28 @@ export async function POST(request: NextRequest) {
 
     const { supabaseUrl, supabaseAnonKey } = getSupabaseConfig();
 
+    const isHttps = isHttpsContext(request.headers, request.url);
+
     if (!supabaseAnonKey) {
-      return NextResponse.json({
+      const response = NextResponse.json({
         user: { id: DEMO_USER_ID, email: email || DEMO_USER_EMAIL },
         session: { access_token: 'demo-token', refresh_token: 'demo-refresh' },
       });
+      response.cookies.set(
+        DEMO_SESSION_COOKIE,
+        '1',
+        buildAuthCookieOptions(
+          {
+            httpOnly: true,
+            sameSite: 'lax',
+            path: '/',
+            maxAge: 60 * 60 * 24 * 7,
+          },
+          isHttps
+        ) as Parameters<typeof response.cookies.set>[2]
+      );
+      return response;
     }
-
-    const isHttps = isHttpsContext(request.headers, request.url);
 
     const cookiesToApply: Array<{
       name: string;

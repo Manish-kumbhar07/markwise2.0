@@ -137,7 +137,7 @@ export async function completeOnboarding(formData: FormData) {
   const factClaim = (formData.get('factClaim') as string | null)?.trim() || '';
   const factSource =
     (formData.get('factSource') as string | null)?.trim() || 'Verified Internal Record';
-  const destination =
+  const destination: '/dashboard' | '/dashboard/review' =
     (formData.get('destination') as string | null)?.trim() === '/dashboard/review'
       ? '/dashboard/review'
       : '/dashboard';

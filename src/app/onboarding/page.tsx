@@ -13,8 +13,10 @@ import {
   Sparkles,
   FileCheck2,
   Loader2,
+  AlertCircle,
 } from 'lucide-react';
 import { completeOnboarding, type OnboardingIndustry } from '@/app/actions/onboarding';
+import { executeOnboardingStep4 } from './onboarding-submit';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -54,11 +56,17 @@ export default function OnboardingPage() {
   const [factClaim, setFactClaim] = useState('');
   const [factSource, setFactSource] = useState('');
   const [pendingTarget, setPendingTarget] = useState<'/dashboard' | '/dashboard/review'>('/dashboard');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const progressPercent = (step / 4) * 100;
 
   const handleComplete = (target: '/dashboard' | '/dashboard/review') => {
+    if (isPending || isSubmitting) return;
+    setErrorMessage(null);
     setPendingTarget(target);
+    setIsSubmitting(true);
+
     const formData = new FormData();
     formData.set('companyName', companyName);
     formData.set('industry', industry);
@@ -68,11 +76,20 @@ export default function OnboardingPage() {
     formData.set('destination', target);
 
     startTransition(async () => {
-      const result = await completeOnboarding(formData);
-      if (result?.success) {
-        router.refresh();
-        router.push(result.destination);
-      }
+      await executeOnboardingStep4({
+        formData,
+        runAction: completeOnboarding,
+        onSuccess: (destination) => {
+          router.refresh();
+          router.push(destination);
+        },
+        onError: (message) => {
+          setErrorMessage(message);
+        },
+        onFinally: () => {
+          setIsSubmitting(false);
+        },
+      });
     });
   };
 
@@ -362,6 +379,17 @@ export default function OnboardingPage() {
                   </div>
                 </div>
 
+                {errorMessage && (
+                  <div
+                    role="alert"
+                    aria-live="assertive"
+                    className="rounded-lg border border-red-500/40 bg-red-500/10 p-3.5 text-sm text-red-700 dark:text-red-300 flex items-center gap-2.5 text-left"
+                  >
+                    <AlertCircle aria-hidden="true" className="w-4 h-4 shrink-0" />
+                    <span>{errorMessage}</span>
+                  </div>
+                )}
+
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
                   <Button type="button" variant="outline" onClick={() => setStep(3)}>
                     <ArrowLeft aria-hidden="true" className="w-4 h-4" />
@@ -372,10 +400,10 @@ export default function OnboardingPage() {
                     <Button
                       type="button"
                       variant="secondary"
-                      disabled={isPending}
+                      disabled={isPending || isSubmitting}
                       onClick={() => handleComplete('/dashboard')}
                     >
-                      {isPending && pendingTarget === '/dashboard' ? (
+                      {(isPending || isSubmitting) && pendingTarget === '/dashboard' ? (
                         <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin" />
                       ) : null}
                       <span>Go to Dashboard</span>
@@ -384,10 +412,10 @@ export default function OnboardingPage() {
                     <Button
                       type="button"
                       variant="primary"
-                      disabled={isPending}
+                      disabled={isPending || isSubmitting}
                       onClick={() => handleComplete('/dashboard/review')}
                     >
-                      {isPending && pendingTarget === '/dashboard/review' ? (
+                      {(isPending || isSubmitting) && pendingTarget === '/dashboard/review' ? (
                         <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin" />
                       ) : (
                         <FileCheck2 aria-hidden="true" className="w-4 h-4" />

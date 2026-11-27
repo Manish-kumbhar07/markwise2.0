@@ -1,5 +1,7 @@
 const DEFAULT_SUPABASE_URL = 'https://txhwkaesmhntloiwiuzo.supabase.co';
 
+export const DEMO_SESSION_COOKIE = 'markwise_demo_session';
+
 export function getSupabaseConfig(): {
   supabaseUrl: string;
   supabaseAnonKey: string;

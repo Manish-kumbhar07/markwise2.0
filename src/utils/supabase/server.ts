@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies, headers } from 'next/headers';
 import { DEMO_USER_EMAIL, DEMO_USER_ID } from '../../lib/workspace-constants';
 import { buildAuthCookieOptions, isHttpsContext } from './cookie-options';
-import { getSupabaseConfig } from './config';
+import { DEMO_SESSION_COOKIE, getSupabaseConfig } from './config';
 
 export async function createClient() {
   const cookieStore = await cookies();
@@ -17,19 +17,24 @@ export async function createClient() {
   const { supabaseUrl, supabaseAnonKey } = getSupabaseConfig();
 
   if (!supabaseAnonKey) {
-    const demoUser = {
-      id: DEMO_USER_ID,
-      email: DEMO_USER_EMAIL,
-      app_metadata: {},
-      user_metadata: { name: 'Markwise Demo' },
-      aud: 'authenticated',
-      created_at: new Date().toISOString(),
-    };
+    const hasDemoSession = cookieStore.get(DEMO_SESSION_COOKIE)?.value === '1';
+    const demoUser = hasDemoSession
+      ? {
+          id: DEMO_USER_ID,
+          email: DEMO_USER_EMAIL,
+          app_metadata: {},
+          user_metadata: { name: 'Markwise Demo' },
+          aud: 'authenticated',
+          created_at: new Date().toISOString(),
+        }
+      : null;
     return {
       auth: {
         getUser: async () => ({ data: { user: demoUser }, error: null }),
         getSession: async () => ({
-          data: { session: { access_token: 'demo-token', user: demoUser } },
+          data: {
+            session: demoUser ? { access_token: 'demo-token', user: demoUser } : null,
+          },
           error: null,
         }),
         signOut: async () => ({ error: null }),

@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { buildAuthCookieOptions, isHttpsContext } from '@/utils/supabase/cookie-options';
-import { getSupabaseConfig } from '@/utils/supabase/config';
+import { DEMO_SESSION_COOKIE, getSupabaseConfig } from '@/utils/supabase/config';
+import { resolveDemoAuthDecision, sanitizeRedirectPath } from '@/lib/middleware-auth';
 
 function hasSupabaseAuthCookie(request: NextRequest): boolean {
   return request.cookies
@@ -15,7 +16,25 @@ export async function middleware(request: NextRequest) {
   const isOnboardingRoute = pathname === '/onboarding' || pathname.startsWith('/onboarding/');
   const isLoginRoute = pathname === '/login';
 
-  // Fast-path: no Supabase auth cookie present -> skip creating client & network roundtrip (~0.1ms)
+  const { supabaseUrl, supabaseAnonKey } = getSupabaseConfig();
+
+  // Demo/local mode ONLY when Supabase anon key is not configured
+  if (!supabaseAnonKey) {
+    const hasDemoCookie = request.cookies.get(DEMO_SESSION_COOKIE)?.value === '1';
+    const decision = resolveDemoAuthDecision({
+      pathname,
+      redirectTo: request.nextUrl.searchParams.get('redirectTo'),
+      hasDemoCookie,
+    });
+
+    if (decision.action === 'redirect') {
+      return NextResponse.redirect(new URL(decision.location, request.nextUrl));
+    }
+
+    return NextResponse.next();
+  }
+
+  // Production Supabase mode: strict Supabase cookie & session enforcement
   if (!hasSupabaseAuthCookie(request)) {
     if (isDashboardRoute || isOnboardingRoute) {
       const loginUrl = new URL('/login', request.nextUrl);
@@ -30,11 +49,6 @@ export async function middleware(request: NextRequest) {
       headers: request.headers,
     },
   });
-
-  const { supabaseUrl, supabaseAnonKey } = getSupabaseConfig();
-  if (!supabaseAnonKey) {
-    return response;
-  }
 
   const isHttps = isHttpsContext(request.headers, request.url);
 
@@ -59,8 +73,6 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  // Fast local session read (~1ms) for middleware routing; full server-side verification
-  // with Supabase Auth is enforced inside requireUserWorkspace() and every API route.
   const {
     data: { session },
   } = await supabase.auth.getSession();
@@ -79,11 +91,7 @@ export async function middleware(request: NextRequest) {
   }
 
   if (hasValidSession && isLoginRoute) {
-    const rawRedirect = request.nextUrl.searchParams.get('redirectTo') || '/dashboard';
-    const safeRedirect =
-      rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
-        ? rawRedirect
-        : '/dashboard';
+    const safeRedirect = sanitizeRedirectPath(request.nextUrl.searchParams.get('redirectTo'));
     return NextResponse.redirect(new URL(safeRedirect, request.nextUrl));
   }
 

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { DEMO_USER_EMAIL, DEMO_USER_ID } from '@/lib/workspace-constants';
 import { buildAuthCookieOptions, isHttpsContext } from '@/utils/supabase/cookie-options';
-import { getSupabaseConfig } from '@/utils/supabase/config';
+import { DEMO_SESSION_COOKIE, getSupabaseConfig } from '@/utils/supabase/config';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -11,9 +11,10 @@ export async function GET(request: NextRequest) {
   const { supabaseUrl, supabaseAnonKey } = getSupabaseConfig();
 
   if (!supabaseAnonKey) {
+    const hasDemoSession = request.cookies.get(DEMO_SESSION_COOKIE)?.value === '1';
     return NextResponse.json({
-      authenticated: true,
-      user: { id: DEMO_USER_ID, email: DEMO_USER_EMAIL },
+      authenticated: hasDemoSession,
+      user: hasDemoSession ? { id: DEMO_USER_ID, email: DEMO_USER_EMAIL } : null,
     });
   }
 
