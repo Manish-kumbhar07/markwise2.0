@@ -5,6 +5,7 @@ import { Type } from '@google/genai';
 import { prisma } from '@/lib/prisma';
 import { requireUserWorkspace, checkRateLimit } from '@/lib/workspace';
 import { formatGeminiError, generateContentResilient } from '@/lib/gemini';
+import { captureServerEvent } from '@/lib/posthog-server';
 
 export interface ReviewIssueResult {
   id: string;
@@ -189,6 +190,8 @@ export async function runAIReview(
   if (!content.bodyText.trim()) {
     throw new Error('Please enter or scan draft copy before running an AI review.');
   }
+
+  void captureServerEvent(userId, 'review_started', { content_id: contentId });
 
   const [rules, facts] = await Promise.all([
     prisma.rule.findMany({

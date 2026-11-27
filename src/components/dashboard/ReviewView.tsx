@@ -2,6 +2,7 @@
 
 import React, { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import posthog from 'posthog-js';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Sparkles,
@@ -347,6 +348,9 @@ export function ReviewView({
     setErrorMessage(null);
     try {
       await approveContent(contentId);
+      posthog.capture('review_completed', {
+        issues_resolved: Object.keys(appliedFixes).length,
+      });
       setSubmittedApproved(true);
       setDrafts((prev) =>
         prev.map((d) => (d.id === contentId ? { ...d, status: 'APPROVED' } : d))

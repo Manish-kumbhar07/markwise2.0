@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import posthog from 'posthog-js';
 import { motion, useReducedMotion, type Variants } from 'framer-motion';
 import { ArrowRight, Play, Landmark, HeartPulse, Cloud } from 'lucide-react';
 import { SampleReview } from './SampleReview';
@@ -86,6 +87,9 @@ export function Hero() {
           >
             <Link
               href="/login"
+              onClick={() =>
+                posthog.capture('hero_cta_clicked', { button: 'start_free_review' })
+              }
               className="group w-full sm:w-auto px-6 py-3 h-12 text-sm font-semibold text-white bg-[#E85D3F] hover:bg-[#D44D30] rounded-lg transition-colors whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-2 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F47745] focus-visible:ring-offset-2"
             >
               <span>Start free review</span>

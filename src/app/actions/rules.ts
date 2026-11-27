@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { invalidateUserWorkspaceCache, requireUserWorkspace } from '@/lib/workspace';
+import { captureServerEvent } from '@/lib/posthog-server';
 
 export interface CreateRuleInput {
   title: string;
@@ -78,6 +79,7 @@ export async function createRule(input: CreateRuleInput) {
     },
   });
 
+  void captureServerEvent(userId, 'rule_created', { rule_type: newRule.type });
   invalidateUserWorkspaceCache(userId);
   revalidatePath('/dashboard/rules');
   revalidatePath('/dashboard/review');

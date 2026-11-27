@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import posthog from 'posthog-js';
 import { Shield, Lock, ArrowRight, AlertCircle, CheckCircle2, Loader2, ArrowLeft } from 'lucide-react';
 
 export default function LoginPage() {
@@ -92,6 +93,10 @@ export default function LoginPage() {
         setErrorCode(typeof payload.code === 'string' ? payload.code : null);
         setLoading(false);
         return;
+      }
+
+      if (mode === 'signup') {
+        posthog.capture('user_signed_up');
       }
 
       if (payload.session || (mode === 'signin' && payload.user)) {
