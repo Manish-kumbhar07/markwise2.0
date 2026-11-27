@@ -50,10 +50,11 @@ export default async function DashboardPage() {
     issues: Array<{ id: string; severity: string; status: string }>;
   }> = [];
   let totalOpenIssues = 0;
+  let teamMembersCount = 1;
 
   if (workspaceId) {
     try {
-      const [dbRules, dbFacts, dbContents, dbOpenIssues] = await Promise.all([
+      const [dbRules, dbFacts, dbContents, dbOpenIssues, dbUsersCount] = await Promise.all([
         prisma.rule.findMany({
           where: { workspaceId },
           orderBy: { createdAt: 'desc' },
@@ -74,12 +75,16 @@ export default async function DashboardPage() {
             status: 'OPEN',
           },
         }),
+        prisma.user.count({
+          where: { workspaceId },
+        }),
       ]);
 
       rules = dbRules;
       facts = dbFacts;
       contents = dbContents;
       totalOpenIssues = dbOpenIssues;
+      teamMembersCount = dbUsersCount;
     } catch (dbError) {
       console.error('[Dashboard Database Query Failure]:', dbError);
     }
@@ -175,6 +180,8 @@ export default async function DashboardPage() {
 
   const overviewData: OverviewData = {
     workspaceName,
+    hasWorkspace: Boolean(workspaceId),
+    teamMembersCount,
     brandHealthScore,
     rulesCount: rules.length,
     factsCount: facts.length,

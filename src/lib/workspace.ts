@@ -203,7 +203,41 @@ export const requireUserWorkspace = cache(async (): Promise<UserWorkspaceContext
     redirect('/login');
   }
 
-  return getOrCreateUserWorkspace(user.id, user.email);
+  const now = Date.now();
+  const cached = userWorkspaceCache.get(user.id);
+  if (cached && cached.expiresAt > now) {
+    return cached.value;
+  }
+
+  const existingUser = await prisma.user.findUnique({
+    where: { id: user.id },
+    select: {
+      id: true,
+      email: true,
+      workspaceId: true,
+      workspace: {
+        select: { name: true },
+      },
+    },
+  });
+
+  if (!existingUser || !existingUser.workspaceId || !existingUser.workspace) {
+    redirect('/onboarding');
+  }
+
+  const ctx: UserWorkspaceContext = {
+    userId: existingUser.id,
+    userEmail: existingUser.email,
+    workspaceId: existingUser.workspaceId,
+    workspaceName: existingUser.workspace.name,
+  };
+
+  userWorkspaceCache.set(user.id, {
+    value: ctx,
+    expiresAt: now + WORKSPACE_CACHE_TTL_MS,
+  });
+
+  return ctx;
 });
 
 /**

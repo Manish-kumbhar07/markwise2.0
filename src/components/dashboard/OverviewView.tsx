@@ -18,6 +18,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import type { HealthDataPoint } from './BrandHealthChart';
+import { SetupChecklist } from './SetupChecklist';
 
 const BrandHealthChart = dynamic(() => import('./BrandHealthChart'), {
   ssr: false,
@@ -50,6 +51,8 @@ export interface ActivityItem {
 
 export interface OverviewData {
   workspaceName: string;
+  hasWorkspace?: boolean;
+  teamMembersCount?: number;
   brandHealthScore: number | null;
   rulesCount: number;
   factsCount: number;
@@ -66,6 +69,8 @@ export interface OverviewData {
 export function OverviewView({ data }: { data: OverviewData }) {
   const {
     workspaceName,
+    hasWorkspace = true,
+    teamMembersCount = 1,
     brandHealthScore,
     rulesCount,
     factsCount,
@@ -83,6 +88,14 @@ export function OverviewView({ data }: { data: OverviewData }) {
 
   return (
     <div className="space-y-8">
+      {/* Setup Progress Checklist (auto-hides when all 4 items complete) */}
+      <SetupChecklist
+        hasWorkspace={hasWorkspace}
+        rulesCount={rulesCount}
+        contentsCount={contentsCount}
+        teamMembersCount={teamMembersCount}
+      />
+
       {/* 1. Header Hero Banner */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-[var(--border)]">
         <div>

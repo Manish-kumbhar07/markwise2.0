@@ -12,11 +12,12 @@ function hasSupabaseAuthCookie(request: NextRequest): boolean {
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const isDashboardRoute = pathname === '/dashboard' || pathname.startsWith('/dashboard/');
+  const isOnboardingRoute = pathname === '/onboarding' || pathname.startsWith('/onboarding/');
   const isLoginRoute = pathname === '/login';
 
   // Fast-path: no Supabase auth cookie present -> skip creating client & network roundtrip (~0.1ms)
   if (!hasSupabaseAuthCookie(request)) {
-    if (isDashboardRoute) {
+    if (isDashboardRoute || isOnboardingRoute) {
       const loginUrl = new URL('/login', request.nextUrl);
       loginUrl.searchParams.set('redirectTo', pathname);
       return NextResponse.redirect(loginUrl);
@@ -66,7 +67,7 @@ export async function middleware(request: NextRequest) {
 
   const hasValidSession = Boolean(session?.user?.id);
 
-  if (!hasValidSession && isDashboardRoute) {
+  if (!hasValidSession && (isDashboardRoute || isOnboardingRoute)) {
     const loginUrl = new URL('/login', request.nextUrl);
     loginUrl.searchParams.set('redirectTo', pathname);
     return NextResponse.redirect(loginUrl);
@@ -85,5 +86,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/login', '/dashboard', '/dashboard/:path*'],
+  matcher: ['/login', '/onboarding', '/onboarding/:path*', '/dashboard', '/dashboard/:path*'],
 };
