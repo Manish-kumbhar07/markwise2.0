@@ -118,6 +118,12 @@ export function Hero() {
             variants={itemVariants}
             className="mt-8 pt-6 border-t border-[#CCD0CE]/70 dark:border-[#253745]/80 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-7"
           >
+            <Link
+              href="/trust"
+              className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F47745] focus-visible:ring-offset-2"
+            >
+              <span>🔒 Enterprise-Grade Security</span>
+            </Link>
             <span className="text-sm font-semibold text-[#4A5C6A] dark:text-[#9BA8AB]">
               Built for regulated marketing teams
             </span>
