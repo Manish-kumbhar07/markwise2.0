@@ -1,5 +1,6 @@
 'use server';
 
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/utils/supabase/server';
@@ -154,7 +155,10 @@ export async function completeOnboarding(formData: FormData) {
 
     if (!workspaceId) {
       const workspace = await tx.workspace.create({
-        data: { name: companyName },
+        data: {
+          name: companyName,
+          onboardingComplete: true,
+        },
       });
       workspaceId = workspace.id;
 
@@ -173,7 +177,10 @@ export async function completeOnboarding(formData: FormData) {
     } else {
       await tx.workspace.update({
         where: { id: workspaceId },
-        data: { name: companyName },
+        data: {
+          name: companyName,
+          onboardingComplete: true,
+        },
       });
     }
 
@@ -218,12 +225,28 @@ export async function completeOnboarding(formData: FormData) {
     }
   });
 
+  try {
+    await supabase.auth.updateUser({
+      data: { onboardingComplete: true },
+    });
+  } catch {
+    // Non-fatal if metadata update fails in demo/offline mode
+  }
+
+  const cookieStore = await cookies();
+  cookieStore.set('markwise_onboarding_complete', '1', {
+    path: '/',
+    maxAge: 60 * 60 * 24 * 365,
+    sameSite: 'lax',
+  });
+
   invalidateUserWorkspaceCache(user.id);
   revalidatePath('/dashboard', 'layout');
   revalidatePath('/dashboard');
+  revalidatePath('/onboarding');
   revalidatePath('/dashboard/rules');
   revalidatePath('/dashboard/facts');
   revalidatePath('/dashboard/review');
 
-  redirect(destination);
+  return { success: true as const, destination };
 }

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Shield,
@@ -44,16 +45,36 @@ const TEMPLATE_PREVIEW: Record<OnboardingIndustry, string[]> = {
 };
 
 export default function OnboardingPage() {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
   const [step, setStep] = useState(1);
   const [companyName, setCompanyName] = useState('');
   const [industry, setIndustry] = useState<OnboardingIndustry>('SaaS');
   const [ruleMode, setRuleMode] = useState<'template' | 'scratch'>('template');
   const [factClaim, setFactClaim] = useState('');
   const [factSource, setFactSource] = useState('');
-  const [destination, setDestination] = useState<'/dashboard' | '/dashboard/review'>('/dashboard');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [pendingTarget, setPendingTarget] = useState<'/dashboard' | '/dashboard/review'>('/dashboard');
 
   const progressPercent = (step / 4) * 100;
+
+  const handleComplete = (target: '/dashboard' | '/dashboard/review') => {
+    setPendingTarget(target);
+    const formData = new FormData();
+    formData.set('companyName', companyName);
+    formData.set('industry', industry);
+    formData.set('ruleMode', ruleMode);
+    formData.set('factClaim', factClaim);
+    formData.set('factSource', factSource);
+    formData.set('destination', target);
+
+    startTransition(async () => {
+      const result = await completeOnboarding(formData);
+      if (result?.success) {
+        router.refresh();
+        router.push(result.destination);
+      }
+    });
+  };
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--text)] flex flex-col justify-center py-12 px-4 sm:px-6">
@@ -89,19 +110,8 @@ export default function OnboardingPage() {
           </div>
         </div>
 
-        {/* Form Wrapping Wizard */}
-        <form
-          action={completeOnboarding}
-          onSubmit={() => setIsSubmitting(true)}
-          className="bg-[var(--card)] border border-[var(--border)] rounded-lg shadow-sm p-6 sm:p-8"
-        >
-          {/* Hidden fields so all 4 steps submit together */}
-          <input type="hidden" name="companyName" value={companyName} />
-          <input type="hidden" name="industry" value={industry} />
-          <input type="hidden" name="ruleMode" value={ruleMode} />
-          <input type="hidden" name="factClaim" value={factClaim} />
-          <input type="hidden" name="factSource" value={factSource} />
-          <input type="hidden" name="destination" value={destination} />
+        {/* Wizard Card */}
+        <div className="bg-[var(--card)] border border-[var(--border)] rounded-lg shadow-sm p-6 sm:p-8">
 
           <AnimatePresence mode="wait">
             {step === 1 && (
@@ -360,24 +370,24 @@ export default function OnboardingPage() {
 
                   <div className="flex flex-wrap items-center gap-3">
                     <Button
-                      type="submit"
+                      type="button"
                       variant="secondary"
-                      disabled={isSubmitting}
-                      onClick={() => setDestination('/dashboard')}
+                      disabled={isPending}
+                      onClick={() => handleComplete('/dashboard')}
                     >
-                      {isSubmitting && destination === '/dashboard' ? (
+                      {isPending && pendingTarget === '/dashboard' ? (
                         <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin" />
                       ) : null}
                       <span>Go to Dashboard</span>
                     </Button>
 
                     <Button
-                      type="submit"
+                      type="button"
                       variant="primary"
-                      disabled={isSubmitting}
-                      onClick={() => setDestination('/dashboard/review')}
+                      disabled={isPending}
+                      onClick={() => handleComplete('/dashboard/review')}
                     >
-                      {isSubmitting && destination === '/dashboard/review' ? (
+                      {isPending && pendingTarget === '/dashboard/review' ? (
                         <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin" />
                       ) : (
                         <FileCheck2 aria-hidden="true" className="w-4 h-4" />
@@ -389,7 +399,7 @@ export default function OnboardingPage() {
               </motion.div>
             )}
           </AnimatePresence>
-        </form>
+        </div>
       </div>
     </div>
   );

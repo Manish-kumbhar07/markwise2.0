@@ -216,12 +216,17 @@ export const requireUserWorkspace = cache(async (): Promise<UserWorkspaceContext
       email: true,
       workspaceId: true,
       workspace: {
-        select: { name: true },
+        select: { name: true, onboardingComplete: true },
       },
     },
   });
 
-  if (!existingUser || !existingUser.workspaceId || !existingUser.workspace) {
+  if (
+    !existingUser ||
+    !existingUser.workspaceId ||
+    !existingUser.workspace ||
+    !existingUser.workspace.onboardingComplete
+  ) {
     redirect('/onboarding');
   }
 
@@ -251,6 +256,7 @@ export async function getOrCreateDemoWorkspace() {
       create: {
         id: DEMO_WORKSPACE_ID,
         name: 'Markwise Enterprise',
+        onboardingComplete: true,
       },
     });
 

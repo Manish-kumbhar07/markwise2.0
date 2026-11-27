@@ -184,6 +184,9 @@ function createModelDelegate(model: string, collectionKey: keyof InMemoryStore) 
         createdAt: data.createdAt || new Date(),
         ...data,
       };
+      if (model === 'workspace') {
+        record.onboardingComplete = record.onboardingComplete ?? false;
+      }
       if (model === 'rule') {
         record.version = record.version ?? 1;
         record.currentVersion = record.currentVersion ?? record.version;

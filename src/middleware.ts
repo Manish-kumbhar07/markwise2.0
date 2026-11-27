@@ -66,6 +66,11 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getSession();
 
   const hasValidSession = Boolean(session?.user?.id);
+  const onboardingComplete =
+    session?.user?.user_metadata?.onboardingComplete === true ||
+    request.cookies.get('markwise_onboarding_complete')?.value === '1';
+
+  console.log('[Middleware] onboardingComplete:', onboardingComplete, 'path:', pathname, 'user:', session?.user?.id);
 
   if (!hasValidSession && (isDashboardRoute || isOnboardingRoute)) {
     const loginUrl = new URL('/login', request.nextUrl);

@@ -19,13 +19,14 @@ model User {
 }
 
 model Workspace {
-  id         String    @id @default(cuid())
-  name       String
-  webhookUrl String?
-  users      User[]
-  rules      Rule[]
-  facts      Fact[]
-  contents   Content[]
+  id                 String    @id @default(cuid())
+  name               String
+  webhookUrl         String?
+  onboardingComplete Boolean   @default(false)
+  users              User[]
+  rules              Rule[]
+  facts              Fact[]
+  contents           Content[]
 }
 
 model Rule {
