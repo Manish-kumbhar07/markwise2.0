@@ -97,6 +97,38 @@ export function DialogContent({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   const { open, onOpenChange } = useDialog();
+  const containerRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const container = containerRef.current;
+    const focusables = container?.querySelectorAll<HTMLElement>(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+    focusables?.[0]?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onOpenChange(false);
+        return;
+      }
+      if (e.key === 'Tab' && focusables && focusables.length > 0) {
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, onOpenChange]);
 
   if (!open) return null;
 
@@ -112,13 +144,14 @@ export function DialogContent({
         aria-hidden="true"
       />
       <div
-        className={`relative z-10 bg-[var(--card)] border border-[var(--border)] text-[var(--text)] rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150 transition-colors ${className}`}
+        ref={containerRef}
+        className={`relative z-10 bg-[var(--card)] border border-[var(--border)] text-[var(--text)] rounded-xl max-w-lg w-full p-6 sm:p-8 shadow-lg space-y-4 animate-in zoom-in-95 duration-150 transition-colors ${className}`}
         {...props}
       >
         <button
           type="button"
           onClick={() => onOpenChange(false)}
-          className="absolute top-5 right-5 p-1.5 rounded-xl text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--background)] transition-colors cursor-pointer"
+          className="absolute top-5 right-5 p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--background)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F47745] focus-visible:ring-offset-2"
           aria-label="Close dialog"
         >
           <X className="w-4 h-4" />
@@ -171,7 +204,7 @@ export function DialogDescription({
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p
-      className={`text-xs text-[var(--text-muted)] leading-relaxed ${className}`}
+      className={`text-sm text-[var(--text-muted)] leading-relaxed ${className}`}
       {...props}
     />
   );

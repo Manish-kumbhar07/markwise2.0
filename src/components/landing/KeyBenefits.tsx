@@ -31,8 +31,8 @@ export function KeyBenefits() {
       className="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
     >
       <div className="text-center max-w-2xl mx-auto mb-12">
-        <span className="text-xs font-mono font-semibold uppercase tracking-widest text-[#4A5C6A] dark:text-[#9BA8AB]">
-          Key Benefits
+        <span className="text-sm font-semibold text-[#4A5C6A] dark:text-[#9BA8AB]">
+          Key benefits
         </span>
         <h2 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-[#06141B] dark:text-[#CCD0CE] font-serif">
           Built for teams that can&apos;t afford a compliance miss.
@@ -45,15 +45,15 @@ export function KeyBenefits() {
           return (
             <div
               key={benefit.title}
-              className="bg-white dark:bg-[#11212D] rounded-2xl border border-[#CCD0CE] dark:border-[#253745] p-7 shadow-xs"
+              className="bg-white dark:bg-[#11212D] rounded-lg border border-[#CCD0CE] dark:border-[#253745] p-6 shadow-sm"
             >
-              <div className="w-11 h-11 rounded-xl bg-[#E85D3F]/10 text-[#E85D3F] flex items-center justify-center mb-5">
+              <div className="w-10 h-10 rounded-lg bg-[#E85D3F]/10 text-[#E85D3F] flex items-center justify-center mb-4">
                 <Icon aria-hidden="true" className="w-5 h-5" />
               </div>
               <h3 className="text-lg font-bold text-[#06141B] dark:text-[#CCD0CE] font-serif">
                 {benefit.title}
               </h3>
-              <p className="mt-2.5 text-sm text-[#4A5C6A] dark:text-[#9BA8AB] leading-relaxed">
+              <p className="mt-2 text-sm text-[#4A5C6A] dark:text-[#9BA8AB] leading-relaxed">
                 {benefit.description}
               </p>
             </div>

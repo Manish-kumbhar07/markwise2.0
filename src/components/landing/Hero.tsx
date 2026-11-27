@@ -86,7 +86,7 @@ export function Hero() {
           >
             <Link
               href="/login"
-              className="group w-full sm:w-auto px-7 py-3.5 text-sm font-semibold text-white bg-[#E85D3F] hover:bg-[#D44D30] rounded-xl transition-all whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-2 min-h-[48px] shadow-[0_12px_28px_-10px_rgba(232,93,63,0.55)] focus-visible:ring-2 focus-visible:ring-[#E85D3F] focus-visible:outline-none"
+              className="group w-full sm:w-auto px-6 py-3 h-12 text-sm font-semibold text-white bg-[#E85D3F] hover:bg-[#D44D30] rounded-lg transition-colors whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-2 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F47745] focus-visible:ring-offset-2"
             >
               <span>Start free review</span>
               <ArrowRight
@@ -98,7 +98,7 @@ export function Hero() {
             <button
               type="button"
               onClick={handleTrySampleReview}
-              className="w-full sm:w-auto px-6 py-3.5 text-sm font-semibold text-[#06141B] dark:text-[#CCD0CE] border border-[#9BA8AB] dark:border-[#253745] bg-white/85 dark:bg-[#11212D] hover:bg-white dark:hover:bg-[#253745] rounded-xl transition-colors whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-2 min-h-[48px] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#4A5C6A] focus-visible:outline-none"
+              className="w-full sm:w-auto px-6 py-3 h-12 text-sm font-semibold text-[#06141B] dark:text-[#CCD0CE] border border-[#9BA8AB] dark:border-[#253745] bg-white/85 dark:bg-[#11212D] hover:bg-white dark:hover:bg-[#253745] rounded-lg transition-colors whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F47745] focus-visible:ring-offset-2"
             >
               <Play aria-hidden="true" className="w-3.5 h-3.5 text-[#E85D3F] fill-current" />
               <span>Try sample review</span>
@@ -108,7 +108,7 @@ export function Hero() {
           {/* Context under CTA */}
           <motion.p
             variants={itemVariants}
-            className="mt-3.5 text-xs font-medium text-[#4A5C6A] dark:text-[#9BA8AB]"
+            className="mt-4 text-sm font-medium text-[#4A5C6A] dark:text-[#9BA8AB]"
           >
             No credit card required • Your data stays private
           </motion.p>
@@ -118,14 +118,14 @@ export function Hero() {
             variants={itemVariants}
             className="mt-8 pt-6 border-t border-[#CCD0CE]/70 dark:border-[#253745]/80 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-7"
           >
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#4A5C6A] dark:text-[#9BA8AB]">
+            <span className="text-sm font-semibold text-[#4A5C6A] dark:text-[#9BA8AB]">
               Built for regulated marketing teams
             </span>
             <div className="flex items-center gap-5 sm:gap-6">
               {INDUSTRY_BADGES.map(({ label, icon: Icon }) => (
                 <div
                   key={label}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4A5C6A]/80 dark:text-[#9BA8AB]/80"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4A5C6A]/85 dark:text-[#9BA8AB]/85"
                 >
                   <Icon aria-hidden="true" className="w-4 h-4 stroke-[1.8]" />
                   <span>{label}</span>

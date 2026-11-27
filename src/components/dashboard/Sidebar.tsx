@@ -10,6 +10,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { DASHBOARD_NAV_GROUPS } from './navConfig';
 
 interface SidebarProps {
@@ -117,18 +118,14 @@ export function Sidebar({
             </div>
           ) : (
             <div className="space-y-1.5">
-              <div className="text-xs font-bold text-[var(--text)] truncate">
+              <div className="text-sm font-bold text-[var(--text)] truncate">
                 {workspaceName}
               </div>
               <div>
                 {pendingCount > 0 ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
-                    ⚠️ {pendingCount} Pending
-                  </span>
+                  <Badge variant="warning">{pendingCount} Pending</Badge>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                    ● Healthy
-                  </span>
+                  <Badge variant="success">Healthy</Badge>
                 )}
               </div>
             </div>

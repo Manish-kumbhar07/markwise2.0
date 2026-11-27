@@ -19,6 +19,10 @@ const config: Config = {
         text: 'var(--text)',
         'text-primary': 'var(--text-primary)',
         'text-muted': 'var(--text-muted)',
+        danger: 'var(--danger)',
+        warning: 'var(--warning)',
+        info: 'var(--info)',
+        success: 'var(--success)',
         palette: {
           abyss: '#06141B',
           deep: '#11212D',

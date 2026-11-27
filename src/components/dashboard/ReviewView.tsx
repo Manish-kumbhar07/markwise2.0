@@ -28,6 +28,7 @@ import {
   type ReviewIssueResult,
 } from '@/app/actions/review';
 import { approveContent } from '@/app/actions/approvals';
+import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import {
   PromoteRuleModal,
   type PromoteIssueContext,
@@ -374,7 +375,7 @@ export function ReviewView({
   const renderIssueGroup = (
     groupTitle: string,
     dotColor: string,
-    badgeStyle: string,
+    badgeVariant: BadgeVariant,
     groupIssues: ReviewIssueResult[]
   ) => {
     if (groupIssues.length === 0) return null;
@@ -382,7 +383,7 @@ export function ReviewView({
     return (
       <div className="space-y-3">
         <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
-          <h3 className="text-sm font-bold text-[var(--text)] flex items-center gap-2">
+          <h3 className="text-base font-bold text-[var(--text)] flex items-center gap-2">
             <span aria-hidden="true">{dotColor}</span>
             <span>{groupTitle}</span>
           </h3>
@@ -397,28 +398,21 @@ export function ReviewView({
             return (
               <div
                 key={issue.id}
-                className={`rounded-2xl border p-5 transition-all ${
+                className={`rounded-lg border p-5 transition-all ${
                   isApplied
                     ? 'bg-emerald-500/5 border-emerald-500/30 opacity-80'
-                    : 'bg-[var(--card)] border-[var(--border)] shadow-xs'
+                    : 'bg-[var(--card)] border-[var(--border)] shadow-sm'
                 }`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-1.5 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${badgeStyle}`}
-                      >
-                        {issue.severity}
-                      </span>
+                      <Badge variant={badgeVariant}>{issue.severity}</Badge>
                       <span className="text-sm font-bold text-[var(--text)]">
                         {issue.ruleTitle || 'Compliance Check'}
                       </span>
                       {isApplied && (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          Resolved
-                        </span>
+                        <Badge variant="success">Resolved</Badge>
                       )}
                     </div>
 
@@ -430,9 +424,9 @@ export function ReviewView({
 
                 {issue.suggestedFix && (
                   <div className="mt-4 pt-3 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="text-xs space-y-0.5 flex-1">
-                      <span className="font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block">
-                        Suggested Fix
+                    <div className="text-sm space-y-0.5 flex-1">
+                      <span className="font-semibold text-emerald-600 dark:text-emerald-400 block">
+                        Suggested fix
                       </span>
                       <p className="text-sm font-medium text-[var(--text)]">
                         {issue.suggestedFix}
@@ -886,24 +880,9 @@ export function ReviewView({
               </div>
             ) : (
               <div className="space-y-8">
-                {renderIssueGroup(
-                  'Blocking',
-                  '🔴',
-                  'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/30',
-                  blockingIssues
-                )}
-                {renderIssueGroup(
-                  'Needs Review',
-                  '🟡',
-                  'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30',
-                  needsReviewIssues
-                )}
-                {renderIssueGroup(
-                  'Suggestions',
-                  '⚪',
-                  'bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/30',
-                  suggestionIssues
-                )}
+                {renderIssueGroup('Blocking', '🔴', 'danger', blockingIssues)}
+                {renderIssueGroup('Needs Review', '🟡', 'warning', needsReviewIssues)}
+                {renderIssueGroup('Suggestions', '⚪', 'info', suggestionIssues)}
               </div>
             )}
 
