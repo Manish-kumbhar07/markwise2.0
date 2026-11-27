@@ -107,7 +107,7 @@ export function PricingSection() {
                         : 'border-2 border-[#11212D] text-[#11212D] hover:bg-[#11212D] hover:text-white dark:border-[#253745] dark:text-[#CCD0CE] dark:hover:bg-[#253745] dark:hover:text-white'
                     }`}
                   >
-                    <span>{plan.id === 'custom' ? 'Book Enterprise Demo' : 'Start Free Pilot'} &rarr;</span>
+                    <span>Start free review &rarr;</span>
                   </Link>
                   <p className="mt-2 text-center text-[11px] text-brand-subtle dark:text-[#9BA8AB]">
                     {plan.id === 'custom' ? 'Custom SLA & private deployment consultation' : 'No credit card required for pilot setup'}

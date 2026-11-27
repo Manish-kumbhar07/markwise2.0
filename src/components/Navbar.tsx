@@ -14,6 +14,7 @@ interface NavbarProps {
 const NAV_LINKS = [
   { href: '/#features', label: 'Capabilities' },
   { href: '/how-it-works', label: 'How It Works' },
+  { href: '/#pricing', label: 'Pricing' },
   { href: '/trust', label: 'Trust' },
   { href: '/docs', label: 'Docs' },
 ];
@@ -98,7 +99,7 @@ export function Navbar({}: NavbarProps = {}) {
             href="/login"
             className="px-4 py-2.5 text-sm font-semibold text-white bg-[#11212D] hover:bg-[#253745] dark:bg-[#CCD0CE] dark:text-[#06141B] dark:hover:bg-white rounded-lg transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-[#4A5C6A] focus-visible:outline-none"
           >
-            <span>Launch Workspace</span>
+            <span>Start free review</span>
             <ArrowRight aria-hidden="true" className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -155,7 +156,7 @@ export function Navbar({}: NavbarProps = {}) {
               onClick={() => setMobileMenuOpen(false)}
               className="w-full py-3 px-4 text-sm font-semibold text-white bg-[#11212D] hover:bg-[#253745] dark:bg-[#CCD0CE] dark:text-[#06141B] dark:hover:bg-white rounded-lg transition-colors inline-flex items-center justify-center gap-2"
             >
-              <span>Launch Workspace</span>
+              <span>Start free review</span>
               <ArrowRight aria-hidden="true" className="w-4 h-4" />
             </Link>
             <Link

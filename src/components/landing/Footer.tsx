@@ -97,7 +97,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/trust#data-privacy" className="hover:text-[#06141B] dark:hover:text-[#CCD0CE] transition-colors block">
-                  Workspace Isolation (Supabase)
+                  Workspace Isolation &amp; Privacy
                 </Link>
               </li>
               <li>
