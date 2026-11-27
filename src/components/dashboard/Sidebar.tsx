@@ -3,49 +3,41 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
-  LayoutDashboard,
-  FileCheck2,
-  BookOpen,
-  Database,
-  Settings,
   Shield,
   ArrowLeft,
-  ClipboardCheck,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
+import { DASHBOARD_NAV_GROUPS } from './navConfig';
 
-interface NavItem {
-  name: string;
-  href: string;
-  icon: React.ComponentType<{ className?: string }>;
+interface SidebarProps {
+  workspaceName?: string;
+  pendingCount?: number;
 }
 
-const navItems: NavItem[] = [
-  { name: 'Overview', href: '/dashboard', icon: LayoutDashboard },
-  { name: 'Rules', href: '/dashboard/rules', icon: BookOpen },
-  { name: 'Review', href: '/dashboard/review', icon: FileCheck2 },
-  { name: 'Approvals', href: '/dashboard/approvals', icon: ClipboardCheck },
-  { name: 'Facts', href: '/dashboard/facts', icon: Database },
-  { name: 'Settings', href: '/dashboard/settings', icon: Settings },
-];
-
-export function Sidebar() {
+export function Sidebar({
+  workspaceName = 'My Workspace',
+  pendingCount = 0,
+}: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const [isCollapsed, setIsCollapsed] = useState(false);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
 
-  // Clear optimistic active highlight once navigation settles
   useEffect(() => {
     setPendingHref(null);
   }, [pathname]);
 
-  // Proactively prefetch all dashboard tabs in background so switching feels instant
   useEffect(() => {
     const timer = setTimeout(() => {
-      for (const item of navItems) {
-        if (item.href !== pathname) {
-          router.prefetch(item.href);
+      for (const group of DASHBOARD_NAV_GROUPS) {
+        for (const item of group.items) {
+          const cleanHref = item.href.split('#')[0];
+          if (cleanHref !== pathname) {
+            router.prefetch(cleanHref);
+          }
         }
       }
     }, 300);
@@ -54,92 +46,168 @@ export function Sidebar() {
 
   const effectivePath = pendingHref || pathname;
 
+  const isItemActive = (href: string) => {
+    if (href.includes('#')) {
+      return effectivePath === href;
+    }
+    if (href === '/dashboard') {
+      return effectivePath === '/dashboard';
+    }
+    return effectivePath === href || effectivePath.startsWith(`${href}/`);
+  };
+
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 w-20 flex flex-col items-center justify-between py-6 bg-[var(--card)] border-r border-[var(--border)] transition-colors duration-150">
-      {/* Brand Logo */}
-      <div className="flex flex-col items-center gap-4">
-        <Link
-          href="/"
-          prefetch={true}
-          className="group relative flex items-center justify-center w-12 h-12 rounded-2xl bg-[#11212D] dark:bg-[#06141B] border border-[#253745] text-[#CCD0CE] shadow-md hover:shadow-lg transition-transform duration-150 hover:scale-105"
-          title="Markwise Home"
+    <motion.aside
+      initial={false}
+      animate={{ width: isCollapsed ? 64 : 240 }}
+      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+      className="hidden md:flex flex-col justify-between shrink-0 sticky top-0 h-screen z-40 bg-[var(--card)] border-r border-[var(--border)] overflow-hidden select-none"
+    >
+      <div className="flex flex-col min-h-0 flex-1">
+        {/* Top Row: Brand Logo + Collapse Toggle */}
+        <div
+          className={`flex items-center h-16 px-3 border-b border-[var(--border)] ${
+            isCollapsed ? 'justify-center' : 'justify-between'
+          }`}
         >
-          <Shield className="w-6 h-6 stroke-[2.2] text-[#CCD0CE] group-hover:rotate-6 transition-transform" />
-          <span className="sr-only">Markwise Home</span>
-        </Link>
-      </div>
-
-      {/* Navigation Links */}
-      <nav className="flex flex-col items-center gap-3 w-full px-3">
-        {navItems.map((item) => {
-          const isActive =
-            item.href === '/dashboard'
-              ? effectivePath === '/dashboard'
-              : effectivePath.startsWith(item.href);
-          const Icon = item.icon;
-
-          return (
+          {!isCollapsed && (
             <Link
-              key={item.name}
-              href={item.href}
+              href="/"
               prefetch={true}
-              onClick={() => {
-                if (item.href !== pathname) {
-                  setPendingHref(item.href);
-                }
-              }}
-              className="relative group flex items-center justify-center w-12 h-12 rounded-xl transition-all duration-150"
-              title={item.name}
+              className="flex items-center gap-2.5 text-[var(--text)] min-w-0 group"
             >
-              {/* Instant optimistic active indicator */}
-              {isActive && (
-                <motion.div
-                  layoutId="active-pill"
-                  className="absolute inset-0 rounded-xl bg-[#11212D]/10 dark:bg-[#253745] border border-[#11212D]/20 dark:border-[#4A5C6A] shadow-[0_0_15px_rgba(74,92,106,0.25)]"
-                  transition={{ type: 'spring', stiffness: 520, damping: 36 }}
-                />
-              )}
-
-              {/* Icon */}
-              <div
-                className={`relative z-10 flex items-center justify-center transition-transform duration-150 group-hover:scale-110 active:scale-95 ${
-                  isActive
-                    ? 'text-[#11212D] dark:text-[#CCD0CE] font-semibold'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-                }`}
-              >
-                <Icon className="w-5 h-5 stroke-[2]" />
+              <div className="w-8 h-8 rounded-xl bg-[#11212D] dark:bg-[#06141B] border border-[#253745] text-[#CCD0CE] flex items-center justify-center shrink-0">
+                <Shield className="w-4 h-4 stroke-[2.2]" />
               </div>
-
-              {/* Left active vertical accent bar */}
-              {isActive && (
-                <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-1.5 h-6 bg-[#11212D] dark:bg-[#CCD0CE] rounded-r-full shadow-[0_0_8px_rgba(155,168,171,0.45)]" />
-              )}
-
-              {/* Tooltip on hover */}
-              <div className="absolute left-16 px-2.5 py-1 rounded-md bg-[#06141B] dark:bg-[#253745] text-[#CCD0CE] text-xs font-medium opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-100 shadow-lg whitespace-nowrap z-50 border border-[#253745] dark:border-[#4A5C6A]">
-                {item.name}
-              </div>
+              <span className="text-lg font-bold tracking-tight font-serif truncate">
+                Markwise
+              </span>
             </Link>
-          );
-        })}
-      </nav>
+          )}
 
-      {/* Exit / Back to site at bottom */}
-      <div className="flex flex-col items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setIsCollapsed((prev) => !prev)}
+            aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--background)] transition-colors cursor-pointer shrink-0"
+          >
+            {isCollapsed ? (
+              <PanelLeftOpen className="w-4 h-4" />
+            ) : (
+              <PanelLeftClose className="w-4 h-4" />
+            )}
+          </button>
+        </div>
+
+        {/* Workspace Name & Health Status Badge */}
+        <div className="px-3 py-3 border-b border-[var(--border)]">
+          {isCollapsed ? (
+            <div
+              className="flex justify-center"
+              title={`${workspaceName} — ${
+                pendingCount > 0 ? `${pendingCount} Pending` : 'Healthy'
+              }`}
+            >
+              <span
+                className={`w-2.5 h-2.5 rounded-full ${
+                  pendingCount > 0 ? 'bg-amber-500' : 'bg-emerald-500'
+                }`}
+              />
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              <div className="text-xs font-bold text-[var(--text)] truncate">
+                {workspaceName}
+              </div>
+              <div>
+                {pendingCount > 0 ? (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                    ⚠️ {pendingCount} Pending
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                    ● Healthy
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Grouped Navigation */}
+        <nav
+          aria-label="Dashboard Navigation"
+          className="flex-1 overflow-y-auto px-2.5 py-4 space-y-5"
+        >
+          {DASHBOARD_NAV_GROUPS.map((group) => (
+            <div key={group.label} className="space-y-1">
+              <AnimatePresence initial={false}>
+                {!isCollapsed && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.12 }}
+                    className="px-2.5 pb-1 text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--text-muted)]"
+                  >
+                    {group.label}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <div className="space-y-1">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const active = isItemActive(item.href);
+
+                  return (
+                    <Link
+                      key={item.name}
+                      href={item.href}
+                      prefetch={true}
+                      onClick={() => {
+                        if (item.href !== pathname) {
+                          setPendingHref(item.href);
+                        }
+                      }}
+                      title={isCollapsed ? item.name : undefined}
+                      className={`flex items-center gap-3 rounded-xl px-2.5 py-2.5 text-sm font-medium transition-colors ${
+                        isCollapsed ? 'justify-center' : ''
+                      } ${
+                        active
+                          ? 'bg-[#5B7C67] text-white shadow-xs'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--background)]'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0 stroke-[2]" />
+                      {!isCollapsed && (
+                        <span className="truncate">{item.name}</span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </nav>
+      </div>
+
+      {/* Exit to Home */}
+      <div className="p-2.5 border-t border-[var(--border)]">
         <Link
           href="/"
           prefetch={true}
-          className="group relative flex items-center justify-center w-11 h-11 rounded-xl text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--background)] transition-all duration-150"
-          title="Return to Public Website"
+          title="Exit to Home"
+          className={`flex items-center gap-3 rounded-xl px-2.5 py-2.5 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--background)] transition-colors ${
+            isCollapsed ? 'justify-center' : ''
+          }`}
         >
-          <ArrowLeft className="w-4 h-4 stroke-[2] transition-transform duration-150 group-hover:-translate-x-0.5" />
-          <div className="absolute left-16 px-2.5 py-1 rounded-md bg-[#06141B] dark:bg-[#253745] text-[#CCD0CE] text-xs font-medium opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-100 shadow-lg whitespace-nowrap z-50 border border-[#253745] dark:border-[#4A5C6A]">
-            Exit to Home
-          </div>
+          <ArrowLeft className="w-4 h-4 shrink-0" />
+          {!isCollapsed && <span className="truncate">Exit to Home</span>}
         </Link>
       </div>
-    </aside>
+    </motion.aside>
   );
 }
 

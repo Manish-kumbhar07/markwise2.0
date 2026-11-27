@@ -2,6 +2,7 @@ import React from 'react';
 import { prisma } from '@/lib/prisma';
 import { getOrSetWorkspaceCache, requireUserWorkspace } from '@/lib/workspace';
 import { Sidebar } from '@/components/dashboard/Sidebar';
+import { MobileNav } from '@/components/dashboard/MobileNav';
 import {
   Header,
   type HeaderNotification,
@@ -203,13 +204,16 @@ export default async function DashboardLayout({
     console.error('[DashboardLayout] Failed to load workspace header context:', authError);
   }
 
-  return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--text)] transition-colors duration-200">
-      {/* 1. Slim Fixed Sidebar (w-20) */}
-      <Sidebar />
+  const pendingCount = workspace.pendingApprovalsCount + workspace.openIssuesCount;
 
-      {/* 2. Main Content Area with Real Interactive Header */}
-      <div className="pl-20 flex flex-col min-h-screen">
+  return (
+    <div className="flex min-h-screen bg-[var(--background)] text-[var(--text)] transition-colors duration-200">
+      {/* 1. Collapsible Desktop Sidebar (240px expanded / 64px collapsed) */}
+      <Sidebar workspaceName={workspace.name} pendingCount={pendingCount} />
+
+      {/* 2. Main Content Area (expands/contracts smoothly with sidebar) */}
+      <div className="flex-1 min-w-0 flex flex-col min-h-screen">
+        <MobileNav workspaceName={workspace.name} pendingCount={pendingCount} />
         <Header
           user={user}
           workspace={workspace}
@@ -217,7 +221,7 @@ export default async function DashboardLayout({
           notifications={notifications}
           searchItems={searchItems}
         />
-        <main id="main-content" className="flex-1 p-8">
+        <main id="main-content" className="flex-1 p-4 sm:p-6 md:p-8">
           <div className="max-w-7xl mx-auto">
             <PageTransition>{children}</PageTransition>
           </div>
