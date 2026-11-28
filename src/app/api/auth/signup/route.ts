@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { DEMO_USER_EMAIL, DEMO_USER_ID } from '@/lib/workspace-constants';
-import { buildAuthCookieOptions, isHttpsContext } from '@/utils/supabase/cookie-options';
+import { buildAuthCookieOptions, isCrossSiteIframeContext, isHttpsContext } from '@/utils/supabase/cookie-options';
 import { DEMO_SESSION_COOKIE, getSupabaseConfig } from '@/utils/supabase/config';
 
 export const dynamic = 'force-dynamic';
@@ -39,6 +39,7 @@ export async function POST(request: NextRequest) {
     const { supabaseUrl, supabaseAnonKey } = getSupabaseConfig();
 
     const isHttps = isHttpsContext(request.headers, request.url);
+    const isIframe = isCrossSiteIframeContext(request.headers);
 
     if (!supabaseAnonKey) {
       const response = NextResponse.json({
@@ -55,7 +56,8 @@ export async function POST(request: NextRequest) {
             path: '/',
             maxAge: 60 * 60 * 24 * 7,
           },
-          isHttps
+          isHttps,
+          isIframe
         ) as Parameters<typeof response.cookies.set>[2]
       );
       return response;
@@ -154,7 +156,7 @@ export async function POST(request: NextRequest) {
       response.cookies.set(
         name,
         value,
-        buildAuthCookieOptions(options, isHttps) as Parameters<typeof response.cookies.set>[2]
+        buildAuthCookieOptions(options, isHttps, isIframe) as Parameters<typeof response.cookies.set>[2]
       );
     });
 

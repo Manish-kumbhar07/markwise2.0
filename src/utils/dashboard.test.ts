@@ -13,6 +13,11 @@ import {
   INITIAL_MOCK_ISSUES,
   type ApprovalItem,
 } from './dashboard';
+import {
+  evaluateHeroClaim,
+  applyHeroFixToCopy,
+  HERO_INDUSTRY_PRESETS,
+} from '../lib/hero-inspector';
 
 test('isValidDashboardPage validates all 5 core dashboard routes', () => {
   assert.equal(isValidDashboardPage('brand-brain'), true);
@@ -94,5 +99,26 @@ test('INITIAL_MOCK_ISSUES contains 2 mock cards with required keys and severity 
   );
   assert.equal(highIssue.aiAssisted, true);
 });
+
+test('Hero claim inspector flags all 3 industry presets and resolves cleanly when fixes applied', () => {
+  assert.equal(HERO_INDUSTRY_PRESETS.length, 3);
+
+  for (const preset of HERO_INDUSTRY_PRESETS) {
+    let copy = preset.sampleCopy;
+    let evaluation = evaluateHeroClaim(copy);
+    assert.equal(evaluation.status, 'flagged');
+    assert.ok(evaluation.finding);
+
+    // Apply all sequential fixes until copy is clean
+    let safety = 0;
+    while (evaluation.status === 'flagged' && evaluation.finding && safety < 5) {
+      copy = applyHeroFixToCopy(copy, evaluation.finding);
+      evaluation = evaluateHeroClaim(copy);
+      safety += 1;
+    }
+    assert.equal(evaluation.status, 'clean');
+  }
+});
+
 
 

@@ -50,41 +50,51 @@ export default async function DashboardPage() {
     issues: Array<{ id: string; severity: string; status: string }>;
   }> = [];
   let totalOpenIssues = 0;
-  let teamMembersCount = 1;
+  let hasWebsiteUrl = false;
+  let approvedContentsCount = 0;
 
   if (workspaceId) {
     try {
-      const [dbRules, dbFacts, dbContents, dbOpenIssues, dbUsersCount] = await Promise.all([
-        prisma.rule.findMany({
-          where: { workspaceId },
-          orderBy: { createdAt: 'desc' },
-        }),
-        prisma.fact.findMany({
-          where: { workspaceId },
-          orderBy: { id: 'desc' },
-        }),
-        prisma.content.findMany({
-          where: { workspaceId },
-          include: { issues: true },
-          orderBy: { id: 'desc' },
-          take: 10,
-        }),
-        prisma.issue.count({
-          where: {
-            content: { workspaceId },
-            status: 'OPEN',
-          },
-        }),
-        prisma.user.count({
-          where: { workspaceId },
-        }),
-      ]);
+      const [dbWorkspace, dbRules, dbFacts, dbContents, dbOpenIssues, dbApprovedCount] =
+        await Promise.all([
+          prisma.workspace.findUnique({
+            where: { id: workspaceId },
+            select: { webhookUrl: true },
+          }),
+          prisma.rule.findMany({
+            where: { workspaceId },
+            orderBy: { createdAt: 'desc' },
+          }),
+          prisma.fact.findMany({
+            where: { workspaceId },
+            orderBy: { id: 'desc' },
+          }),
+          prisma.content.findMany({
+            where: { workspaceId },
+            include: { issues: true },
+            orderBy: { id: 'desc' },
+            take: 10,
+          }),
+          prisma.issue.count({
+            where: {
+              content: { workspaceId },
+              status: 'OPEN',
+            },
+          }),
+          prisma.content.count({
+            where: {
+              workspaceId,
+              status: 'APPROVED',
+            },
+          }),
+        ]);
 
+      hasWebsiteUrl = Boolean(dbWorkspace?.webhookUrl?.trim());
       rules = dbRules;
       facts = dbFacts;
       contents = dbContents;
       totalOpenIssues = dbOpenIssues;
-      teamMembersCount = dbUsersCount;
+      approvedContentsCount = dbApprovedCount;
     } catch (dbError) {
       console.error('[Dashboard Database Query Failure]:', dbError);
     }
@@ -181,7 +191,7 @@ export default async function DashboardPage() {
   const overviewData: OverviewData = {
     workspaceName,
     hasWorkspace: Boolean(workspaceId),
-    teamMembersCount,
+    hasWebsiteUrl,
     brandHealthScore,
     rulesCount: rules.length,
     factsCount: facts.length,
@@ -189,6 +199,7 @@ export default async function DashboardPage() {
     expiringFactsCount: freshnessSummary.expiringSoonCount,
     driftedDraftsCount: freshnessSummary.driftedDraftsCount,
     contentsCount: contents.length,
+    approvedContentsCount,
     pendingApprovalsCount: pendingApprovals.length,
     activeTasks,
     recentActivities,

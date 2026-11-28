@@ -1,7 +1,6 @@
 'use client';
 
-import React, { useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Shield,
@@ -15,8 +14,8 @@ import {
   Loader2,
   AlertCircle,
 } from 'lucide-react';
-import { completeOnboarding, type OnboardingIndustry } from '@/app/actions/onboarding';
-import { executeOnboardingStep4 } from './onboarding-submit';
+import type { OnboardingIndustry } from '@/lib/onboarding-service';
+import { submitOnboardingViaApi } from './onboarding-submit';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -47,50 +46,81 @@ const TEMPLATE_PREVIEW: Record<OnboardingIndustry, string[]> = {
 };
 
 export default function OnboardingPage() {
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const companyInputRef = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState(1);
   const [companyName, setCompanyName] = useState('');
   const [industry, setIndustry] = useState<OnboardingIndustry>('SaaS');
   const [ruleMode, setRuleMode] = useState<'template' | 'scratch'>('template');
   const [factClaim, setFactClaim] = useState('');
   const [factSource, setFactSource] = useState('');
-  const [pendingTarget, setPendingTarget] = useState<'/dashboard' | '/dashboard/review'>('/dashboard');
+  const [pendingAction, setPendingAction] = useState<
+    'dashboard' | 'review' | 'skip' | null
+  >(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [step1Error, setStep1Error] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const progressPercent = (step / 4) * 100;
 
-  const handleComplete = (target: '/dashboard' | '/dashboard/review') => {
-    if (isPending || isSubmitting) return;
+  const handleStep1Submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!companyName.trim()) {
+      setStep1Error(
+        'Enter your company or workspace name to continue, or click Skip to Dashboard.'
+      );
+      companyInputRef.current?.focus();
+      return;
+    }
+    setStep1Error(null);
     setErrorMessage(null);
-    setPendingTarget(target);
+    setStep(2);
+  };
+
+  const handleComplete = async (
+    target: '/dashboard' | '/dashboard/review',
+    options?: { skip?: boolean }
+  ) => {
+    if (isSubmitting) return;
+    const isSkip = Boolean(options?.skip);
+    setErrorMessage(null);
+    setStep1Error(null);
+    setPendingAction(isSkip ? 'skip' : target === '/dashboard/review' ? 'review' : 'dashboard');
     setIsSubmitting(true);
 
-    const formData = new FormData();
-    formData.set('companyName', companyName);
-    formData.set('industry', industry);
-    formData.set('ruleMode', ruleMode);
-    formData.set('factClaim', factClaim);
-    formData.set('factSource', factSource);
-    formData.set('destination', target);
-
-    startTransition(async () => {
-      await executeOnboardingStep4({
-        formData,
-        runAction: completeOnboarding,
-        onSuccess: (destination) => {
-          router.refresh();
-          router.push(destination);
-        },
-        onError: (message) => {
-          setErrorMessage(message);
-        },
-        onFinally: () => {
-          setIsSubmitting(false);
-        },
+    try {
+      const result = await submitOnboardingViaApi({
+        companyName: companyName.trim() || 'My Workspace',
+        industry,
+        ruleMode: isSkip ? 'scratch' : ruleMode,
+        factClaim: isSkip ? '' : factClaim,
+        factSource: isSkip ? '' : factSource,
+        destination: isSkip ? '/dashboard' : target,
+        skip: isSkip,
       });
-    });
+
+      if (!result.success) {
+        if (result.redirectTo) {
+          window.location.assign(result.redirectTo);
+          return;
+        }
+        setErrorMessage(
+          result.error || 'Unable to finish workspace setup. Please try again.'
+        );
+        setIsSubmitting(false);
+        setPendingAction(null);
+        return;
+      }
+
+      window.location.assign(result.destination);
+    } catch (err: unknown) {
+      setErrorMessage(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Unable to finish workspace setup. Please try again.'
+      );
+      setIsSubmitting(false);
+      setPendingAction(null);
+    }
   };
 
   return (
@@ -98,16 +128,27 @@ export default function OnboardingPage() {
       <div className="max-w-2xl w-full mx-auto space-y-8">
         {/* Header & Progress Bar */}
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-lg bg-[#11212D] border border-[#253745] text-[#CCD0CE] flex items-center justify-center">
                 <Shield aria-hidden="true" className="w-5 h-5" />
               </div>
               <span className="text-xl font-bold font-serif">Markwise Setup</span>
             </div>
-            <span className="text-sm font-medium text-[var(--text-muted)]">
-              Step {step} of 4
-            </span>
+
+            <div className="flex items-center gap-4">
+              <span className="text-sm font-medium text-[var(--text-muted)]">
+                Step {step} of 4
+              </span>
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => void handleComplete('/dashboard', { skip: true })}
+                className="text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)] underline underline-offset-4 cursor-pointer disabled:opacity-50"
+              >
+                {pendingAction === 'skip' ? 'Opening Dashboard…' : 'Skip setup'}
+              </button>
+            </div>
           </div>
 
           <div
@@ -128,12 +169,24 @@ export default function OnboardingPage() {
         </div>
 
         {/* Wizard Card */}
-        <div className="bg-[var(--card)] border border-[var(--border)] rounded-lg shadow-sm p-6 sm:p-8">
+        <div className="bg-[var(--card)] border border-[var(--border)] rounded-lg shadow-sm p-6 sm:p-8 space-y-5">
+          {errorMessage && (
+            <div
+              role="alert"
+              aria-live="assertive"
+              className="rounded-lg border border-red-500/40 bg-red-500/10 p-3.5 text-sm text-red-700 dark:text-red-300 flex items-center gap-2.5 text-left"
+            >
+              <AlertCircle aria-hidden="true" className="w-4 h-4 shrink-0" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
 
           <AnimatePresence mode="wait">
             {step === 1 && (
-              <motion.div
+              <motion.form
                 key="step-1"
+                onSubmit={handleStep1Submit}
+                noValidate
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
@@ -158,12 +211,24 @@ export default function OnboardingPage() {
                       Company Name
                     </label>
                     <Input
+                      ref={companyInputRef}
                       id="company-name"
                       value={companyName}
-                      onChange={(e) => setCompanyName(e.target.value)}
+                      onChange={(e) => {
+                        setCompanyName(e.target.value);
+                        if (step1Error && e.target.value.trim()) {
+                          setStep1Error(null);
+                        }
+                      }}
                       placeholder="e.g., Acme Health Systems"
-                      required
+                      aria-invalid={Boolean(step1Error)}
+                      autoFocus
                     />
+                    {step1Error && (
+                      <p className="text-xs text-red-600 dark:text-red-400 font-medium">
+                        {step1Error}
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-1.5">
@@ -188,18 +253,29 @@ export default function OnboardingPage() {
                   </div>
                 </div>
 
-                <div className="flex justify-end pt-2">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                   <Button
                     type="button"
-                    variant="primary"
-                    disabled={!companyName.trim()}
-                    onClick={() => setStep(2)}
+                    variant="outline"
+                    disabled={isSubmitting}
+                    onClick={() => void handleComplete('/dashboard', { skip: true })}
                   >
+                    {pendingAction === 'skip' ? (
+                      <>
+                        <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin" />
+                        <span>Opening Dashboard…</span>
+                      </>
+                    ) : (
+                      <span>Skip to Dashboard</span>
+                    )}
+                  </Button>
+
+                  <Button type="submit" variant="primary" disabled={isSubmitting}>
                     <span>Continue</span>
                     <ArrowRight aria-hidden="true" className="w-4 h-4" />
                   </Button>
                 </div>
-              </motion.div>
+              </motion.form>
             )}
 
             {step === 2 && (
@@ -276,8 +352,12 @@ export default function OnboardingPage() {
             )}
 
             {step === 3 && (
-              <motion.div
+              <motion.form
                 key="step-3"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setStep(4);
+                }}
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
@@ -289,7 +369,7 @@ export default function OnboardingPage() {
                     Add your first fact
                   </h1>
                   <p className="text-sm text-[var(--text-muted)]">
-                    Link an approved marketing claim to its supporting evidence in your Fact Vault.
+                    Link an approved marketing claim to its supporting evidence in your Fact Vault (optional).
                   </p>
                 </div>
 
@@ -330,12 +410,12 @@ export default function OnboardingPage() {
                     <ArrowLeft aria-hidden="true" className="w-4 h-4" />
                     <span>Back</span>
                   </Button>
-                  <Button type="button" variant="primary" onClick={() => setStep(4)}>
+                  <Button type="submit" variant="primary">
                     <span>Continue</span>
                     <ArrowRight aria-hidden="true" className="w-4 h-4" />
                   </Button>
                 </div>
-              </motion.div>
+              </motion.form>
             )}
 
             {step === 4 && (
@@ -363,35 +443,39 @@ export default function OnboardingPage() {
                 <div className="rounded-lg border border-[var(--border)] bg-[var(--background)] p-4 text-left space-y-2 text-sm">
                   <div className="flex items-center gap-2 text-[var(--text)]">
                     <CheckCircle aria-hidden="true" className="w-4 h-4 text-emerald-500" />
-                    <span>Industry: <strong>{industry}</strong></span>
+                    <span>
+                      Industry: <strong>{industry}</strong>
+                    </span>
                   </div>
                   <div className="flex items-center gap-2 text-[var(--text)]">
                     <BookOpen aria-hidden="true" className="w-4 h-4 text-[#F47745]" />
                     <span>
-                      Rules: <strong>{ruleMode === 'template' ? `3 ${industry} template rules` : 'Start from scratch'}</strong>
+                      Rules:{' '}
+                      <strong>
+                        {ruleMode === 'template'
+                          ? `3 ${industry} template rules`
+                          : 'Start from scratch'}
+                      </strong>
                     </span>
                   </div>
                   <div className="flex items-center gap-2 text-[var(--text)]">
                     <Database aria-hidden="true" className="w-4 h-4 text-[#5B7C67]" />
                     <span>
-                      Fact Vault: <strong>{factClaim ? '1 verified claim added' : 'Ready to add facts'}</strong>
+                      Fact Vault:{' '}
+                      <strong>
+                        {factClaim ? '1 verified claim added' : 'Ready to add facts'}
+                      </strong>
                     </span>
                   </div>
                 </div>
 
-                {errorMessage && (
-                  <div
-                    role="alert"
-                    aria-live="assertive"
-                    className="rounded-lg border border-red-500/40 bg-red-500/10 p-3.5 text-sm text-red-700 dark:text-red-300 flex items-center gap-2.5 text-left"
-                  >
-                    <AlertCircle aria-hidden="true" className="w-4 h-4 shrink-0" />
-                    <span>{errorMessage}</span>
-                  </div>
-                )}
-
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
-                  <Button type="button" variant="outline" onClick={() => setStep(3)}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={isSubmitting}
+                    onClick={() => setStep(3)}
+                  >
                     <ArrowLeft aria-hidden="true" className="w-4 h-4" />
                     <span>Back</span>
                   </Button>
@@ -400,10 +484,10 @@ export default function OnboardingPage() {
                     <Button
                       type="button"
                       variant="secondary"
-                      disabled={isPending || isSubmitting}
-                      onClick={() => handleComplete('/dashboard')}
+                      disabled={isSubmitting}
+                      onClick={() => void handleComplete('/dashboard')}
                     >
-                      {(isPending || isSubmitting) && pendingTarget === '/dashboard' ? (
+                      {isSubmitting && pendingAction === 'dashboard' ? (
                         <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin" />
                       ) : null}
                       <span>Go to Dashboard</span>
@@ -412,10 +496,10 @@ export default function OnboardingPage() {
                     <Button
                       type="button"
                       variant="primary"
-                      disabled={isPending || isSubmitting}
-                      onClick={() => handleComplete('/dashboard/review')}
+                      disabled={isSubmitting}
+                      onClick={() => void handleComplete('/dashboard/review')}
                     >
-                      {(isPending || isSubmitting) && pendingTarget === '/dashboard/review' ? (
+                      {isSubmitting && pendingAction === 'review' ? (
                         <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin" />
                       ) : (
                         <FileCheck2 aria-hidden="true" className="w-4 h-4" />

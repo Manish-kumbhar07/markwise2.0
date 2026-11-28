@@ -93,7 +93,8 @@ export function checkRateLimit(identifier: string): { allowed: boolean; retryAft
  */
 export async function getOrCreateUserWorkspace(
   userId: string,
-  email?: string
+  email?: string,
+  preferredWorkspaceName?: string
 ): Promise<UserWorkspaceContext> {
   const now = Date.now();
   const cached = userWorkspaceCache.get(userId);
@@ -101,11 +102,17 @@ export async function getOrCreateUserWorkspace(
     return cached.value;
   }
 
-  const userEmail = email || `${userId}@markwise.app`;
+  const normalizedEmail = email?.trim().toLowerCase() || '';
+  const userEmail = normalizedEmail || `${userId}@markwise.app`;
 
   // Fast single-query read path (avoids BEGIN/COMMIT transaction overhead on every navigation)
-  const fastUser = await prisma.user.findUnique({
-    where: { id: userId },
+  const fastUser = await prisma.user.findFirst({
+    where: {
+      OR: [
+        { id: userId },
+        ...(normalizedEmail ? [{ email: normalizedEmail }] : []),
+      ],
+    },
     select: {
       id: true,
       email: true,
@@ -151,7 +158,7 @@ export async function getOrCreateUserWorkspace(
       };
     }
 
-    const workspaceName = 'My Workspace';
+    const workspaceName = preferredWorkspaceName?.trim() || 'My Workspace';
     const newWorkspace = await tx.workspace.create({
       data: {
         name: workspaceName,
@@ -210,8 +217,15 @@ export const requireUserWorkspace = cache(async (): Promise<UserWorkspaceContext
     return cached.value;
   }
 
-  const existingUser = await prisma.user.findUnique({
-    where: { id: user.id },
+  const normalizedEmail = user.email?.trim().toLowerCase() || '';
+
+  const existingUser = await prisma.user.findFirst({
+    where: {
+      OR: [
+        { id: user.id },
+        ...(normalizedEmail ? [{ email: normalizedEmail }] : []),
+      ],
+    },
     select: {
       id: true,
       email: true,
@@ -250,13 +264,16 @@ export const requireUserWorkspace = cache(async (): Promise<UserWorkspaceContext
     hasOnboardingCookie ||
     hasExistingWorkspaceActivity;
 
-  if (
-    !existingUser ||
-    !existingUser.workspaceId ||
-    !existingUser.workspace ||
-    !isOnboarded
-  ) {
+  if (!isOnboarded) {
     redirect('/onboarding');
+  }
+
+  if (!existingUser || !existingUser.workspaceId || !existingUser.workspace) {
+    const preferredName =
+      typeof user.user_metadata?.onboardingCompanyName === 'string'
+        ? user.user_metadata.onboardingCompanyName
+        : undefined;
+    return getOrCreateUserWorkspace(user.id, user.email, preferredName);
   }
 
   const ctx: UserWorkspaceContext = {

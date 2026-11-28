@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { cookies, headers } from 'next/headers';
 import { DEMO_USER_EMAIL, DEMO_USER_ID } from '../../lib/workspace-constants';
-import { buildAuthCookieOptions, isHttpsContext } from './cookie-options';
+import { buildAuthCookieOptions, isCrossSiteIframeContext, isHttpsContext } from './cookie-options';
 import { DEMO_SESSION_COOKIE, getSupabaseConfig } from './config';
 
 export async function createClient() {
@@ -13,6 +13,7 @@ export async function createClient() {
     headerList = null;
   }
   const isHttps = isHttpsContext(headerList);
+  const isIframe = isCrossSiteIframeContext(headerList);
 
   const { supabaseUrl, supabaseAnonKey } = getSupabaseConfig();
 
@@ -51,7 +52,7 @@ export async function createClient() {
       setAll(cookiesToSet) {
         try {
           cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, buildAuthCookieOptions(options, isHttps))
+            cookieStore.set(name, value, buildAuthCookieOptions(options, isHttps, isIframe))
           );
         } catch {
           // The `setAll` method was called from a Server Component.

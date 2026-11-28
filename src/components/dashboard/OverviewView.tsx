@@ -52,7 +52,7 @@ export interface ActivityItem {
 export interface OverviewData {
   workspaceName: string;
   hasWorkspace?: boolean;
-  teamMembersCount?: number;
+  hasWebsiteUrl?: boolean;
   brandHealthScore: number | null;
   rulesCount: number;
   factsCount: number;
@@ -60,6 +60,7 @@ export interface OverviewData {
   expiringFactsCount?: number;
   driftedDraftsCount?: number;
   contentsCount: number;
+  approvedContentsCount?: number;
   pendingApprovalsCount: number;
   activeTasks: ActiveTask[];
   recentActivities: ActivityItem[];
@@ -69,8 +70,7 @@ export interface OverviewData {
 export function OverviewView({ data }: { data: OverviewData }) {
   const {
     workspaceName,
-    hasWorkspace = true,
-    teamMembersCount = 1,
+    hasWebsiteUrl = false,
     brandHealthScore,
     rulesCount,
     factsCount,
@@ -78,6 +78,7 @@ export function OverviewView({ data }: { data: OverviewData }) {
     expiringFactsCount = 0,
     driftedDraftsCount = 0,
     contentsCount,
+    approvedContentsCount = 0,
     pendingApprovalsCount,
     activeTasks,
     recentActivities,
@@ -88,12 +89,13 @@ export function OverviewView({ data }: { data: OverviewData }) {
 
   return (
     <div className="space-y-8">
-      {/* Setup Progress Checklist (auto-hides when all 4 items complete) */}
+      {/* Setup Progress Checklist (auto-hides when all 5 governance milestones complete) */}
       <SetupChecklist
-        hasWorkspace={hasWorkspace}
         rulesCount={rulesCount}
+        factsCount={factsCount}
+        hasWebsiteUrl={hasWebsiteUrl}
         contentsCount={contentsCount}
-        teamMembersCount={teamMembersCount}
+        approvedContentsCount={approvedContentsCount}
       />
 
       {/* 1. Header Hero Banner */}

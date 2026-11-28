@@ -10,9 +10,14 @@ export type DemoAuthDecision =
 
 export function sanitizeRedirectPath(rawRedirect?: string | null): string {
   if (!rawRedirect) return '/dashboard';
-  return rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
-    ? rawRedirect
-    : '/dashboard';
+  const trimmed = rawRedirect.trim();
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.startsWith('/\\')) {
+    return '/dashboard';
+  }
+  if (trimmed === '/login' || trimmed.startsWith('/login?') || trimmed.startsWith('/login/')) {
+    return '/dashboard';
+  }
+  return trimmed;
 }
 
 export function resolveDemoAuthDecision({

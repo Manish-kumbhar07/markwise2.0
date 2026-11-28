@@ -1,9 +1,32 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import posthog from 'posthog-js';
-import { Shield, Lock, ArrowRight, AlertCircle, CheckCircle2, Loader2, ArrowLeft } from 'lucide-react';
+import {
+  Shield,
+  Lock,
+  ArrowRight,
+  AlertCircle,
+  CheckCircle2,
+  Loader2,
+  ArrowLeft,
+  ExternalLink,
+  RefreshCw,
+} from 'lucide-react';
+import {
+  buildAuthRequestHeaders,
+  getSafeRedirectTarget,
+  verifySessionOrPrepareFallback,
+  type AuthSessionTokens,
+} from '@/lib/client-auth';
+
+interface CookieBlockedFallbackState {
+  redirectTo: string;
+  handoffPath: string | null;
+  email: string | null;
+  session: AuthSessionTokens | null;
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -12,18 +35,24 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
+  const [retryingCookieCheck, setRetryingCookieCheck] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [cookieFallback, setCookieFallback] = useState<CookieBlockedFallbackState | null>(null);
 
   const minPasswordLength = mode === 'signup' ? 8 : 6;
 
-  const getSafeRedirectPath = (): string => {
-    if (typeof window === 'undefined') return '/dashboard';
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
-    const raw = params.get('redirectTo') || '/dashboard';
-    return raw.startsWith('/') && !raw.startsWith('//') ? raw : '/dashboard';
-  };
+    if (params.get('notice') === 'handoff_expired') {
+      setErrorMessage(
+        'Your new-tab launch link expired or was already used. Please sign in again to continue.'
+      );
+    }
+  }, []);
 
   const validateForm = (cleanEmail: string, pass: string): boolean => {
     if (!cleanEmail) {
@@ -52,11 +81,12 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loading) return; // Guard against double-submits
+    if (loading || redirecting) return;
 
     setErrorMessage(null);
     setErrorCode(null);
     setSuccessMessage(null);
+    setCookieFallback(null);
 
     const cleanEmail = email.trim().toLowerCase();
     if (!validateForm(cleanEmail, password)) {
@@ -64,20 +94,13 @@ export default function LoginPage() {
     }
 
     setLoading(true);
+    let navigating = false;
 
     try {
       const endpoint = mode === 'signin' ? '/api/auth/login' : '/api/auth/signup';
-      if (mode === 'signup') {
-        console.log('[Auth] Submitting signup request:', {
-          email: cleanEmail,
-          hasPassword: Boolean(password),
-          passwordLength: password.length,
-        });
-      }
-
       const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: buildAuthRequestHeaders({ 'Content-Type': 'application/json' }),
         credentials: 'include',
         body: JSON.stringify({ email: cleanEmail, password }),
       });
@@ -91,7 +114,6 @@ export default function LoginPage() {
             : 'Failed to create account. Please try again.';
         setErrorMessage(payload.error || fallbackMsg);
         setErrorCode(typeof payload.code === 'string' ? payload.code : null);
-        setLoading(false);
         return;
       }
 
@@ -100,23 +122,26 @@ export default function LoginPage() {
       }
 
       if (payload.session || (mode === 'signin' && payload.user)) {
-        const targetPath = getSafeRedirectPath();
-        const meRes = await fetch('/api/auth/me', {
-          method: 'GET',
-          credentials: 'include',
-          cache: 'no-store',
+        const targetPath = getSafeRedirectTarget();
+        const verification = await verifySessionOrPrepareFallback({
+          session: payload.session ?? null,
+          email: payload.user?.email ?? cleanEmail,
+          redirectTo: targetPath,
         });
-        const meData = await meRes.json().catch(() => ({ authenticated: false }));
 
-        if (meData.authenticated) {
-          window.location.assign(targetPath);
+        if (verification.status === 'authenticated') {
+          navigating = true;
+          setRedirecting(true);
+          window.location.assign(verification.redirectTo);
           return;
         }
 
-        setErrorMessage(
-          'Signed in successfully, but your browser blocked session cookies inside this embedded preview. Please allow third-party cookies for this preview or open Markwise in a dedicated browser tab.'
-        );
-        setLoading(false);
+        setCookieFallback({
+          redirectTo: verification.redirectTo,
+          handoffPath: verification.handoffPath,
+          email: verification.email ?? cleanEmail,
+          session: payload.session ?? null,
+        });
         return;
       }
 
@@ -134,15 +159,47 @@ export default function LoginPage() {
       }
       setErrorMessage(message);
     } finally {
-      setLoading(false);
+      if (!navigating) {
+        setLoading(false);
+      }
+    }
+  };
+
+  const handleRetryCookieRedirect = async () => {
+    if (!cookieFallback || retryingCookieCheck) return;
+    setRetryingCookieCheck(true);
+    try {
+      const verification = await verifySessionOrPrepareFallback({
+        session: cookieFallback.session,
+        email: cookieFallback.email,
+        redirectTo: cookieFallback.redirectTo,
+      });
+
+      if (verification.status === 'authenticated') {
+        setRedirecting(true);
+        window.location.assign(verification.redirectTo);
+        return;
+      }
+
+      setCookieFallback((prev) =>
+        prev
+          ? {
+              ...prev,
+              handoffPath: verification.handoffPath ?? prev.handoffPath,
+            }
+          : prev
+      );
+    } finally {
+      setRetryingCookieCheck(false);
     }
   };
 
   const toggleMode = () => {
-    if (loading) return;
+    if (loading || redirecting) return;
     setErrorMessage(null);
     setErrorCode(null);
     setSuccessMessage(null);
+    setCookieFallback(null);
     setMode((prev) => (prev === 'signin' ? 'signup' : 'signin'));
   };
 
@@ -153,7 +210,7 @@ export default function LoginPage() {
         <button
           type="button"
           onClick={() => router.push('/')}
-          disabled={loading}
+          disabled={loading || redirecting}
           className="inline-flex items-center gap-1.5 text-xs text-[#4A5C6A] dark:text-[#9BA8AB] hover:text-[#06141B] dark:hover:text-[#CCD0CE] transition-colors cursor-pointer disabled:opacity-50"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
@@ -191,7 +248,7 @@ export default function LoginPage() {
               type="email"
               autoComplete="email"
               required
-              disabled={loading}
+              disabled={loading || redirecting}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@enterprise.com"
@@ -214,7 +271,7 @@ export default function LoginPage() {
               type="password"
               autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
               required
-              disabled={loading}
+              disabled={loading || redirecting}
               minLength={minPasswordLength}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -222,6 +279,49 @@ export default function LoginPage() {
               className="w-full px-3.5 py-2.5 rounded-xl border border-[#CCD0CE] dark:border-[#253745] bg-[#F2F4F4]/60 dark:bg-[#06141B] text-xs text-[#06141B] dark:text-[#CCD0CE] placeholder-[#9BA8AB] dark:placeholder-[#4A5C6A] focus:outline-none focus:border-[#253745] dark:focus:border-[#9BA8AB] focus:ring-1 focus:ring-[#253745] dark:focus:ring-[#9BA8AB] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             />
           </div>
+
+          {/* Embedded Preview Cookie Blocking Fallback Banner */}
+          {cookieFallback && (
+            <div
+              role="alert"
+              aria-live="polite"
+              className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-500/40 text-xs text-amber-950 dark:text-amber-100 space-y-2.5"
+            >
+              <div className="flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                <div className="space-y-1">
+                  <p className="font-semibold">
+                    Signed in{cookieFallback.email ? ` as ${cookieFallback.email}` : ''}, but preview cookies are blocked
+                  </p>
+                  <p className="text-amber-900/90 dark:text-amber-200/90 leading-relaxed">
+                    Your browser blocked session cookies inside this embedded preview frame. Open your dashboard in a dedicated tab to continue signed in, or enable third-party cookies and retry.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                <a
+                  href={cookieFallback.handoffPath || cookieFallback.redirectTo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#11212D] hover:bg-[#253745] dark:bg-[#CCD0CE] dark:text-[#06141B] dark:hover:bg-white text-white font-semibold transition-colors"
+                >
+                  <span>Open Dashboard in New Tab</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => void handleRetryCookieRedirect()}
+                  disabled={retryingCookieCheck}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-400/60 dark:border-amber-500/40 bg-white/80 dark:bg-[#06141B]/60 hover:bg-white dark:hover:bg-[#06141B] font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${retryingCookieCheck ? 'animate-spin' : ''}`} />
+                  <span>{retryingCookieCheck ? 'Checking...' : 'Retry Redirect'}</span>
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Error Message Display in Red Banner */}
           {errorMessage && (
@@ -259,10 +359,15 @@ export default function LoginPage() {
           {/* Submit Button with Spinner & Disabled State */}
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || redirecting}
             className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-white bg-[#11212D] hover:bg-[#253745] dark:bg-[#CCD0CE] dark:text-[#06141B] dark:hover:bg-white disabled:opacity-60 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-[0.98]"
           >
-            {loading ? (
+            {redirecting ? (
+              <>
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <span>Redirecting to Dashboard...</span>
+              </>
+            ) : loading ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 <span>{mode === 'signin' ? 'Signing In...' : 'Creating Account...'}</span>
@@ -281,7 +386,7 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={toggleMode}
-            disabled={loading}
+            disabled={loading || redirecting}
             className="text-xs text-[#253745] dark:text-[#9BA8AB] hover:text-[#06141B] dark:hover:text-[#CCD0CE] hover:underline font-medium cursor-pointer disabled:opacity-50"
           >
             {mode === 'signin'

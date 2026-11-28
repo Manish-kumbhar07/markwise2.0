@@ -49,14 +49,32 @@ export function createClient() {
 
   const isHttps =
     typeof window !== 'undefined' && window.location.protocol === 'https:';
+  let isEmbedded = false;
+  if (typeof window !== 'undefined') {
+    try {
+      isEmbedded = window.self !== window.top;
+    } catch {
+      isEmbedded = true;
+    }
+    if (!isEmbedded && window.location.hostname.endsWith('.run.app')) {
+      isEmbedded = true;
+    }
+  }
 
   return createBrowserClient(supabaseUrl, supabaseAnonKey, {
     cookieOptions: isHttps
-      ? {
-          path: '/',
-          sameSite: 'none',
-          secure: true,
-        }
+      ? isEmbedded
+        ? {
+            path: '/',
+            sameSite: 'none',
+            secure: true,
+            partitioned: true,
+          }
+        : {
+            path: '/',
+            sameSite: 'lax',
+            secure: true,
+          }
       : {
           path: '/',
           sameSite: 'lax',

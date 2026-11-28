@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
-import { buildAuthCookieOptions, isHttpsContext } from '@/utils/supabase/cookie-options';
+import { buildAuthCookieOptions, isCrossSiteIframeContext, isHttpsContext } from '@/utils/supabase/cookie-options';
 import { DEMO_SESSION_COOKIE, getSupabaseConfig } from '@/utils/supabase/config';
 import { resolveDemoAuthDecision, sanitizeRedirectPath } from '@/lib/middleware-auth';
 
@@ -51,6 +51,7 @@ export async function middleware(request: NextRequest) {
   });
 
   const isHttps = isHttpsContext(request.headers, request.url);
+  const isIframe = isCrossSiteIframeContext(request.headers);
 
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
@@ -66,7 +67,7 @@ export async function middleware(request: NextRequest) {
           response.cookies.set(
             name,
             value,
-            buildAuthCookieOptions(options, isHttps) as Parameters<typeof response.cookies.set>[2]
+            buildAuthCookieOptions(options, isHttps, isIframe) as Parameters<typeof response.cookies.set>[2]
           )
         );
       },
@@ -74,15 +75,11 @@ export async function middleware(request: NextRequest) {
   });
 
   const {
-    data: { session },
-  } = await supabase.auth.getSession();
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
 
-  const hasValidSession = Boolean(session?.user?.id);
-  const onboardingComplete =
-    session?.user?.user_metadata?.onboardingComplete === true ||
-    request.cookies.get('markwise_onboarding_complete')?.value === '1';
-
-  console.log('[Middleware] onboardingComplete:', onboardingComplete, 'path:', pathname, 'user:', session?.user?.id);
+  const hasValidSession = Boolean(!authError && user?.id);
 
   if (!hasValidSession && (isDashboardRoute || isOnboardingRoute)) {
     const loginUrl = new URL('/login', request.nextUrl);
@@ -92,7 +89,18 @@ export async function middleware(request: NextRequest) {
 
   if (hasValidSession && isLoginRoute) {
     const safeRedirect = sanitizeRedirectPath(request.nextUrl.searchParams.get('redirectTo'));
-    return NextResponse.redirect(new URL(safeRedirect, request.nextUrl));
+    const redirectResponse = NextResponse.redirect(new URL(safeRedirect, request.nextUrl));
+    response.cookies.getAll().forEach((cookie) => {
+      const { name, value, ...cookieOpts } = cookie;
+      redirectResponse.cookies.set(
+        name,
+        value,
+        buildAuthCookieOptions(cookieOpts, isHttps, isIframe) as Parameters<
+          typeof redirectResponse.cookies.set
+        >[2]
+      );
+    });
+    return redirectResponse;
   }
 
   return response;

@@ -1,11 +1,34 @@
 'use client';
 
 import { useState } from 'react';
-import { X, Shield, Lock, ArrowRight, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import {
+  X,
+  Shield,
+  Lock,
+  ArrowRight,
+  AlertCircle,
+  CheckCircle2,
+  Loader2,
+  ExternalLink,
+  RefreshCw,
+} from 'lucide-react';
+import {
+  buildAuthRequestHeaders,
+  getSafeRedirectTarget,
+  verifySessionOrPrepareFallback,
+  type AuthSessionTokens,
+} from '@/lib/client-auth';
 
 interface LoginModalProps {
   isOpen: boolean;
   onClose: () => void;
+}
+
+interface ModalCookieFallback {
+  redirectTo: string;
+  handoffPath: string | null;
+  email: string | null;
+  session: AuthSessionTokens | null;
 }
 
 export function LoginModal({ isOpen, onClose }: LoginModalProps) {
@@ -13,9 +36,12 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
+  const [retryingCookieCheck, setRetryingCookieCheck] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [cookieFallback, setCookieFallback] = useState<ModalCookieFallback | null>(null);
 
   if (!isOpen) return null;
 
@@ -23,11 +49,12 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loading) return;
+    if (loading || redirecting) return;
 
     setErrorMessage(null);
     setErrorCode(null);
     setSuccessMessage(null);
+    setCookieFallback(null);
 
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail || !password) {
@@ -41,20 +68,13 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
     }
 
     setLoading(true);
+    let navigating = false;
 
     try {
       const endpoint = mode === 'signin' ? '/api/auth/login' : '/api/auth/signup';
-      if (mode === 'signup') {
-        console.log('[Auth Modal] Submitting signup request:', {
-          email: cleanEmail,
-          hasPassword: Boolean(password),
-          passwordLength: password.length,
-        });
-      }
-
       const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: buildAuthRequestHeaders({ 'Content-Type': 'application/json' }),
         credentials: 'include',
         body: JSON.stringify({ email: cleanEmail, password }),
       });
@@ -67,28 +87,31 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
             (mode === 'signin' ? 'Invalid login credentials' : 'Failed to create account.')
         );
         setErrorCode(typeof payload.code === 'string' ? payload.code : null);
-        setLoading(false);
         return;
       }
 
       if (payload.session || (mode === 'signin' && payload.user)) {
-        const meRes = await fetch('/api/auth/me', {
-          method: 'GET',
-          credentials: 'include',
-          cache: 'no-store',
+        const targetPath = getSafeRedirectTarget();
+        const verification = await verifySessionOrPrepareFallback({
+          session: payload.session ?? null,
+          email: payload.user?.email ?? cleanEmail,
+          redirectTo: targetPath,
         });
-        const meData = await meRes.json().catch(() => ({ authenticated: false }));
 
-        if (meData.authenticated) {
+        if (verification.status === 'authenticated') {
+          navigating = true;
+          setRedirecting(true);
           onClose();
-          window.location.assign('/dashboard');
+          window.location.assign(verification.redirectTo);
           return;
         }
 
-        setErrorMessage(
-          'Signed in successfully, but your browser blocked session cookies inside this embedded preview. Please allow third-party cookies or open Markwise in a full tab.'
-        );
-        setLoading(false);
+        setCookieFallback({
+          redirectTo: verification.redirectTo,
+          handoffPath: verification.handoffPath,
+          email: verification.email ?? cleanEmail,
+          session: payload.session ?? null,
+        });
         return;
       }
 
@@ -101,15 +124,38 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
       const message = err instanceof Error ? err.message : 'An unexpected authentication error occurred.';
       setErrorMessage(message);
     } finally {
-      setLoading(false);
+      if (!navigating) {
+        setLoading(false);
+      }
+    }
+  };
+
+  const handleRetryCookieRedirect = async () => {
+    if (!cookieFallback || retryingCookieCheck) return;
+    setRetryingCookieCheck(true);
+    try {
+      const verification = await verifySessionOrPrepareFallback({
+        session: cookieFallback.session,
+        email: cookieFallback.email,
+        redirectTo: cookieFallback.redirectTo,
+      });
+
+      if (verification.status === 'authenticated') {
+        setRedirecting(true);
+        onClose();
+        window.location.assign(verification.redirectTo);
+      }
+    } finally {
+      setRetryingCookieCheck(false);
     }
   };
 
   const toggleMode = () => {
-    if (loading) return;
+    if (loading || redirecting) return;
     setErrorMessage(null);
     setErrorCode(null);
     setSuccessMessage(null);
+    setCookieFallback(null);
     setMode((prev) => (prev === 'signin' ? 'signup' : 'signin'));
   };
 
@@ -158,6 +204,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
               type="email"
               autoComplete="email"
               required
+              disabled={loading || redirecting}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@enterprise.com"
@@ -180,6 +227,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
               type="password"
               autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
               required
+              disabled={loading || redirecting}
               minLength={minPasswordLength}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -187,6 +235,47 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
               className="w-full px-3.5 py-2.5 rounded-xl border border-[#CCD0CE] bg-white text-xs text-[#06141B] placeholder-[#4A5C6A]/60 focus:outline-none focus:border-[#253745] focus:ring-1 focus:ring-[#253745] transition-colors"
             />
           </div>
+
+          {/* Embedded Preview Cookie Fallback Banner */}
+          {cookieFallback && (
+            <div
+              role="alert"
+              aria-live="polite"
+              className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-2.5"
+            >
+              <div className="flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+                <div className="space-y-1">
+                  <p className="font-semibold">
+                    Signed in{cookieFallback.email ? ` as ${cookieFallback.email}` : ''}, but preview cookies are blocked
+                  </p>
+                  <p className="text-amber-900 leading-relaxed">
+                    Open your dashboard in a new browser tab to continue signed in, or allow cookies and retry.
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={cookieFallback.handoffPath || cookieFallback.redirectTo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#253745] hover:bg-[#06141B] text-white font-semibold transition-colors"
+                >
+                  <span>Open Dashboard in New Tab</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => void handleRetryCookieRedirect()}
+                  disabled={retryingCookieCheck}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-400 bg-white hover:bg-amber-100/50 font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${retryingCookieCheck ? 'animate-spin' : ''}`} />
+                  <span>{retryingCookieCheck ? 'Checking...' : 'Retry Redirect'}</span>
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Error Message Display */}
           {errorMessage && (
@@ -221,13 +310,18 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
             </div>
           )}
 
-          {/* Submit Button (Forest Green) */}
+          {/* Submit Button */}
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || redirecting}
             className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-white bg-[#253745] hover:bg-[#06141B] disabled:opacity-70 transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
           >
-            {loading ? (
+            {redirecting ? (
+              <>
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <span>Redirecting to Dashboard...</span>
+              </>
+            ) : loading ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 <span>{mode === 'signin' ? 'Signing In...' : 'Signing Up...'}</span>
@@ -246,6 +340,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
           <button
             type="button"
             onClick={toggleMode}
+            disabled={loading || redirecting}
             className="text-xs text-[#253745] hover:underline font-medium cursor-pointer"
           >
             {mode === 'signin'
