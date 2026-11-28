@@ -6,14 +6,26 @@
   --background: #F5F9F4;       /* Botanical Sage Mist Canvas */
   --foreground: #1F2D27;       /* Deep Pine Charcoal Ink */
   --card: #FFFFFF;             /* Crisp Elevated Surface */
+  --card-foreground: #1F2D27;
+  --popover: #FFFFFF;
+  --popover-foreground: #1F2D27;
+  --primary: #2E7D5B;          /* Emerald Governance Accent */
+  --primary-foreground: #FFFFFF;
+  --secondary: #E6F1EB;        /* Botanical Tint Surface */
+  --secondary-foreground: #1F2D27;
   --border: #CFE4D8;           /* Soft Sage Hairline Border */
+  --input: #CFE4D8;
+  --ring: #2E7D5B;
   --muted: #E6F1EB;            /* Botanical Tint Surface */
   --muted-foreground: #52665D; /* Slate-Sage Secondary Text */
+  --accent: #E6F1EB;           /* Subtle Hover Surface */
+  --accent-foreground: #1F2D27;
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
   --text: #1F2D27;
   --text-primary: #1F2D27;
   --text-muted: #52665D;
   --sidebar: #183529;          /* Deep Evergreen Sidebar */
-  --accent: #2E7D5B;           /* Emerald Governance Accent */
   --danger: #DC2626;           /* Blocking risks */
   --warning: #D97706;          /* Needs review */
   --info: #2563EB;             /* Informational */
@@ -23,15 +35,27 @@
 .dark {
   --background: #07130E;       /* Deep Evergreen Obsidian */
   --card: #0E1F18;             /* Elevated Pine Slate */
+  --card-foreground: #ECF4EF;
+  --popover: #0E1F18;
+  --popover-foreground: #ECF4EF;
+  --primary: #58C48F;          /* Luminous Sage Emerald */
+  --primary-foreground: #07130E;
+  --secondary: #142920;        /* Deep Pine Surface */
+  --secondary-foreground: #ECF4EF;
   --border: #1E382D;           /* Muted Evergreen Hairline */
+  --input: #1E382D;
+  --ring: #58C48F;
   --muted: #183227;            /* Soft Pine Surface */
   --muted-foreground: #94ABA0; /* Sage Mist Secondary Text */
+  --accent: #142920;           /* Subtle Hover Surface */
+  --accent-foreground: #ECF4EF;
+  --destructive: #EF4444;
+  --destructive-foreground: #FFFFFF;
   --foreground: #ECF4EF;       /* Primary Light Ink */
   --text: #ECF4EF;
   --text-primary: #ECF4EF;
   --text-muted: #94ABA0;
   --sidebar: #0E1F18;
-  --accent: #58C48F;           /* Luminous Sage Emerald */
   --danger: #EF4444;
   --warning: #F59E0B;
   --info: #60A5FA;

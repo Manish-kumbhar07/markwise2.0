@@ -120,6 +120,18 @@ const NAV_ITEMS: Array<{
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
+const SCENARIO_SHORTCUTS: Array<{
+  tab: TabId;
+  label: string;
+  hint: string;
+}> = [
+  { tab: 'overview', label: 'Overview', hint: 'Health & metrics' },
+  { tab: 'review', label: '1. Fix Flagged Copy', hint: 'Redline + rewrite' },
+  { tab: 'facts', label: '2. Verify Fact Vault', hint: 'Source anchors' },
+  { tab: 'rules', label: '3. Enforce Rulebook', hint: 'Policy toggles' },
+  { tab: 'approvals', label: '4. Approve & Release', hint: 'Sign-off queue' },
+];
+
 export function DashboardPreview() {
   const { resolvedTheme } = useTheme();
   const [activeTab, setActiveTab] = useState<TabId>('overview');
@@ -413,9 +425,44 @@ export function DashboardPreview() {
   };
 
   return (
-    <div
-      className={`relative w-full rounded-2xl sm:rounded-3xl border ${t.border} ${t.canvas} ${t.text} shadow-[0_24px_60px_-14px_rgba(31,45,39,0.22)] overflow-hidden transition-colors duration-200 text-left`}
-    >
+    <div className="space-y-4">
+      {/* 1-Click Scenario Shortcuts above the interactive workspace */}
+      <div
+        role="tablist"
+        aria-label="Jump to interactive workspace workflow"
+        className="flex flex-wrap items-center justify-center gap-2"
+      >
+        {SCENARIO_SHORTCUTS.map((scenario) => {
+          const isActive = activeTab === scenario.tab;
+          return (
+            <button
+              key={scenario.tab}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => navigateTab(scenario.tab)}
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer border inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#58C48F] ${
+                isActive
+                  ? 'bg-[#58C48F] text-[#07130E] border-[#58C48F] shadow-md'
+                  : 'bg-[#10291F] dark:bg-[#0E1F18] text-[#D3E8DC] border-[#264A3B] dark:border-[#1E382D] hover:bg-[#16382A] hover:text-white'
+              }`}
+            >
+              <span>{scenario.label}</span>
+              <span
+                className={`hidden sm:inline text-[10px] font-normal ${
+                  isActive ? 'text-[#07130E]/80' : 'text-[#94ABA0]'
+                }`}
+              >
+                · {scenario.hint}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div
+        className={`relative w-full rounded-2xl sm:rounded-3xl border ${t.border} ${t.canvas} ${t.text} shadow-[0_28px_70px_-14px_rgba(4,12,8,0.55)] overflow-hidden transition-colors duration-200 text-left`}
+      >
       {/* Floating Interactive Toast */}
       <AnimatePresence>
         {toastMsg && (
@@ -1450,6 +1497,7 @@ export function DashboardPreview() {
           </div>
         </div>
       </div>
+    </div>
     </div>
   );
 }

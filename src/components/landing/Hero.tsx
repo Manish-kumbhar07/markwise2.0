@@ -35,16 +35,16 @@ export function Hero() {
 
       <div
         id="sample-review-band"
-        className="scroll-mt-20 border-t border-[#CFE4D8] dark:border-[#1E382D] bg-[#E6F1EB]/60 dark:bg-[#0A1A13] py-12 sm:py-16 transition-colors"
+        className="scroll-mt-20 border-y border-[#CFE4D8] dark:border-[#1E382D] bg-white dark:bg-[#0B1B14] py-14 sm:py-20 transition-colors"
       >
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-1.5">
               <p className="text-xs font-mono font-semibold uppercase tracking-widest text-[#256B4C] dark:text-[#A7ECC5]">
                 Live Claim Check
               </p>
-              <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-[#1F2D27] dark:text-[#ECF4EF] font-serif">
-                Test your own marketing copy against active rules.
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#1F2D27] dark:text-[#ECF4EF] font-serif text-balance">
+                Test your own marketing copy in real time.
               </h2>
             </div>
 
@@ -63,4 +63,3 @@ export function Hero() {
     </section>
   );
 }
-

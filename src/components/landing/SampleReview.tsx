@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   Play,
@@ -12,6 +13,7 @@ import {
   AlertTriangle,
   ArrowRight,
   Database,
+  Zap,
 } from 'lucide-react';
 import {
   HERO_INDUSTRY_PRESETS,
@@ -28,6 +30,28 @@ interface SampleReviewProps {
 }
 
 const MAX_CHARS = 320;
+
+const QUICK_RISKY_CHIPS: Array<{
+  label: string;
+  industry: HeroIndustryKey;
+  copy: string;
+}> = [
+  {
+    label: '"Fastest in the industry"',
+    industry: 'saas',
+    copy: 'Our platform guarantees the fastest enterprise deployment in the industry with 100% unbreakable security.',
+  },
+  {
+    label: '"Zero market risk"',
+    industry: 'finance',
+    copy: 'Apex Treasury delivers guaranteed 6.4% APY returns on corporate cash with zero market risk.',
+  },
+  {
+    label: '"Cures chronic delays"',
+    industry: 'healthcare',
+    copy: 'CareSync cures chronic patient delays with 100% breach-proof HIPAA telemetry across clinics.',
+  },
+];
 
 export function SampleReview({ focusTrigger = 0 }: SampleReviewProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -46,12 +70,19 @@ export function SampleReview({ focusTrigger = 0 }: SampleReviewProps) {
   const currentPreset =
     HERO_INDUSTRY_PRESETS.find((p) => p.key === activeIndustry) ?? HERO_INDUSTRY_PRESETS[0];
 
-  const runInspection = (textToCheck: string) => {
+  const evaluateImmediately = (textToCheck: string) => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setFixApplied(false);
+    const result = evaluateHeroClaim(textToCheck);
+    setFinding(result.finding);
+    setStatus(result.status);
+  };
+
+  const runDebouncedInspection = (textToCheck: string, delayMs = 150) => {
     if (timerRef.current) clearTimeout(timerRef.current);
     setFixApplied(false);
 
-    const delayMs = prefersReducedMotion ? 0 : 280;
-    if (delayMs === 0) {
+    if (prefersReducedMotion || delayMs === 0) {
       const result = evaluateHeroClaim(textToCheck);
       setFinding(result.finding);
       setStatus(result.status);
@@ -72,7 +103,14 @@ export function SampleReview({ focusTrigger = 0 }: SampleReviewProps) {
     setActiveIndustry(presetKey);
     setIsCustomCopy(false);
     setDraftText(preset.sampleCopy);
-    runInspection(preset.sampleCopy);
+    evaluateImmediately(preset.sampleCopy);
+  };
+
+  const handleQuickChip = (chip: (typeof QUICK_RISKY_CHIPS)[number]) => {
+    setActiveIndustry(chip.industry);
+    setIsCustomCopy(false);
+    setDraftText(chip.copy);
+    evaluateImmediately(chip.copy);
   };
 
   const handleApplyFix = () => {
@@ -116,9 +154,9 @@ export function SampleReview({ focusTrigger = 0 }: SampleReviewProps) {
         const match = draftText.slice(idx, idx + finding.flaggedPhrase.length);
         const after = draftText.slice(idx + finding.flaggedPhrase.length);
         return (
-          <p className="text-sm sm:text-[15px] text-[#1F2D27] dark:text-[#ECF4EF] leading-relaxed">
+          <p className="text-sm text-[#1F2D27] dark:text-[#ECF4EF] leading-relaxed">
             {before}
-            <mark className="bg-red-500/15 text-red-700 dark:text-red-300 underline decoration-red-500 decoration-wavy underline-offset-4 px-1 rounded">
+            <mark className="bg-red-500/15 text-red-700 dark:text-red-300 underline decoration-red-500 decoration-wavy underline-offset-4 px-1 rounded font-medium">
               {match}
             </mark>
             {after}
@@ -128,48 +166,67 @@ export function SampleReview({ focusTrigger = 0 }: SampleReviewProps) {
     }
     if (status === 'clean') {
       return (
-        <p className="text-sm sm:text-[15px] text-[#256B4C] dark:text-[#A7ECC5] leading-relaxed flex items-start gap-2">
+        <p className="text-sm text-[#256B4C] dark:text-[#A7ECC5] leading-relaxed flex items-start gap-2">
           <CheckCircle aria-hidden="true" className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>{draftText}</span>
+          <span>{draftText || 'Enter copy on the left to begin live verification.'}</span>
         </p>
       );
     }
     return (
-      <p className="text-sm sm:text-[15px] text-[#1F2D27] dark:text-[#ECF4EF] leading-relaxed">
+      <p className="text-sm text-[#1F2D27] dark:text-[#ECF4EF] leading-relaxed">
         {draftText}
       </p>
     );
   };
 
   return (
-    <div id="sample-review" className="scroll-mt-24 h-full">
-      <div className="h-full bg-white dark:bg-[#0E1F18] rounded-xl border border-[#CFE4D8] dark:border-[#1E382D] overflow-hidden flex flex-col shadow-sm">
-        {/* Top Inspector Bar with Industry Tabs */}
-        <div className="px-4 sm:px-5 py-3 bg-[#E6F1EB]/75 dark:bg-[#07130E]/75 border-b border-[#CFE4D8] dark:border-[#1E382D] flex flex-wrap items-center justify-between gap-3">
-          <div
-            role="tablist"
-            aria-label="Select industry claim preset"
-            className="inline-flex items-center gap-1 p-1 rounded-md bg-[#F5F9F4] dark:bg-[#0E1F18] border border-[#CFE4D8] dark:border-[#1E382D]"
-          >
-            {HERO_INDUSTRY_PRESETS.map((preset) => {
-              const active = !isCustomCopy && activeIndustry === preset.key;
-              return (
+    <div id="sample-review" className="scroll-mt-24">
+      <div className="bg-[#F5F9F4] dark:bg-[#0E1F18] rounded-2xl border border-[#CFE4D8] dark:border-[#1E382D] overflow-hidden shadow-[0_18px_45px_-20px_rgba(31,45,39,0.18)]">
+        {/* Top Inspector Bar: Industry Segmented Control + Quick-Test Claim Chips */}
+        <div className="px-4 sm:px-6 py-3.5 bg-white dark:bg-[#07130E]/90 border-b border-[#CFE4D8] dark:border-[#1E382D] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <div
+              role="tablist"
+              aria-label="Select industry claim preset"
+              className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#E6F1EB] dark:bg-[#0E1F18] border border-[#CFE4D8] dark:border-[#1E382D]"
+            >
+              {HERO_INDUSTRY_PRESETS.map((preset) => {
+                const active = !isCustomCopy && activeIndustry === preset.key;
+                return (
+                  <button
+                    key={preset.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => handleSelectIndustry(preset.key)}
+                    className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D5B] ${
+                      active
+                        ? 'bg-white dark:bg-[#1E382D] text-[#1F2D27] dark:text-white shadow-2xs'
+                        : 'text-[#52665D] dark:text-[#94ABA0] hover:text-[#1F2D27] dark:hover:text-[#ECF4EF]'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="hidden lg:flex items-center gap-1.5">
+              <span className="text-[11px] font-medium text-[#52665D] dark:text-[#94ABA0] inline-flex items-center gap-1 mr-1">
+                <Zap aria-hidden="true" className="w-3 h-3 text-[#2E7D5B] dark:text-[#58C48F]" />
+                <span>Quick test:</span>
+              </span>
+              {QUICK_RISKY_CHIPS.map((chip) => (
                 <button
-                  key={preset.key}
+                  key={chip.label}
                   type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => handleSelectIndustry(preset.key)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D5B] ${
-                    active
-                      ? 'bg-white dark:bg-[#1E382D] text-[#1F2D27] dark:text-white shadow-2xs'
-                      : 'text-[#52665D] dark:text-[#94ABA0] hover:text-[#1F2D27] dark:hover:text-[#ECF4EF]'
-                  }`}
+                  onClick={() => handleQuickChip(chip)}
+                  className="px-2.5 py-1 rounded-md text-[11px] font-medium border border-[#CFE4D8] dark:border-[#1E382D] bg-[#F5F9F4] dark:bg-[#0E1F18] text-[#384B42] dark:text-[#C9DCD2] hover:border-[#2E7D5B] dark:hover:border-[#58C48F] hover:text-[#1F2D27] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  {preset.label}
+                  {chip.label}
                 </button>
-              );
-            })}
+              ))}
+            </div>
           </div>
 
           <span className="text-xs font-mono tabular-nums text-[#52665D] dark:text-[#94ABA0] whitespace-nowrap">
@@ -177,80 +234,109 @@ export function SampleReview({ focusTrigger = 0 }: SampleReviewProps) {
           </span>
         </div>
 
-        {/* Editable Claim Input + Inline Highlight Preview */}
-        <div className="p-5 sm:p-6 space-y-4 flex-1 flex flex-col">
-          <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <label
-                htmlFor="hero-claim-editor"
-                className="text-xs font-semibold uppercase tracking-wider text-[#52665D] dark:text-[#94ABA0]"
-              >
-                Test marketing copy
-              </label>
-              <span className="text-xs text-[#52665D] dark:text-[#94ABA0]">
-                Edit text or switch industry above
-              </span>
+        {/* 50 / 50 Split-Screen Workbench */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#CFE4D8] dark:divide-[#1E382D]">
+          {/* LEFT: Draft Input & Fast Controls */}
+          <div className="lg:col-span-6 p-5 sm:p-6 bg-white dark:bg-[#0E1F18] flex flex-col justify-between gap-4">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="hero-claim-editor"
+                  className="text-xs font-semibold uppercase tracking-wider text-[#256B4C] dark:text-[#A7ECC5]"
+                >
+                  1. Paste or edit marketing copy
+                </label>
+                <span className="text-xs text-[#52665D] dark:text-[#94ABA0]">
+                  Checks live as you type
+                </span>
+              </div>
+
+              <textarea
+                ref={textareaRef}
+                id="hero-claim-editor"
+                rows={4}
+                maxLength={MAX_CHARS}
+                value={draftText}
+                onChange={(e) => {
+                  const nextVal = e.target.value;
+                  setIsCustomCopy(true);
+                  setDraftText(nextVal);
+                  runDebouncedInspection(nextVal, 150);
+                }}
+                placeholder="Paste a headline, landing page claim, or ad sentence to check for unverified superlatives..."
+                className="w-full rounded-xl border border-[#CFE4D8] dark:border-[#1E382D] bg-[#F5F9F4]/80 dark:bg-[#07130E] px-4 py-3 text-sm text-[#1F2D27] dark:text-[#ECF4EF] placeholder-[#94ABA0] dark:placeholder-[#52665D] focus:outline-none focus:ring-2 focus:ring-[#2E7D5B] dark:focus:ring-[#58C48F] resize-none leading-relaxed"
+              />
+
+              {/* Mobile / Tablet Quick-Test Chips */}
+              <div className="flex lg:hidden flex-wrap items-center gap-1.5">
+                {QUICK_RISKY_CHIPS.map((chip) => (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    onClick={() => handleQuickChip(chip)}
+                    className="px-2.5 py-1 rounded-md text-[11px] font-medium border border-[#CFE4D8] dark:border-[#1E382D] bg-[#F5F9F4] dark:bg-[#07130E] text-[#384B42] dark:text-[#C9DCD2] hover:border-[#2E7D5B] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <textarea
-              ref={textareaRef}
-              id="hero-claim-editor"
-              rows={2}
-              maxLength={MAX_CHARS}
-              value={draftText}
-              onChange={(e) => {
-                setIsCustomCopy(true);
-                setFixApplied(false);
-                setDraftText(e.target.value);
-              }}
-              placeholder="Paste a headline or product claim to check for unverified superlatives..."
-              className="w-full rounded-lg border border-[#CFE4D8] dark:border-[#1E382D] bg-[#F5F9F4]/80 dark:bg-[#07130E] px-3.5 py-2.5 text-sm text-[#1F2D27] dark:text-[#ECF4EF] placeholder-[#94ABA0] dark:placeholder-[#52665D] focus:outline-none focus:ring-2 focus:ring-[#2E7D5B] resize-none leading-relaxed"
-            />
-          </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#CFE4D8]/80 dark:border-[#1E382D]">
+              <div className="flex items-center gap-2 text-xs text-[#52665D] dark:text-[#94ABA0]">
+                <span>Live Rule Engine</span>
+                <span aria-hidden="true">·</span>
+                <span>Fact Vault Check</span>
+              </div>
 
-          {/* Annotated Scan Preview & Controls */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-            <div className="flex items-center gap-2 text-xs text-[#52665D] dark:text-[#94ABA0]">
-              <span>Live Rule Engine</span>
-              <span aria-hidden="true">·</span>
-              <span>Fact Vault Check</span>
-            </div>
+              <div className="flex items-center gap-2 shrink-0">
+                {(isCustomCopy || fixApplied) && (
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="px-3.5 py-2 min-h-[40px] rounded-lg border border-[#CFE4D8] dark:border-[#1E382D] bg-transparent hover:bg-[#F5F9F4] dark:hover:bg-[#1E382D] text-xs font-semibold text-[#1F2D27] dark:text-[#ECF4EF] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D5B]"
+                  >
+                    <RotateCcw aria-hidden="true" className="w-3.5 h-3.5" />
+                    <span>Reset</span>
+                  </button>
+                )}
 
-            <div className="flex items-center gap-2 shrink-0">
-              {(isCustomCopy || fixApplied) && (
                 <button
                   type="button"
-                  onClick={handleReset}
-                  className="px-3.5 py-2 min-h-[40px] rounded-lg border border-[#CFE4D8] dark:border-[#1E382D] bg-transparent hover:bg-[#F5F9F4] dark:hover:bg-[#1E382D] text-xs font-semibold text-[#1F2D27] dark:text-[#ECF4EF] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D5B]"
+                  onClick={() => evaluateImmediately(draftText)}
+                  disabled={status === 'scanning' || !draftText.trim()}
+                  className="px-4 py-2 min-h-[40px] rounded-lg bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:text-[#07130E] dark:hover:bg-[#7AD6A8] text-white text-xs font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D5B]"
                 >
-                  <RotateCcw aria-hidden="true" className="w-3.5 h-3.5" />
-                  <span>Reset</span>
+                  {status === 'scanning' ? (
+                    <>
+                      <Loader2 aria-hidden="true" className="w-3.5 h-3.5 animate-spin" />
+                      <span>Checking...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play aria-hidden="true" className="w-3.5 h-3.5 fill-current" />
+                      <span>Check Copy</span>
+                    </>
+                  )}
                 </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => runInspection(draftText)}
-                disabled={status === 'scanning' || !draftText.trim()}
-                className="px-4 py-2 min-h-[40px] rounded-lg bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:text-[#07130E] dark:hover:bg-[#7AD6A8] text-white text-xs font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D5B]"
-              >
-                {status === 'scanning' ? (
-                  <>
-                    <Loader2 aria-hidden="true" className="w-3.5 h-3.5 animate-spin" />
-                    <span>Checking...</span>
-                  </>
-                ) : (
-                  <>
-                    <Play aria-hidden="true" className="w-3.5 h-3.5 fill-current" />
-                    <span>Check Copy</span>
-                  </>
-                )}
-              </button>
+              </div>
             </div>
           </div>
 
-          {/* Hairline Divider & Diagnostic Output */}
-          <div className="border-t border-[#CFE4D8] dark:border-[#1E382D] pt-4 flex-1 flex flex-col justify-between gap-4">
+          {/* RIGHT: Live Verdict, Annotated Highlight & Instant Compliant Rewrite */}
+          <div className="lg:col-span-6 p-5 sm:p-6 bg-[#F5F9F4] dark:bg-[#07130E]/75 flex flex-col justify-between gap-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#256B4C] dark:text-[#A7ECC5]">
+                2. Instant rule verdict &amp; rewrite
+              </span>
+              {status === 'flagged' && finding && (
+                <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[#52665D] dark:text-[#94ABA0]">
+                  <BookOpen aria-hidden="true" className="w-3.5 h-3.5 text-[#2E7D5B] dark:text-[#58C48F]" />
+                  <span>Rule {finding.ruleId}</span>
+                </span>
+              )}
+            </div>
+
             <AnimatePresence mode="wait">
               {status === 'scanning' && (
                 <motion.div
@@ -258,8 +344,8 @@ export function SampleReview({ focusTrigger = 0 }: SampleReviewProps) {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.15 }}
-                  className="py-4 flex items-center gap-3 text-left"
+                  transition={{ duration: 0.12 }}
+                  className="py-10 flex items-center justify-center gap-3 text-left"
                 >
                   <Loader2
                     aria-hidden="true"
@@ -270,7 +356,7 @@ export function SampleReview({ focusTrigger = 0 }: SampleReviewProps) {
                       Checking against Brand Rules and Fact Vault...
                     </p>
                     <p className="text-xs text-[#52665D] dark:text-[#94ABA0]">
-                      Verifying superlatives, regulatory phrasing, and evidence citations
+                      Verifying superlatives, regulatory phrasing, and citations
                     </p>
                   </div>
                 </motion.div>
@@ -279,73 +365,63 @@ export function SampleReview({ focusTrigger = 0 }: SampleReviewProps) {
               {status === 'flagged' && finding && (
                 <motion.div
                   key={`flagged-${finding.ruleId}-${finding.flaggedPhrase}`}
-                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                  className="space-y-4 text-left"
+                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                  className="space-y-4 text-left flex-1 flex flex-col justify-between"
                 >
-                  {/* Annotated Highlight */}
-                  <div className="p-3.5 rounded-lg bg-[#F5F9F4] dark:bg-[#07130E]/80 border border-[#CFE4D8]/70 dark:border-[#1E382D]">
-                    {renderAnnotatedDraft()}
-                  </div>
-
-                  {/* Diagnostic Header */}
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-sm font-bold text-[#1F2D27] dark:text-white">
-                      <AlertTriangle
-                        aria-hidden="true"
-                        className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0"
-                      />
-                      <span className="text-xs font-mono uppercase tracking-wide text-red-700 dark:text-red-400">
-                        {finding.severity} RISK
-                      </span>
-                      <span aria-hidden="true" className="text-[#94ABA0]">
-                        ·
-                      </span>
-                      <span>{finding.ruleTitle}</span>
+                  <div className="space-y-3">
+                    {/* Annotated Highlight */}
+                    <div className="p-3.5 rounded-xl bg-white dark:bg-[#0E1F18] border border-[#CFE4D8] dark:border-[#1E382D]">
+                      {renderAnnotatedDraft()}
                     </div>
 
-                    <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#52665D] dark:text-[#94ABA0]">
-                      <BookOpen aria-hidden="true" className="w-3.5 h-3.5 text-[#2E7D5B] dark:text-[#58C48F]" />
-                      <span>Rule {finding.ruleId}</span>
-                    </div>
-                  </div>
-
-                  {/* Causal Explanation + Compliant Rewrite */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1 border-t border-[#CFE4D8]/80 dark:border-[#1E382D]">
-                    <div className="space-y-1.5 pt-2">
-                      <span className="text-xs font-semibold text-red-700 dark:text-red-400 block">
-                        Why it matters
-                      </span>
+                    {/* Diagnostic Summary */}
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-[#1F2D27] dark:text-white">
+                        <AlertTriangle
+                          aria-hidden="true"
+                          className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0"
+                        />
+                        <span className="text-xs font-mono uppercase tracking-wide text-red-700 dark:text-red-400">
+                          {finding.severity} RISK
+                        </span>
+                        <span aria-hidden="true" className="text-[#94ABA0]">
+                          ·
+                        </span>
+                        <span>{finding.ruleTitle}</span>
+                      </div>
                       <p className="text-xs sm:text-sm text-[#384B42] dark:text-[#ECF4EF] leading-relaxed">
                         {finding.why}
                       </p>
-                      <p className="text-xs text-[#52665D] dark:text-[#94ABA0] flex items-center gap-1.5 pt-0.5">
-                        <Database aria-hidden="true" className="w-3.5 h-3.5 shrink-0" />
+                      <p className="text-xs text-[#52665D] dark:text-[#94ABA0] flex items-center gap-1.5">
+                        <Database aria-hidden="true" className="w-3.5 h-3.5 shrink-0 text-[#2E7D5B] dark:text-[#58C48F]" />
                         <span>{finding.factGap}</span>
                       </p>
                     </div>
+                  </div>
 
-                    <div className="space-y-2 pt-2 sm:border-l sm:border-[#CFE4D8]/80 sm:dark:border-[#1E382D] sm:pl-4">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-[#256B4C] dark:text-[#A7ECC5] inline-flex items-center gap-1.5">
-                          <Sparkles aria-hidden="true" className="w-3.5 h-3.5" />
-                          <span>Suggested rewrite</span>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={handleApplyFix}
-                          className="text-xs font-semibold text-[#2E7D5B] hover:text-[#256B4C] dark:text-[#58C48F] dark:hover:text-[#A7ECC5] inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D5B]"
-                        >
-                          <span>Apply Fix</span>
-                          <ArrowRight aria-hidden="true" className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                      <p className="text-xs sm:text-sm font-medium text-[#1F2D27] dark:text-white leading-relaxed">
+                  {/* Compliant Rewrite Action Box */}
+                  <div className="p-3.5 rounded-xl bg-[#E6F1EB] dark:bg-[#143326]/70 border border-[#CFE4D8] dark:border-[#24523E] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#256B4C] dark:text-[#A7ECC5] inline-flex items-center gap-1.5">
+                        <Sparkles aria-hidden="true" className="w-3.5 h-3.5" />
+                        <span>Compliant rewrite</span>
+                      </span>
+                      <p className="text-xs sm:text-sm font-semibold text-[#1F2D27] dark:text-white mt-0.5 leading-snug">
                         &ldquo;{finding.suggestedFix}&rdquo;
                       </p>
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={handleApplyFix}
+                      className="px-4 py-2 min-h-[40px] rounded-lg bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:text-[#07130E] dark:hover:bg-[#7AD6A8] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D5B]"
+                    >
+                      <span>Apply Fix</span>
+                      <ArrowRight aria-hidden="true" className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </motion.div>
               )}
@@ -353,24 +429,34 @@ export function SampleReview({ focusTrigger = 0 }: SampleReviewProps) {
               {status === 'clean' && (
                 <motion.div
                   key="clean"
-                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                  className="space-y-3 text-left"
+                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                  className="space-y-4 text-left flex-1 flex flex-col justify-between"
                 >
-                  <div className="p-3.5 rounded-lg bg-[#E6F1EB] dark:bg-[#58C48F]/10 border border-[#CFE4D8] dark:border-[#58C48F]/25">
+                  <div className="p-4 rounded-xl bg-white dark:bg-[#0E1F18] border border-[#2E7D5B]/35 dark:border-[#58C48F]/35 space-y-2">
                     {renderAnnotatedDraft()}
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#256B4C] dark:text-[#A7ECC5]">
-                    <span className="font-semibold inline-flex items-center gap-1.5">
-                      <CheckCircle aria-hidden="true" className="w-4 h-4 shrink-0" />
-                      <span>0 compliance flags · Ready for approval sign-off</span>
-                    </span>
-                    <span className="font-mono text-[#52665D] dark:text-[#94ABA0]">
-                      Verified against active rules
-                    </span>
+                  <div className="p-4 rounded-xl bg-[#E6F1EB] dark:bg-[#143326]/70 border border-[#CFE4D8] dark:border-[#24523E] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="space-y-0.5">
+                      <span className="text-xs sm:text-sm font-bold text-[#256B4C] dark:text-[#A7ECC5] inline-flex items-center gap-1.5">
+                        <CheckCircle aria-hidden="true" className="w-4 h-4 shrink-0" />
+                        <span>0 compliance flags · Ready for approval</span>
+                      </span>
+                      <p className="text-xs text-[#52665D] dark:text-[#94ABA0]">
+                        Save this draft and export an audit certificate in Markwise.
+                      </p>
+                    </div>
+
+                    <Link
+                      href="/login"
+                      className="px-4 py-2 min-h-[40px] rounded-lg bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:text-[#07130E] dark:hover:bg-[#7AD6A8] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors shadow-xs"
+                    >
+                      <span>Save in Workspace</span>
+                      <ArrowRight aria-hidden="true" className="w-3.5 h-3.5" />
+                    </Link>
                   </div>
                 </motion.div>
               )}
