@@ -37,6 +37,7 @@ export async function createClient() {
           },
           error: null,
         }),
+        updateUser: async () => ({ data: { user: demoUser }, error: null }),
         signOut: async () => ({ error: null }),
       },
     } as unknown as ReturnType<typeof createServerClient>;

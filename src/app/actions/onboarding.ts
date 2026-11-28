@@ -1,9 +1,10 @@
 'use server';
 
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/utils/supabase/server';
+import { buildAuthCookieOptions, isHttpsContext } from '@/utils/supabase/cookie-options';
 import { prisma } from '@/lib/prisma';
 import { invalidateUserWorkspaceCache } from '@/lib/workspace';
 
@@ -145,108 +146,128 @@ export async function completeOnboarding(formData: FormData) {
   const userEmail = user.email || `${user.id}@markwise.app`;
   const templateRules = ruleMode === 'template' ? INDUSTRY_TEMPLATES[industry] : [];
 
-  await prisma.$transaction(async (tx) => {
-    const existingUser = await tx.user.findUnique({
-      where: { id: user.id },
-      select: { id: true, workspaceId: true },
-    });
-
-    let workspaceId = existingUser?.workspaceId ?? null;
-
-    if (!workspaceId) {
-      const workspace = await tx.workspace.create({
-        data: {
-          name: companyName,
-          onboardingComplete: true,
-        },
-      });
-      workspaceId = workspace.id;
-
-      await tx.user.upsert({
-        where: { id: user.id },
-        update: {
-          email: userEmail,
-          workspaceId,
-        },
-        create: {
-          id: user.id,
-          email: userEmail,
-          workspaceId,
-        },
-      });
-    } else {
-      await tx.workspace.update({
-        where: { id: workspaceId },
-        data: {
-          name: companyName,
-          onboardingComplete: true,
-        },
-      });
-    }
-
-    for (const rule of templateRules) {
-      await tx.rule.create({
-        data: {
-          workspaceId,
-          title: rule.title,
-          severity: rule.severity,
-          type: rule.type,
-          definition: rule.definition,
-          version: 1,
-          currentVersion: 1,
-        },
-      });
-    }
-
-    if (factClaim) {
-      const nextYear = new Date();
-      nextYear.setFullYear(nextYear.getFullYear() + 1);
-      await tx.fact.create({
-        data: {
-          workspaceId,
-          claim: factClaim,
-          evidenceSource: factSource,
-          expiryDate: nextYear,
-          status: 'ACTIVE',
-        },
-      });
-    }
-
-    if (destination === '/dashboard/review') {
-      await tx.content.create({
-        data: {
-          workspaceId,
-          title: `${companyName} Sample Launch Draft`,
-          bodyText:
-            'Our platform guarantees the fastest results in the industry with zero risk and 100% unbreakable security.',
-          status: 'DRAFT',
-        },
-      });
-    }
-  });
-
   try {
-    await supabase.auth.updateUser({
-      data: { onboardingComplete: true },
+    await prisma.$transaction(async (tx) => {
+      const existingUser = await tx.user.findUnique({
+        where: { id: user.id },
+        select: { id: true, workspaceId: true },
+      });
+
+      let workspaceId = existingUser?.workspaceId ?? null;
+
+      if (!workspaceId) {
+        const workspace = await tx.workspace.create({
+          data: {
+            name: companyName,
+          },
+        });
+        workspaceId = workspace.id;
+
+        await tx.user.upsert({
+          where: { id: user.id },
+          update: {
+            email: userEmail,
+            workspaceId,
+          },
+          create: {
+            id: user.id,
+            email: userEmail,
+            workspaceId,
+          },
+        });
+      } else {
+        await tx.workspace.update({
+          where: { id: workspaceId },
+          data: {
+            name: companyName,
+          },
+        });
+      }
+
+      for (const rule of templateRules) {
+        await tx.rule.create({
+          data: {
+            workspaceId,
+            title: rule.title,
+            severity: rule.severity,
+            type: rule.type,
+            definition: rule.definition,
+            version: 1,
+            currentVersion: 1,
+          },
+        });
+      }
+
+      if (factClaim) {
+        const nextYear = new Date();
+        nextYear.setFullYear(nextYear.getFullYear() + 1);
+        await tx.fact.create({
+          data: {
+            workspaceId,
+            claim: factClaim,
+            evidenceSource: factSource,
+            expiryDate: nextYear,
+            status: 'ACTIVE',
+          },
+        });
+      }
+
+      if (destination === '/dashboard/review') {
+        await tx.content.create({
+          data: {
+            workspaceId,
+            title: `${companyName} Sample Launch Draft`,
+            bodyText:
+              'Our platform guarantees the fastest results in the industry with zero risk and 100% unbreakable security.',
+            status: 'DRAFT',
+          },
+        });
+      }
     });
-  } catch {
-    // Non-fatal if metadata update fails in demo/offline mode
+
+    try {
+      await supabase.auth.updateUser({
+        data: { onboardingComplete: true },
+      });
+    } catch {
+      // Non-fatal if metadata update fails in demo/offline mode
+    }
+
+    let headerList: Headers | null = null;
+    try {
+      headerList = await headers();
+    } catch {
+      headerList = null;
+    }
+    const isHttps = isHttpsContext(headerList);
+    const cookieStore = await cookies();
+    cookieStore.set(
+      'markwise_onboarding_complete',
+      '1',
+      buildAuthCookieOptions(
+        {
+          path: '/',
+          maxAge: 60 * 60 * 24 * 365,
+        },
+        isHttps
+      )
+    );
+
+    invalidateUserWorkspaceCache(user.id);
+    revalidatePath('/dashboard', 'layout');
+    revalidatePath('/dashboard');
+    revalidatePath('/onboarding');
+    revalidatePath('/dashboard/rules');
+    revalidatePath('/dashboard/facts');
+    revalidatePath('/dashboard/review');
+
+    return { success: true as const, destination };
+  } catch (err: unknown) {
+    console.error('[Onboarding] Failed to complete onboarding:', err);
+    const message =
+      err instanceof Error && err.message
+        ? err.message
+        : 'Unable to finish workspace setup. Please try again.';
+    return { success: false as const, error: message };
   }
-
-  const cookieStore = await cookies();
-  cookieStore.set('markwise_onboarding_complete', '1', {
-    path: '/',
-    maxAge: 60 * 60 * 24 * 365,
-    sameSite: 'lax',
-  });
-
-  invalidateUserWorkspaceCache(user.id);
-  revalidatePath('/dashboard', 'layout');
-  revalidatePath('/dashboard');
-  revalidatePath('/onboarding');
-  revalidatePath('/dashboard/rules');
-  revalidatePath('/dashboard/facts');
-  revalidatePath('/dashboard/review');
-
-  return { success: true as const, destination };
 }

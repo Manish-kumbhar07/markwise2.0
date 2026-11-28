@@ -43,6 +43,14 @@ function matchesWhere(record: AnyRecord, where: AnyRecord | undefined, store: In
   if (!where) return true;
   for (const [key, cond] of Object.entries(where)) {
     if (cond === undefined) continue;
+    if (key === 'OR' && Array.isArray(cond)) {
+      if (!cond.some((sub) => matchesWhere(record, sub, store))) return false;
+      continue;
+    }
+    if (key === 'AND' && Array.isArray(cond)) {
+      if (!cond.every((sub) => matchesWhere(record, sub, store))) return false;
+      continue;
+    }
     if (key === 'content' && typeof cond === 'object' && cond !== null) {
       const content = store.contents.find((c) => c.id === record.contentId);
       if (!content || !matchesWhere(content, cond, store)) return false;
@@ -97,7 +105,16 @@ function hydrate(model: string, record: AnyRecord, include: AnyRecord | undefine
   if (!include) return copy;
 
   if (model === 'user' && include.workspace) {
-    copy.workspace = store.workspaces.find((w) => w.id === record.workspaceId) ?? null;
+    const ws = store.workspaces.find((w) => w.id === record.workspaceId) ?? null;
+    if (ws) {
+      const wsSpec =
+        typeof include.workspace === 'object'
+          ? include.workspace.select || include.workspace.include
+          : undefined;
+      copy.workspace = wsSpec ? hydrate('workspace', ws, wsSpec, store) : { ...ws };
+    } else {
+      copy.workspace = null;
+    }
   }
   if (model === 'workspace') {
     if (include._count?.select) {
@@ -134,6 +151,13 @@ function hydrate(model: string, record: AnyRecord, include: AnyRecord | undefine
       copy.publishLogs = logs;
     }
   }
+  if (model === 'rule' && include.versions) {
+    const versionOrderBy =
+      typeof include.versions === 'object' ? include.versions.orderBy : undefined;
+    let versions = store.ruleVersions.filter((v) => v.ruleId === record.id);
+    if (versionOrderBy) versions = sortRecords(versions, versionOrderBy);
+    copy.versions = versions;
+  }
   if (model === 'issue') {
     if (include.content) {
       copy.content = store.contents.find((c) => c.id === record.contentId) ?? null;
@@ -152,14 +176,16 @@ function createModelDelegate(model: string, collectionKey: keyof InMemoryStore) 
       let list = store[collectionKey].filter((r) => matchesWhere(r, args.where, store));
       if (args.orderBy) list = sortRecords(list, args.orderBy);
       if (typeof args.take === 'number') list = list.slice(0, args.take);
-      return list.map((r) => applySelect(hydrate(model, r, args.include, store), args.select));
+      const relationSpec = args.include || args.select;
+      return list.map((r) => applySelect(hydrate(model, r, relationSpec, store), args.select));
     },
     async findFirst(args: AnyRecord = {}) {
       const store = getInMemoryStore();
       let list = store[collectionKey].filter((r) => matchesWhere(r, args.where, store));
       if (args.orderBy) list = sortRecords(list, args.orderBy);
       const found = list[0] ?? null;
-      return found ? applySelect(hydrate(model, found, args.include, store), args.select) : null;
+      const relationSpec = args.include || args.select;
+      return found ? applySelect(hydrate(model, found, relationSpec, store), args.select) : null;
     },
     async findFirstOrThrow(args: AnyRecord = {}) {
       const store = getInMemoryStore();
@@ -167,12 +193,14 @@ function createModelDelegate(model: string, collectionKey: keyof InMemoryStore) 
       if (args.orderBy) list = sortRecords(list, args.orderBy);
       const found = list[0];
       if (!found) throw new Error(`${model} record not found`);
-      return applySelect(hydrate(model, found, args.include, store), args.select);
+      const relationSpec = args.include || args.select;
+      return applySelect(hydrate(model, found, relationSpec, store), args.select);
     },
     async findUnique(args: AnyRecord = {}) {
       const store = getInMemoryStore();
       const found = store[collectionKey].find((r) => matchesWhere(r, args.where, store)) ?? null;
-      return found ? applySelect(hydrate(model, found, args.include, store), args.select) : null;
+      const relationSpec = args.include || args.select;
+      return found ? applySelect(hydrate(model, found, relationSpec, store), args.select) : null;
     },
     async create(args: AnyRecord) {
       const store = getInMemoryStore();
@@ -184,9 +212,6 @@ function createModelDelegate(model: string, collectionKey: keyof InMemoryStore) 
         createdAt: data.createdAt || new Date(),
         ...data,
       };
-      if (model === 'workspace') {
-        record.onboardingComplete = record.onboardingComplete ?? false;
-      }
       if (model === 'rule') {
         record.version = record.version ?? 1;
         record.currentVersion = record.currentVersion ?? record.version;

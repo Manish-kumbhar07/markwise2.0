@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { prisma } from './prisma';
 import { createClient } from '../utils/supabase/server';
@@ -216,16 +217,44 @@ export const requireUserWorkspace = cache(async (): Promise<UserWorkspaceContext
       email: true,
       workspaceId: true,
       workspace: {
-        select: { name: true, onboardingComplete: true },
+        select: {
+          name: true,
+          _count: {
+            select: { rules: true, facts: true, contents: true },
+          },
+        },
       },
     },
   });
+
+  let hasOnboardingCookie = false;
+  try {
+    const cookieStore = await cookies();
+    hasOnboardingCookie = cookieStore.get('markwise_onboarding_complete')?.value === '1';
+  } catch {
+    hasOnboardingCookie = false;
+  }
+
+  const workspaceCounts = existingUser?.workspace?._count;
+  const hasExistingWorkspaceActivity = Boolean(
+    existingUser?.workspace &&
+      (existingUser.workspace.name !== 'My Workspace' ||
+        (workspaceCounts &&
+          (workspaceCounts.rules > 0 ||
+            workspaceCounts.facts > 0 ||
+            workspaceCounts.contents > 0)))
+  );
+
+  const isOnboarded =
+    user.user_metadata?.onboardingComplete === true ||
+    hasOnboardingCookie ||
+    hasExistingWorkspaceActivity;
 
   if (
     !existingUser ||
     !existingUser.workspaceId ||
     !existingUser.workspace ||
-    !existingUser.workspace.onboardingComplete
+    !isOnboarded
   ) {
     redirect('/onboarding');
   }
@@ -256,7 +285,6 @@ export async function getOrCreateDemoWorkspace() {
       create: {
         id: DEMO_WORKSPACE_ID,
         name: 'Markwise Enterprise',
-        onboardingComplete: true,
       },
     });
 

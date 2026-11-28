@@ -1,8 +1,14 @@
-export interface OnboardingActionResult {
-  success: boolean;
-  destination: '/dashboard' | '/dashboard/review';
-  error?: string;
-}
+export type OnboardingActionResult =
+  | {
+      success: true;
+      destination: '/dashboard' | '/dashboard/review';
+      error?: string;
+    }
+  | {
+      success: false;
+      destination?: '/dashboard' | '/dashboard/review';
+      error?: string;
+    };
 
 export interface ExecuteOnboardingStep4Params {
   formData: FormData;
