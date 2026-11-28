@@ -1,17 +1,27 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import posthog from 'posthog-js';
-import { motion, useReducedMotion, type Variants } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, type Variants } from 'framer-motion';
 import { ArrowRight, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import { SampleReview } from './SampleReview';
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
+const OUTCOME_WORDS = ['defensible.', 'evidence-backed.', 'ready to publish.'];
 
 export function Hero() {
   const prefersReducedMotion = useReducedMotion();
   const [focusTrigger, setFocusTrigger] = useState(0);
+  const [outcomeIndex, setOutcomeIndex] = useState(0);
+
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+    const timer = window.setInterval(() => {
+      setOutcomeIndex((current) => (current + 1) % OUTCOME_WORDS.length);
+    }, 2800);
+    return () => window.clearInterval(timer);
+  }, [prefersReducedMotion]);
 
   const handleFocusTester = () => {
     setFocusTrigger((prev) => prev + 1);
@@ -47,11 +57,23 @@ export function Hero() {
   };
 
   return (
-    <section className="relative pt-10 pb-12 sm:pt-14 sm:pb-16 lg:pt-20 lg:pb-20 overflow-hidden">
-      {/* Subtle Glacial Slate Atmospheric Backdrop */}
+    <section className="relative isolate overflow-hidden bg-[#06141B] pt-12 pb-14 text-[#F2F4F4] sm:pt-16 sm:pb-16 lg:pt-20 lg:pb-20">
+      {/* Evidence-map backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[560px] bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(155,168,171,0.28),transparent_70%)] dark:bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(37,55,69,0.5),transparent_72%)]"
+        className="pointer-events-none absolute inset-0 opacity-60 [background-image:linear-gradient(rgba(155,168,171,0.11)_1px,transparent_1px),linear-gradient(90deg,rgba(155,168,171,0.11)_1px,transparent_1px)] [background-size:52px_52px] [mask-image:linear-gradient(to_bottom,black,transparent_82%)]"
+      />
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-20 top-0 h-[32rem] w-[32rem] rounded-full bg-[#2563EB]/20 blur-3xl"
+        animate={prefersReducedMotion ? undefined : { x: [0, 70, 0], y: [0, 42, 0] }}
+        transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-20 top-10 h-[26rem] w-[26rem] rounded-full bg-[#16A34A]/15 blur-3xl"
+        animate={prefersReducedMotion ? undefined : { x: [0, -55, 0], y: [0, 55, 0] }}
+        transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -65,23 +87,36 @@ export function Hero() {
           >
             <motion.p
               variants={itemVariants}
-              className="text-xs font-mono font-semibold uppercase tracking-widest text-[#4A5C6A] dark:text-[#9BA8AB]"
+              className="text-xs font-mono font-semibold uppercase tracking-widest text-[#92E0B4]"
             >
               Brand Governance Platform
             </motion.p>
 
             <motion.h1
               variants={itemVariants}
-              className="text-[clamp(2.25rem,3.8vw,3.5rem)] font-bold tracking-[-0.028em] text-[#06141B] dark:text-[#CCD0CE] font-serif leading-[1.08] [text-wrap:balance]"
+              className="text-[clamp(2.25rem,4vw,3.6rem)] font-bold tracking-[-0.03em] text-white font-serif leading-[1.05] [text-wrap:balance]"
             >
-              Review every marketing claim before it becomes a compliance risk.
+              Make every marketing claim{' '}
+              <span className="relative inline-grid overflow-hidden text-[#92E0B4]">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={OUTCOME_WORDS[outcomeIndex]}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 20, filter: 'blur(4px)' }}
+                    animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                    exit={prefersReducedMotion ? undefined : { opacity: 0, y: -20, filter: 'blur(4px)' }}
+                    transition={{ duration: 0.42, ease: EASE_OUT_EXPO }}
+                  >
+                    {OUTCOME_WORDS[outcomeIndex]}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
             </motion.h1>
 
             <motion.p
               variants={itemVariants}
-              className="text-base text-[#4A5C6A] dark:text-[#9BA8AB] leading-relaxed max-w-xl"
+              className="text-base text-[#CCD0CE]/80 leading-relaxed max-w-xl"
             >
-              Catch unsupported superlatives, cite exact Brand Rules and Fact Vault evidence, and turn human corrections into versioned brand intelligence.
+              Scan campaign copy against the rules and proof your team trusts. Catch risky claims, explain the reason, and keep every approved rewrite in your rulebook.
             </motion.p>
 
             {/* Primary CTA + Custom Tester Action */}
@@ -94,7 +129,7 @@ export function Hero() {
                 onClick={() =>
                   posthog.capture('hero_cta_clicked', { button: 'start_free_review' })
                 }
-                className="group px-6 py-3 min-h-[44px] text-sm font-semibold text-white bg-[#E85D3F] hover:bg-[#D44D30] rounded-lg transition-colors whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-2 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E85D3F] focus-visible:ring-offset-2"
+                className="group px-6 py-3 min-h-[44px] text-sm font-semibold text-[#06141B] bg-[#92E0B4] hover:bg-[#B6F2CE] rounded-lg transition-colors whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#92E0B4] focus-visible:ring-offset-2 focus-visible:ring-offset-[#06141B]"
               >
                 <span>Start free review</span>
                 <ArrowRight
@@ -106,9 +141,9 @@ export function Hero() {
               <button
                 type="button"
                 onClick={handleFocusTester}
-                className="px-5 py-3 min-h-[44px] text-sm font-semibold text-[#06141B] dark:text-[#CCD0CE] border border-[#9BA8AB] dark:border-[#253745] bg-white/85 dark:bg-[#11212D] hover:bg-white dark:hover:bg-[#253745] rounded-lg transition-colors whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E85D3F] focus-visible:ring-offset-2"
+                className="px-5 py-3 min-h-[44px] text-sm font-semibold text-white border border-white/20 bg-white/5 hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#92E0B4] focus-visible:ring-offset-2 focus-visible:ring-offset-[#06141B]"
               >
-                <SlidersHorizontal aria-hidden="true" className="w-4 h-4 text-[#E85D3F]" />
+                <SlidersHorizontal aria-hidden="true" className="w-4 h-4 text-[#92E0B4]" />
                 <span>Test custom copy</span>
               </button>
             </motion.div>
@@ -116,20 +151,20 @@ export function Hero() {
             {/* Quiet Unboxed Reassurance & Regulated Team Metadata */}
             <motion.div
               variants={itemVariants}
-              className="pt-4 border-t border-[#CCD0CE]/70 dark:border-[#253745]/80 space-y-2.5 text-sm text-[#4A5C6A] dark:text-[#9BA8AB]"
+              className="pt-4 border-t border-white/15 space-y-2.5 text-sm text-[#CCD0CE]/75"
             >
               <p className="font-medium">
                 No credit card required <span aria-hidden="true">·</span> Set up in 5 minutes{' '}
-                <span aria-hidden="true">·</span> Your data stays private
+                <span aria-hidden="true">·</span> Built for your private workspace
               </p>
 
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium">
                 <Link
                   href="/trust"
-                  className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E85D3F] rounded"
+                  className="inline-flex items-center gap-1.5 font-semibold text-[#92E0B4] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#92E0B4] rounded"
                 >
                   <ShieldCheck aria-hidden="true" className="w-4 h-4 shrink-0" />
-                  <span>Enterprise-Grade Security</span>
+                  <span>Private by design</span>
                 </Link>
                 <span aria-hidden="true">·</span>
                 <span>Built for Finance, Healthcare, and SaaS teams</span>
