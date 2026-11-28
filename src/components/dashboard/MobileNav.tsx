@@ -50,7 +50,7 @@ export function MobileNav({
             <div className="flex flex-col flex-1 min-h-0">
               <SheetHeader>
                 <SheetTitle className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-[#11212D] dark:bg-[#06141B] border border-[#253745] text-[#CCD0CE] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] flex items-center justify-center">
                     <Shield className="w-4 h-4 stroke-[2.2]" />
                   </div>
                   <span>Markwise</span>
@@ -93,7 +93,7 @@ export function MobileNav({
                             onClick={() => setOpen(false)}
                             className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                               active
-                                ? 'bg-[#5B7C67] text-white shadow-xs'
+                                ? 'bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] shadow-xs'
                                 : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--background)]'
                             }`}
                           >
@@ -122,7 +122,7 @@ export function MobileNav({
         </Sheet>
 
         <Link href="/" className="flex items-center gap-2 text-[var(--text)]">
-          <div className="w-7 h-7 rounded-lg bg-[#11212D] dark:bg-[#06141B] border border-[#253745] text-[#CCD0CE] flex items-center justify-center">
+          <div className="w-7 h-7 rounded-lg bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] flex items-center justify-center">
             <Shield className="w-3.5 h-3.5 stroke-[2.2]" />
           </div>
           <span className="text-base font-bold font-serif">Markwise</span>

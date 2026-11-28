@@ -241,8 +241,8 @@ export function PromoteRuleModal({
         >
           <div className="px-6 py-4 border-b border-[var(--border)] bg-[var(--background)]/80 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#11212D] text-white flex items-center justify-center shrink-0">
-                <GitBranch className="w-4 h-4 text-emerald-300" />
+              <div className="w-9 h-9 rounded-xl bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] flex items-center justify-center shrink-0">
+                <GitBranch className="w-4 h-4" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -312,7 +312,7 @@ export function PromoteRuleModal({
                   <Link
                     href="/dashboard/rules"
                     onClick={onClose}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 text-xs font-semibold shadow-sm hover:opacity-90"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] text-xs font-semibold shadow-sm hover:bg-[#256B4C] dark:hover:bg-[#48B07E]"
                   >
                     <Layers className="w-3.5 h-3.5" />
                     Open Brand Rules Engine
@@ -395,7 +395,7 @@ export function PromoteRuleModal({
                         }`}
                       >
                         <div className="flex items-center gap-1.5 text-xs font-bold">
-                          <RefreshCw className="w-3.5 h-3.5 text-[#4A5C6A]" />
+                          <RefreshCw className="w-3.5 h-3.5 text-[#2E7D5B] dark:text-[#58C48F]" />
                           Upgrade Existing Rule
                         </div>
                         <p className="text-[11px] opacity-80 mt-0.5">
@@ -409,7 +409,7 @@ export function PromoteRuleModal({
                         <select
                           value={targetRuleId}
                           onChange={(e) => setTargetRuleId(e.target.value)}
-                          className="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[#11212D] dark:focus:ring-emerald-400"
+                          className="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[#2E7D5B] dark:focus:ring-[#58C48F]"
                         >
                           {existingRules.map((r) => (
                             <option key={r.id} value={r.id}>
@@ -433,7 +433,7 @@ export function PromoteRuleModal({
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="e.g. Prohibit Unverified Performance Superlatives"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[#11212D] dark:focus:ring-emerald-400"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[#2E7D5B] dark:focus:ring-[#58C48F]"
                   />
                 </div>
 
@@ -485,7 +485,7 @@ export function PromoteRuleModal({
                     required
                     value={definition}
                     onChange={(e) => setDefinition(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] leading-relaxed focus:outline-none focus:ring-1 focus:ring-[#11212D] dark:focus:ring-emerald-400 resize-y"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] leading-relaxed focus:outline-none focus:ring-1 focus:ring-[#2E7D5B] dark:focus:ring-[#58C48F] resize-y"
                   />
                 </div>
 
@@ -513,7 +513,7 @@ export function PromoteRuleModal({
                   <button
                     type="submit"
                     disabled={isCommitting}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#11212D] dark:bg-emerald-500 hover:bg-[#253745] dark:hover:bg-emerald-400 text-white dark:text-gray-950 text-xs font-bold shadow-sm transition-all cursor-pointer disabled:opacity-60"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2E7D5B] dark:bg-[#58C48F] hover:bg-[#256B4C] dark:hover:bg-[#48B07E] text-white dark:text-[#07130E] text-xs font-bold shadow-sm transition-all cursor-pointer disabled:opacity-60"
                   >
                     {isCommitting ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />

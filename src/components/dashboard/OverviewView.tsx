@@ -116,7 +116,7 @@ export function OverviewView({ data }: { data: OverviewData }) {
         <div className="flex items-center gap-3">
           <Link
             href="/dashboard/review"
-            className="px-4 py-2 text-xs font-semibold rounded-xl bg-[#11212D] dark:bg-emerald-500 hover:bg-[#253745] dark:hover:bg-emerald-400 text-white dark:text-gray-950 shadow-sm transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+            className="px-4 py-2 text-xs font-semibold rounded-xl bg-[#2E7D5B] dark:bg-[#58C48F] hover:bg-[#256B4C] dark:hover:bg-[#48B07E] text-white dark:text-[#07130E] shadow-sm transition-all flex items-center gap-2 cursor-pointer active:scale-95"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Scan New Draft</span>
@@ -311,7 +311,7 @@ export function OverviewView({ data }: { data: OverviewData }) {
 
           <Link
             href="/dashboard/facts"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 text-xs font-bold shadow-xs hover:opacity-90 transition-opacity shrink-0 self-start sm:self-center"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] text-xs font-bold shadow-xs hover:bg-[#256B4C] dark:hover:bg-[#48B07E] transition-colors shrink-0 self-start sm:self-center"
           >
             <span>Renew in Fact Vault</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -368,7 +368,7 @@ export function OverviewView({ data }: { data: OverviewData }) {
 
             <Link
               href="/dashboard/review"
-              className="text-xs font-semibold text-[#11212D] dark:text-emerald-400 hover:underline flex items-center gap-1"
+              className="text-xs font-semibold text-[#2E7D5B] dark:text-[#58C48F] hover:underline flex items-center gap-1"
             >
               <span>View all</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -404,7 +404,7 @@ export function OverviewView({ data }: { data: OverviewData }) {
                         </span>
                       )}
                     </div>
-                    <h4 className="text-xs sm:text-sm font-semibold text-[var(--text)] group-hover:text-[#11212D] dark:group-hover:text-emerald-400 transition-colors line-clamp-1">
+                    <h4 className="text-xs sm:text-sm font-semibold text-[var(--text)] group-hover:text-[#2E7D5B] dark:group-hover:text-[#58C48F] transition-colors line-clamp-1">
                       {task.title}
                     </h4>
                     <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
@@ -479,7 +479,7 @@ export function OverviewView({ data }: { data: OverviewData }) {
                   key={act.id}
                   className="flex items-start gap-3.5 p-3 rounded-2xl hover:bg-[var(--background)]/60 transition-colors"
                 >
-                  <div className="mt-0.5 w-7 h-7 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-center text-[#11212D] dark:text-emerald-400 shrink-0">
+                  <div className="mt-0.5 w-7 h-7 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-center text-[#2E7D5B] dark:text-[#58C48F] shrink-0">
                     {act.type === 'RULE_UPDATED' && <BookOpen className="w-3.5 h-3.5" />}
                     {act.type === 'CLAIM_ANCHORED' && <Database className="w-3.5 h-3.5" />}
                     {act.type === 'DIFF_APPROVED' && <ShieldCheck className="w-3.5 h-3.5" />}
@@ -498,7 +498,7 @@ export function OverviewView({ data }: { data: OverviewData }) {
                     <p className="text-[11px] text-[var(--text-muted)] mt-0.5 line-clamp-1">
                       {act.description}
                     </p>
-                    <span className="inline-block mt-1 text-[10px] font-medium text-[#11212D] dark:text-emerald-400">
+                    <span className="inline-block mt-1 text-[10px] font-medium text-[#2E7D5B] dark:text-[#58C48F]">
                       By {act.actor}
                     </span>
                   </div>

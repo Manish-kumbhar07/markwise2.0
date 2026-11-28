@@ -186,7 +186,7 @@ export function ApprovalsView({
                       setCertificateItem(toast.certificateItem || null);
                       setToast(null);
                     }}
-                    className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#11212D] dark:bg-emerald-500 text-white text-[11px] font-semibold hover:opacity-90 transition-opacity"
+                    className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] text-[11px] font-semibold hover:bg-[#256B4C] dark:hover:bg-[#48B07E] transition-colors"
                   >
                     <Award className="w-3.5 h-3.5" />
                     Open Sign-Off Certificate
@@ -226,7 +226,7 @@ export function ApprovalsView({
               onClick={() => setActiveTab('PENDING')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === 'PENDING'
-                  ? 'bg-[#11212D] dark:bg-emerald-500 text-white shadow-sm'
+                  ? 'bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] shadow-sm'
                   : 'text-[var(--text-muted)] hover:text-[var(--text)]'
               }`}
             >
@@ -238,7 +238,7 @@ export function ApprovalsView({
               onClick={() => setActiveTab('HISTORY')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === 'HISTORY'
-                  ? 'bg-[#11212D] dark:bg-emerald-500 text-white shadow-sm'
+                  ? 'bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] shadow-sm'
                   : 'text-[var(--text-muted)] hover:text-[var(--text)]'
               }`}
             >
@@ -258,7 +258,7 @@ export function ApprovalsView({
               onClick={() => setFilter('ALL')}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                 filter === 'ALL'
-                  ? 'bg-[#11212D] dark:bg-emerald-500 text-white shadow-sm'
+                  ? 'bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] shadow-sm'
                   : 'bg-[var(--card)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
               }`}
             >
@@ -324,7 +324,7 @@ export function ApprovalsView({
               <div className="pt-2 flex items-center justify-center gap-3">
                 <Link
                   href="/dashboard/review"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#11212D] dark:bg-emerald-500 text-white text-xs font-semibold hover:opacity-90 shadow-md transition-transform hover:scale-105"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2E7D5B] dark:bg-[#58C48F] hover:bg-[#256B4C] dark:hover:bg-[#48B07E] text-white dark:text-[#07130E] text-xs font-semibold shadow-md transition-transform hover:scale-105"
                 >
                   <Sparkles className="w-4 h-4" />
                   Scan New Copy or URL
@@ -407,7 +407,7 @@ export function ApprovalsView({
                           </span>
                           {item.integrityHash && (
                             <span className="inline-flex items-center gap-1">
-                              <Fingerprint className="w-3 h-3 text-[#4A5C6A]" />
+                              <Fingerprint className="w-3 h-3 text-[#2E7D5B] dark:text-[#58C48F]" />
                               SHA-256: {item.integrityHash.slice(0, 14)}…
                             </span>
                           )}
@@ -581,7 +581,7 @@ export function ApprovalsView({
                           type="button"
                           onClick={() => handleApprove(item)}
                           disabled={isItemBusy}
-                          className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#11212D] hover:bg-[#184e3e] dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white text-xs font-semibold shadow-md transition-all disabled:opacity-50"
+                          className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:hover:bg-[#48B07E] text-white dark:text-[#07130E] text-xs font-semibold shadow-md transition-all disabled:opacity-50"
                         >
                           {isItemBusy ? (
                             <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -595,7 +595,7 @@ export function ApprovalsView({
                       <button
                         type="button"
                         onClick={() => setCertificateItem(item)}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#11212D] hover:bg-[#184e3e] dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white text-xs font-semibold shadow-sm transition-colors"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:hover:bg-[#48B07E] text-white dark:text-[#07130E] text-xs font-semibold shadow-sm transition-colors"
                       >
                         <Award className="w-4 h-4" />
                         Open Sign-Off Certificate

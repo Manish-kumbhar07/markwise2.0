@@ -166,36 +166,36 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
       aria-modal="true"
       aria-labelledby="login-title"
     >
-      <div className="bg-[#E5E9E9] border border-[#CCD0CE] rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative animate-in fade-in zoom-in-95">
+      <div className="bg-white dark:bg-[#0E1F18] border border-[#CFE4D8] dark:border-[#1E382D] rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative animate-in fade-in zoom-in-95">
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-5 right-5 p-1.5 rounded-lg text-[#4A5C6A] hover:text-[#06141B] hover:bg-[#CCD0CE]/40 transition-colors cursor-pointer"
+          className="absolute top-5 right-5 p-1.5 rounded-lg text-[#52665D] dark:text-[#94ABA0] hover:text-[#1F2D27] dark:hover:text-[#ECF4EF] hover:bg-[#E6F1EB] dark:hover:bg-[#143326] transition-colors cursor-pointer"
           aria-label="Close dialog"
         >
           <X className="w-5 h-5" />
         </button>
 
         <div className="flex items-center gap-2 mb-2">
-          <div className="w-8 h-8 rounded-lg bg-[#253745] text-white flex items-center justify-center shadow-xs">
+          <div className="w-8 h-8 rounded-lg bg-[#2E7D5B] dark:bg-[#143326] border border-[#256B4C] dark:border-[#24523E] text-white flex items-center justify-center shadow-xs">
             <Shield className="w-4 h-4" />
           </div>
-          <span className="text-xs uppercase tracking-wider font-bold text-[#253745]">
+          <span className="text-xs uppercase tracking-wider font-bold text-[#256B4C] dark:text-[#A7ECC5]">
             Markwise Authentication
           </span>
         </div>
 
-        <h3 id="login-title" className="text-2xl font-bold text-[#06141B] font-inter">
+        <h3 id="login-title" className="text-2xl font-bold text-[#1F2D27] dark:text-[#ECF4EF] font-serif">
           {mode === 'signin' ? 'Enterprise Sign In' : 'Create Enterprise Account'}
         </h3>
-        <p className="mt-1 text-xs text-[#4A5C6A]">
+        <p className="mt-1 text-xs text-[#52665D] dark:text-[#94ABA0]">
           Access your organization&apos;s brand governance rules &amp; approval queues.
         </p>
 
         {/* Email & Password Authentication Form */}
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label htmlFor="modal-email" className="block text-xs font-semibold text-[#06141B] mb-1">
+            <label htmlFor="modal-email" className="block text-xs font-semibold text-[#1F2D27] dark:text-[#ECF4EF] mb-1">
               Work Email Address
             </label>
             <input
@@ -208,17 +208,17 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@enterprise.com"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#CCD0CE] bg-white text-xs text-[#06141B] placeholder-[#4A5C6A]/60 focus:outline-none focus:border-[#253745] focus:ring-1 focus:ring-[#253745] transition-colors"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE4D8] dark:border-[#1E382D] bg-[#F5F9F4]/80 dark:bg-[#07130E] text-xs text-[#1F2D27] dark:text-[#ECF4EF] placeholder-[#52665D]/60 dark:placeholder-[#94ABA0]/50 focus:outline-none focus:border-[#2E7D5B] dark:focus:border-[#58C48F] focus:ring-1 focus:ring-[#2E7D5B] dark:focus:ring-[#58C48F] transition-colors"
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label htmlFor="modal-password" className="block text-xs font-semibold text-[#06141B]">
+              <label htmlFor="modal-password" className="block text-xs font-semibold text-[#1F2D27] dark:text-[#ECF4EF]">
                 Password
               </label>
               {mode === 'signup' && (
-                <span className="text-[11px] text-[#4A5C6A]">Minimum 8 characters</span>
+                <span className="text-[11px] text-[#52665D] dark:text-[#94ABA0]">Minimum 8 characters</span>
               )}
             </div>
             <input
@@ -232,7 +232,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#CCD0CE] bg-white text-xs text-[#06141B] placeholder-[#4A5C6A]/60 focus:outline-none focus:border-[#253745] focus:ring-1 focus:ring-[#253745] transition-colors"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE4D8] dark:border-[#1E382D] bg-[#F5F9F4]/80 dark:bg-[#07130E] text-xs text-[#1F2D27] dark:text-[#ECF4EF] placeholder-[#52665D]/60 dark:placeholder-[#94ABA0]/50 focus:outline-none focus:border-[#2E7D5B] dark:focus:border-[#58C48F] focus:ring-1 focus:ring-[#2E7D5B] dark:focus:ring-[#58C48F] transition-colors"
             />
           </div>
 
@@ -241,15 +241,15 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
             <div
               role="alert"
               aria-live="polite"
-              className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-2.5"
+              className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-500/40 text-xs text-amber-950 dark:text-amber-100 space-y-2.5"
             >
               <div className="flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
                 <div className="space-y-1">
                   <p className="font-semibold">
                     Signed in{cookieFallback.email ? ` as ${cookieFallback.email}` : ''}, but preview cookies are blocked
                   </p>
-                  <p className="text-amber-900 leading-relaxed">
+                  <p className="text-amber-900 dark:text-amber-200 leading-relaxed">
                     Open your dashboard in a new browser tab to continue signed in, or allow cookies and retry.
                   </p>
                 </div>
@@ -259,7 +259,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   href={cookieFallback.handoffPath || cookieFallback.redirectTo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#253745] hover:bg-[#06141B] text-white font-semibold transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:text-[#07130E] text-white font-semibold transition-colors"
                 >
                   <span>Open Dashboard in New Tab</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -268,7 +268,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   type="button"
                   onClick={() => void handleRetryCookieRedirect()}
                   disabled={retryingCookieCheck}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-400 bg-white hover:bg-amber-100/50 font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-400 bg-white dark:bg-[#07130E] hover:bg-amber-100/50 font-semibold transition-colors cursor-pointer disabled:opacity-60"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${retryingCookieCheck ? 'animate-spin' : ''}`} />
                   <span>{retryingCookieCheck ? 'Checking...' : 'Retry Redirect'}</span>
@@ -281,16 +281,16 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
           {errorMessage && (
             <div
               role="alert"
-              className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-600 flex items-start gap-2 animate-in fade-in duration-150"
+              className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2 animate-in fade-in duration-150"
             >
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
               <div className="space-y-1.5">
                 <p>{errorMessage}</p>
                 {errorCode === 'user_already_exists' && mode === 'signup' && (
                   <button
                     type="button"
                     onClick={toggleMode}
-                    className="font-semibold text-[#253745] underline cursor-pointer"
+                    className="font-semibold text-[#2E7D5B] dark:text-[#A7ECC5] underline cursor-pointer"
                   >
                     Switch to Sign In
                   </button>
@@ -303,9 +303,9 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
           {successMessage && (
             <div
               role="status"
-              className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-[#253745] flex items-start gap-2 animate-in fade-in duration-150"
+              className="p-3 rounded-xl bg-[#E6F1EB] dark:bg-[#143326]/60 border border-[#CFE4D8] dark:border-[#24523E] text-xs text-[#256B4C] dark:text-[#A7ECC5] flex items-start gap-2 animate-in fade-in duration-150"
             >
-              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#253745]" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#2E7D5B] dark:text-[#58C48F]" />
               <span>{successMessage}</span>
             </div>
           )}
@@ -314,7 +314,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
           <button
             type="submit"
             disabled={loading || redirecting}
-            className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-white bg-[#253745] hover:bg-[#06141B] disabled:opacity-70 transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+            className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-white bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:text-[#07130E] dark:hover:bg-[#7AD6A8] disabled:opacity-70 transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
           >
             {redirecting ? (
               <>
@@ -341,7 +341,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
             type="button"
             onClick={toggleMode}
             disabled={loading || redirecting}
-            className="text-xs text-[#253745] hover:underline font-medium cursor-pointer"
+            className="text-xs text-[#256B4C] dark:text-[#94ABA0] hover:underline font-medium cursor-pointer"
           >
             {mode === 'signin'
               ? "Don't have an account? Sign up"
@@ -350,8 +350,8 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
         </div>
 
         {/* Security / Compliance Footer */}
-        <div className="mt-5 pt-4 border-t border-[#CCD0CE] flex items-center justify-center gap-1.5 text-[11px] text-[#4A5C6A]">
-          <Lock className="w-3.5 h-3.5 text-[#253745]" />
+        <div className="mt-5 pt-4 border-t border-[#CFE4D8] dark:border-[#1E382D] flex items-center justify-center gap-1.5 text-[11px] text-[#52665D] dark:text-[#94ABA0]">
+          <Lock className="w-3.5 h-3.5 text-[#2E7D5B] dark:text-[#58C48F]" />
           <span>Encrypted with TLS 1.3 · Designed for SOC 2</span>
         </div>
       </div>

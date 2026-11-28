@@ -132,7 +132,7 @@ export function SetupChecklist({
               className={`h-full min-h-[76px] flex flex-col justify-between gap-2 p-3.5 rounded-lg border transition-colors ${
                 item.completed
                   ? 'bg-emerald-500/10 border-emerald-500/30 text-[var(--text)]'
-                  : 'bg-[var(--background)] border-[var(--border)] hover:border-[#E85D3F] text-[var(--text)]'
+                  : 'bg-[var(--background)] border-[var(--border)] hover:border-[#2E7D5B] dark:hover:border-[#58C48F] text-[var(--text)]'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
@@ -182,7 +182,7 @@ export function SetupChecklist({
             <Link
               key={item.id}
               href={item.href}
-              className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E85D3F] focus-visible:ring-offset-2"
+              className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D5B] dark:focus-visible:ring-[#58C48F] focus-visible:ring-offset-2"
             >
               {cardBody}
             </Link>

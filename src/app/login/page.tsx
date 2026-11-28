@@ -204,42 +204,42 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F2F4F4] dark:bg-[#06141B] text-[#06141B] dark:text-[#CCD0CE] flex flex-col justify-center items-center p-4 selection:bg-[#4A5C6A]/25 selection:text-[#06141B] dark:selection:text-[#CCD0CE] font-sans transition-colors">
+    <div className="min-h-screen bg-[#F5F9F4] dark:bg-[#07130E] text-[#1F2D27] dark:text-[#ECF4EF] flex flex-col justify-center items-center p-4 selection:bg-[#2E7D5B]/20 selection:text-[#1F2D27] dark:selection:bg-[#58C48F]/30 dark:selection:text-[#ECF4EF] font-sans transition-colors">
       {/* Return to Home link */}
       <div className="max-w-md w-full mb-3">
         <button
           type="button"
           onClick={() => router.push('/')}
           disabled={loading || redirecting}
-          className="inline-flex items-center gap-1.5 text-xs text-[#4A5C6A] dark:text-[#9BA8AB] hover:text-[#06141B] dark:hover:text-[#CCD0CE] transition-colors cursor-pointer disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 text-xs text-[#52665D] dark:text-[#94ABA0] hover:text-[#1F2D27] dark:hover:text-[#ECF4EF] transition-colors cursor-pointer disabled:opacity-50"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Public Site</span>
         </button>
       </div>
 
-      <div className="bg-white dark:bg-[#11212D] border border-[#CCD0CE] dark:border-[#253745] rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative animate-in fade-in zoom-in-95">
+      <div className="bg-white dark:bg-[#0E1F18] border border-[#CFE4D8] dark:border-[#1E382D] rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative animate-in fade-in zoom-in-95">
         {/* Brand Shield & Enterprise Badge */}
         <div className="flex items-center gap-2 mb-2">
-          <div className="w-8 h-8 rounded-lg bg-[#11212D] dark:bg-[#06141B] border border-[#253745] text-[#CCD0CE] flex items-center justify-center shadow-xs">
+          <div className="w-8 h-8 rounded-lg bg-[#2E7D5B] dark:bg-[#143326] border border-[#256B4C] dark:border-[#24523E] text-white dark:text-[#ECF4EF] flex items-center justify-center shadow-xs">
             <Shield className="w-4 h-4" />
           </div>
-          <span className="text-xs uppercase tracking-wider font-bold text-[#253745] dark:text-[#9BA8AB]">
+          <span className="text-xs uppercase tracking-wider font-bold text-[#256B4C] dark:text-[#A7ECC5]">
             Markwise Authentication
           </span>
         </div>
 
-        <h3 id="login-title" className="text-2xl font-bold text-[#06141B] dark:text-[#CCD0CE] font-serif">
+        <h3 id="login-title" className="text-2xl font-bold text-[#1F2D27] dark:text-[#ECF4EF] font-serif">
           {mode === 'signin' ? 'Enterprise Sign In' : 'Create Enterprise Account'}
         </h3>
-        <p className="mt-1 text-xs text-[#4A5C6A] dark:text-[#9BA8AB]">
+        <p className="mt-1 text-xs text-[#52665D] dark:text-[#94ABA0]">
           Access your organization&apos;s brand governance rules &amp; approval queues.
         </p>
 
         {/* Email & Password Authentication Form */}
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label htmlFor="auth-email" className="block text-xs font-semibold text-[#06141B] dark:text-[#CCD0CE] mb-1">
+            <label htmlFor="auth-email" className="block text-xs font-semibold text-[#1F2D27] dark:text-[#ECF4EF] mb-1">
               Work Email Address
             </label>
             <input
@@ -252,17 +252,17 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@enterprise.com"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#CCD0CE] dark:border-[#253745] bg-[#F2F4F4]/60 dark:bg-[#06141B] text-xs text-[#06141B] dark:text-[#CCD0CE] placeholder-[#9BA8AB] dark:placeholder-[#4A5C6A] focus:outline-none focus:border-[#253745] dark:focus:border-[#9BA8AB] focus:ring-1 focus:ring-[#253745] dark:focus:ring-[#9BA8AB] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE4D8] dark:border-[#1E382D] bg-[#F5F9F4]/80 dark:bg-[#07130E] text-xs text-[#1F2D27] dark:text-[#ECF4EF] placeholder-[#52665D]/60 dark:placeholder-[#94ABA0]/50 focus:outline-none focus:border-[#2E7D5B] dark:focus:border-[#58C48F] focus:ring-1 focus:ring-[#2E7D5B] dark:focus:ring-[#58C48F] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label htmlFor="auth-password" className="block text-xs font-semibold text-[#06141B] dark:text-[#CCD0CE]">
+              <label htmlFor="auth-password" className="block text-xs font-semibold text-[#1F2D27] dark:text-[#ECF4EF]">
                 Password
               </label>
               {mode === 'signup' && (
-                <span className="text-[11px] text-[#4A5C6A] dark:text-[#9BA8AB]">Minimum 8 characters</span>
+                <span className="text-[11px] text-[#52665D] dark:text-[#94ABA0]">Minimum 8 characters</span>
               )}
             </div>
             <input
@@ -276,7 +276,7 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#CCD0CE] dark:border-[#253745] bg-[#F2F4F4]/60 dark:bg-[#06141B] text-xs text-[#06141B] dark:text-[#CCD0CE] placeholder-[#9BA8AB] dark:placeholder-[#4A5C6A] focus:outline-none focus:border-[#253745] dark:focus:border-[#9BA8AB] focus:ring-1 focus:ring-[#253745] dark:focus:ring-[#9BA8AB] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#CFE4D8] dark:border-[#1E382D] bg-[#F5F9F4]/80 dark:bg-[#07130E] text-xs text-[#1F2D27] dark:text-[#ECF4EF] placeholder-[#52665D]/60 dark:placeholder-[#94ABA0]/50 focus:outline-none focus:border-[#2E7D5B] dark:focus:border-[#58C48F] focus:ring-1 focus:ring-[#2E7D5B] dark:focus:ring-[#58C48F] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             />
           </div>
 
@@ -304,7 +304,7 @@ export default function LoginPage() {
                   href={cookieFallback.handoffPath || cookieFallback.redirectTo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#11212D] hover:bg-[#253745] dark:bg-[#CCD0CE] dark:text-[#06141B] dark:hover:bg-white text-white font-semibold transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:text-[#07130E] dark:hover:bg-[#7AD6A8] text-white font-semibold transition-colors"
                 >
                   <span>Open Dashboard in New Tab</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -314,7 +314,7 @@ export default function LoginPage() {
                   type="button"
                   onClick={() => void handleRetryCookieRedirect()}
                   disabled={retryingCookieCheck}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-400/60 dark:border-amber-500/40 bg-white/80 dark:bg-[#06141B]/60 hover:bg-white dark:hover:bg-[#06141B] font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-400/60 dark:border-amber-500/40 bg-white/80 dark:bg-[#07130E]/60 hover:bg-white dark:hover:bg-[#07130E] font-semibold transition-colors cursor-pointer disabled:opacity-60"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${retryingCookieCheck ? 'animate-spin' : ''}`} />
                   <span>{retryingCookieCheck ? 'Checking...' : 'Retry Redirect'}</span>
@@ -336,7 +336,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={toggleMode}
-                    className="font-semibold text-[#11212D] dark:text-[#CCD0CE] underline cursor-pointer"
+                    className="font-semibold text-[#2E7D5B] dark:text-[#A7ECC5] underline cursor-pointer"
                   >
                     Switch to Sign In
                   </button>
@@ -349,9 +349,9 @@ export default function LoginPage() {
           {successMessage && (
             <div
               role="status"
-              className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/30 text-xs text-emerald-900 dark:text-emerald-200 flex items-start gap-2 animate-in fade-in duration-150"
+              className="p-3 rounded-xl bg-[#E6F1EB] dark:bg-[#143326]/60 border border-[#CFE4D8] dark:border-[#24523E] text-xs text-[#256B4C] dark:text-[#A7ECC5] flex items-start gap-2 animate-in fade-in duration-150"
             >
-              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#2E7D5B] dark:text-[#58C48F]" />
               <span className="leading-relaxed">{successMessage}</span>
             </div>
           )}
@@ -360,7 +360,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading || redirecting}
-            className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-white bg-[#11212D] hover:bg-[#253745] dark:bg-[#CCD0CE] dark:text-[#06141B] dark:hover:bg-white disabled:opacity-60 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-[0.98]"
+            className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-white bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:text-[#07130E] dark:hover:bg-[#7AD6A8] disabled:opacity-60 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-[0.98]"
           >
             {redirecting ? (
               <>
@@ -387,7 +387,7 @@ export default function LoginPage() {
             type="button"
             onClick={toggleMode}
             disabled={loading || redirecting}
-            className="text-xs text-[#253745] dark:text-[#9BA8AB] hover:text-[#06141B] dark:hover:text-[#CCD0CE] hover:underline font-medium cursor-pointer disabled:opacity-50"
+            className="text-xs text-[#256B4C] dark:text-[#94ABA0] hover:text-[#1F2D27] dark:hover:text-[#ECF4EF] hover:underline font-medium cursor-pointer disabled:opacity-50"
           >
             {mode === 'signin'
               ? "Don't have an account? Sign up"
@@ -396,8 +396,8 @@ export default function LoginPage() {
         </div>
 
         {/* Security / Compliance Footer */}
-        <div className="mt-5 pt-4 border-t border-[#CCD0CE] dark:border-[#253745] flex items-center justify-center gap-1.5 text-[11px] text-[#4A5C6A] dark:text-[#9BA8AB]">
-          <Lock className="w-3.5 h-3.5 text-[#253745] dark:text-[#9BA8AB]" />
+        <div className="mt-5 pt-4 border-t border-[#CFE4D8] dark:border-[#1E382D] flex items-center justify-center gap-1.5 text-[11px] text-[#52665D] dark:text-[#94ABA0]">
+          <Lock className="w-3.5 h-3.5 text-[#2E7D5B] dark:text-[#58C48F]" />
           <span>Encrypted with TLS 1.3 · Designed for SOC 2</span>
         </div>
       </div>

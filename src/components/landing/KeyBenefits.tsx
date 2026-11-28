@@ -31,10 +31,10 @@ export function KeyBenefits() {
       className="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
     >
       <div className="text-center max-w-2xl mx-auto mb-12">
-        <span className="text-sm font-semibold text-[#4A5C6A] dark:text-[#9BA8AB]">
+        <span className="text-xs font-mono font-semibold uppercase tracking-widest text-[#256B4C] dark:text-[#A7ECC5]">
           Key benefits
         </span>
-        <h2 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-[#06141B] dark:text-[#CCD0CE] font-serif">
+        <h2 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-[#1F2D27] dark:text-[#ECF4EF] font-serif">
           Built for teams that can&apos;t afford a compliance miss.
         </h2>
       </div>
@@ -45,15 +45,15 @@ export function KeyBenefits() {
           return (
             <div
               key={benefit.title}
-              className="bg-white dark:bg-[#11212D] rounded-lg border border-[#CCD0CE] dark:border-[#253745] p-6 shadow-sm"
+              className="bg-white dark:bg-[#0E1F18] rounded-xl border border-[#CFE4D8] dark:border-[#1E382D] p-6 shadow-sm"
             >
-              <div className="w-10 h-10 rounded-lg bg-[#E85D3F]/10 text-[#E85D3F] flex items-center justify-center mb-4">
+              <div className="w-10 h-10 rounded-lg bg-[#E6F1EB] dark:bg-[#143326] text-[#2E7D5B] dark:text-[#58C48F] border border-[#CFE4D8] dark:border-[#24523E] flex items-center justify-center mb-4">
                 <Icon aria-hidden="true" className="w-5 h-5" />
               </div>
-              <h3 className="text-lg font-bold text-[#06141B] dark:text-[#CCD0CE] font-serif">
+              <h3 className="text-lg font-bold text-[#1F2D27] dark:text-[#ECF4EF] font-serif">
                 {benefit.title}
               </h3>
-              <p className="mt-2 text-sm text-[#4A5C6A] dark:text-[#9BA8AB] leading-relaxed">
+              <p className="mt-2 text-sm text-[#52665D] dark:text-[#94ABA0] leading-relaxed">
                 {benefit.description}
               </p>
             </div>

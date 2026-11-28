@@ -3,39 +3,39 @@
 @tailwind utilities;
 
 :root {
-  --background: #F2F4F4;       /* Glacial Mist Canvas (tinted #CCD0CE) */
-  --foreground: #06141B;       /* Deepest Navy Ink */
-  --card: #FFFFFF;             /* Crisp Elevated Card */
-  --border: #CCD0CE;           /* Platinum Structural Border */
-  --muted: #CCD0CE;            /* Soft Platinum Surface */
-  --muted-foreground: #4A5C6A; /* Slate Secondary Text */
-  --text: #06141B;
-  --text-primary: #06141B;
-  --text-muted: #4A5C6A;
-  --sidebar: #11212D;          /* Dark Slate Sidebar */
-  --accent: #253745;           /* Steel Navy Accent */
+  --background: #F5F9F4;       /* Botanical Sage Mist Canvas */
+  --foreground: #1F2D27;       /* Deep Pine Charcoal Ink */
+  --card: #FFFFFF;             /* Crisp Elevated Surface */
+  --border: #CFE4D8;           /* Soft Sage Hairline Border */
+  --muted: #E6F1EB;            /* Botanical Tint Surface */
+  --muted-foreground: #52665D; /* Slate-Sage Secondary Text */
+  --text: #1F2D27;
+  --text-primary: #1F2D27;
+  --text-muted: #52665D;
+  --sidebar: #183529;          /* Deep Evergreen Sidebar */
+  --accent: #2E7D5B;           /* Emerald Governance Accent */
   --danger: #DC2626;           /* Blocking risks */
   --warning: #D97706;          /* Needs review */
   --info: #2563EB;             /* Informational */
-  --success: #16A34A;          /* Compliant */
+  --success: #2E7D5B;          /* Compliant */
 }
 
 .dark {
-  --background: #06141B;       /* Primary - Deep Navy */
-  --card: #11212D;             /* Accent - Dark Slate */
-  --border: #253745;           /* Secondary - Muted Navy */
-  --muted: #4A5C6A;            /* Muted Grey */
-  --muted-foreground: #9BA8AB; /* Secondary text */
-  --foreground: #CCD0CE;       /* Primary text */
-  --text: #CCD0CE;
-  --text-primary: #CCD0CE;
-  --text-muted: #9BA8AB;
-  --sidebar: #11212D;
-  --accent: #4A5C6A;
+  --background: #07130E;       /* Deep Evergreen Obsidian */
+  --card: #0E1F18;             /* Elevated Pine Slate */
+  --border: #1E382D;           /* Muted Evergreen Hairline */
+  --muted: #183227;            /* Soft Pine Surface */
+  --muted-foreground: #94ABA0; /* Sage Mist Secondary Text */
+  --foreground: #ECF4EF;       /* Primary Light Ink */
+  --text: #ECF4EF;
+  --text-primary: #ECF4EF;
+  --text-muted: #94ABA0;
+  --sidebar: #0E1F18;
+  --accent: #58C48F;           /* Luminous Sage Emerald */
   --danger: #EF4444;
   --warning: #F59E0B;
   --info: #60A5FA;
-  --success: #22C55E;
+  --success: #58C48F;
 }
 
 html {

@@ -213,7 +213,7 @@ export function FactsView({ initialFacts, initialDrafts = [] }: FactsViewProps) 
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
           onClick={() => setIsModalOpen(true)}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#11212D] hover:bg-[#184e3e] dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white dark:text-gray-950 text-xs font-semibold shadow-md transition-all self-start md:self-auto cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:hover:bg-[#48B07E] text-white dark:text-[#07130E] text-xs font-semibold shadow-md transition-all self-start md:self-auto cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           Anchor New Fact
@@ -296,7 +296,7 @@ export function FactsView({ initialFacts, initialDrafts = [] }: FactsViewProps) 
             <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
               Drift Alerts
             </span>
-            <FileWarning className="w-4 h-4 text-[#4A5C6A]" />
+            <FileWarning className="w-4 h-4 text-amber-600 dark:text-amber-400" />
           </div>
           <div className="mt-2 text-2xl font-bold text-[var(--text)]">
             {summary.driftedDraftsCount}
@@ -407,7 +407,7 @@ export function FactsView({ initialFacts, initialDrafts = [] }: FactsViewProps) 
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search claims or evidence citations..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[#11212D]/20 dark:focus:ring-emerald-400/20 transition-all"
+            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[#2E7D5B]/25 dark:focus:ring-[#58C48F]/25 transition-all"
           />
         </div>
 
@@ -426,7 +426,7 @@ export function FactsView({ initialFacts, initialDrafts = [] }: FactsViewProps) 
               onClick={() => setFreshnessFilter(tab.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 freshnessFilter === tab.id
-                  ? 'bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 shadow-xs'
+                  ? 'bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] shadow-xs'
                   : 'text-[var(--text-muted)] hover:text-[var(--text)]'
               }`}
             >
@@ -498,8 +498,8 @@ export function FactsView({ initialFacts, initialDrafts = [] }: FactsViewProps) 
 
                     {/* Evidence Drift Impact Section */}
                     {fact.driftedDrafts.length > 0 && (
-                      <div className="p-3 rounded-2xl bg-[#4A5C6A]/10 border border-[#4A5C6A]/25 space-y-2">
-                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#C84A1E] dark:text-[#4A5C6A]">
+                      <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 space-y-2">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-800 dark:text-amber-300">
                           <FileWarning className="w-3.5 h-3.5 shrink-0" />
                           <span>
                             Evidence Drift Detected in {fact.driftedDrafts.length} Draft
@@ -511,11 +511,11 @@ export function FactsView({ initialFacts, initialDrafts = [] }: FactsViewProps) 
                             <Link
                               key={match.draftId}
                               href={`/dashboard/review?contentId=${encodeURIComponent(match.draftId)}`}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[11px] font-semibold text-[var(--text)] hover:border-[#4A5C6A] transition-colors"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[11px] font-semibold text-[var(--text)] hover:border-amber-500/50 transition-colors"
                               title={`Matched terms: ${match.matchedTerms.join(', ')}`}
                             >
                               <span className="truncate max-w-[180px]">{match.draftTitle}</span>
-                              <ExternalLink className="w-3 h-3 text-[#4A5C6A] shrink-0" />
+                              <ExternalLink className="w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0" />
                             </Link>
                           ))}
                         </div>
@@ -558,7 +558,7 @@ export function FactsView({ initialFacts, initialDrafts = [] }: FactsViewProps) 
                         onClick={() => openRenewModal(fact)}
                         className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
                           isExpired || isExpiringSoon
-                            ? 'bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 shadow-xs hover:opacity-90'
+                            ? 'bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] shadow-xs hover:bg-[#256B4C] dark:hover:bg-[#48B07E]'
                             : 'border border-[var(--border)] bg-[var(--background)] text-[var(--text-muted)] hover:text-[var(--text)]'
                         }`}
                       >
@@ -604,7 +604,7 @@ export function FactsView({ initialFacts, initialDrafts = [] }: FactsViewProps) 
               <button
                 type="button"
                 onClick={() => setIsModalOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 text-xs font-semibold cursor-pointer hover:opacity-90"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] text-xs font-semibold cursor-pointer hover:bg-[#256B4C] dark:hover:bg-[#48B07E]"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Anchor First Fact
@@ -651,7 +651,7 @@ export function FactsView({ initialFacts, initialDrafts = [] }: FactsViewProps) 
                     onChange={(e) => setClaim(e.target.value)}
                     placeholder="e.g. 99.99% Uptime SLA verified with multi-region failover"
                     required
-                    className="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[#11212D]/20 dark:focus:ring-emerald-400/20"
+                    className="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[#2E7D5B]/25 dark:focus:ring-[#58C48F]/25"
                   />
                 </div>
 
@@ -665,7 +665,7 @@ export function FactsView({ initialFacts, initialDrafts = [] }: FactsViewProps) 
                     onChange={(e) => setEvidenceSource(e.target.value)}
                     placeholder="e.g. SOC 2 Type II Security Report (PwC 2026 Audit)"
                     required
-                    className="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[#11212D]/20 dark:focus:ring-emerald-400/20"
+                    className="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[#2E7D5B]/25 dark:focus:ring-[#58C48F]/25"
                   />
                 </div>
 
@@ -678,7 +678,7 @@ export function FactsView({ initialFacts, initialDrafts = [] }: FactsViewProps) 
                     value={expiryDate}
                     onChange={(e) => setExpiryDate(e.target.value)}
                     required
-                    className="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[#11212D]/20 dark:focus:ring-emerald-400/20"
+                    className="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[#2E7D5B]/25 dark:focus:ring-[#58C48F]/25"
                   />
                 </div>
 
@@ -693,7 +693,7 @@ export function FactsView({ initialFacts, initialDrafts = [] }: FactsViewProps) 
                   <button
                     type="submit"
                     disabled={isPending}
-                    className="px-5 py-2.5 rounded-xl bg-[#11212D] hover:bg-[#184e3e] dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white dark:text-gray-950 text-xs font-semibold shadow-md transition-all disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:hover:bg-[#48B07E] text-white dark:text-[#07130E] text-xs font-semibold shadow-md transition-all disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer"
                   >
                     {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                     <span>{isPending ? 'Anchoring...' : 'Save & Anchor'}</span>
@@ -745,7 +745,7 @@ export function FactsView({ initialFacts, initialDrafts = [] }: FactsViewProps) 
                     value={renewEvidenceSource}
                     onChange={(e) => setRenewEvidenceSource(e.target.value)}
                     required
-                    className="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[#11212D]/20 dark:focus:ring-emerald-400/20"
+                    className="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[#2E7D5B]/25 dark:focus:ring-[#58C48F]/25"
                   />
                 </div>
 
@@ -781,7 +781,7 @@ export function FactsView({ initialFacts, initialDrafts = [] }: FactsViewProps) 
                     value={renewExpiryDate}
                     onChange={(e) => setRenewExpiryDate(e.target.value)}
                     required
-                    className="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[#11212D]/20 dark:focus:ring-emerald-400/20"
+                    className="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[#2E7D5B]/25 dark:focus:ring-[#58C48F]/25"
                   />
                 </div>
 
@@ -796,7 +796,7 @@ export function FactsView({ initialFacts, initialDrafts = [] }: FactsViewProps) 
                   <button
                     type="submit"
                     disabled={isPending}
-                    className="px-5 py-2 rounded-xl bg-[#11212D] hover:bg-[#184e3e] dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white dark:text-gray-950 text-xs font-bold shadow-md transition-all disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer"
+                    className="px-5 py-2 rounded-xl bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:hover:bg-[#48B07E] text-white dark:text-[#07130E] text-xs font-bold shadow-md transition-all disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer"
                   >
                     {isPending ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />

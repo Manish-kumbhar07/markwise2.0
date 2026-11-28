@@ -161,24 +161,24 @@ export default function HowItWorksPage() {
   const activeMockup = STEP_MOCKUPS[activeStep.id] || STEP_MOCKUPS.explain;
 
   return (
-    <div className="min-h-screen bg-brand-ivory dark:bg-brand-forest text-brand-ink dark:text-brand-ivory transition-colors duration-300 font-inter selection:bg-brand-coral/20 selection:text-brand-forest-light">
+    <div className="min-h-screen bg-[#F5F9F4] dark:bg-[#07130E] text-[#1F2D27] dark:text-[#ECF4EF] transition-colors duration-300 font-sans selection:bg-[#2E7D5B]/20 selection:text-[#1F2D27] dark:selection:bg-[#58C48F]/30 dark:selection:text-[#ECF4EF]">
       {/* Top Header Bar */}
-      <header className="border-b border-brand-border dark:border-[#253745] bg-brand-cream/90 dark:bg-brand-forest-dark/90 backdrop-blur-md sticky top-0 z-40">
+      <header className="border-b border-[#CFE4D8] dark:border-[#1E382D] bg-[#F5F9F4]/90 dark:bg-[#07130E]/90 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-muted dark:text-zinc-300 hover:text-brand-forest dark:hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#52665D] dark:text-[#94ABA0] hover:text-[#1F2D27] dark:hover:text-[#ECF4EF] transition-colors"
             >
               <ArrowLeft aria-hidden="true" className="w-3.5 h-3.5" />
               <span>Back to Home</span>
             </Link>
-            <span className="text-brand-border dark:text-[#253745]" aria-hidden="true">|</span>
+            <span className="text-[#CFE4D8] dark:text-[#1E382D]" aria-hidden="true">|</span>
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-full bg-brand-forest dark:bg-white text-white dark:text-brand-forest flex items-center justify-center text-xs shadow-2xs">
-                <Workflow aria-hidden="true" className="w-3.5 h-3.5 text-brand-coral" />
+              <div className="w-6 h-6 rounded-lg bg-[#2E7D5B] dark:bg-[#143326] border border-[#256B4C] dark:border-[#24523E] text-white flex items-center justify-center text-xs shadow-2xs">
+                <Workflow aria-hidden="true" className="w-3.5 h-3.5 text-white dark:text-[#A7ECC5]" />
               </div>
-              <span className="font-serif font-bold text-sm tracking-tight text-brand-forest dark:text-brand-ivory">
+              <span className="font-serif font-bold text-sm tracking-tight text-[#1F2D27] dark:text-[#ECF4EF]">
                 The 10-Step Markwise Loop
               </span>
             </div>
@@ -187,13 +187,13 @@ export default function HowItWorksPage() {
           <div className="flex items-center gap-3">
             <Link
               href="/trust"
-              className="text-xs font-semibold text-brand-muted dark:text-zinc-300 hover:text-brand-forest dark:hover:text-white transition-colors"
+              className="text-xs font-semibold text-[#52665D] dark:text-[#94ABA0] hover:text-[#1F2D27] dark:hover:text-[#ECF4EF] transition-colors"
             >
               Trust Center
             </Link>
             <Link
               href="/login"
-              className="px-4 py-2 text-xs font-semibold text-white bg-brand-forest dark:bg-brand-coral hover:bg-brand-forest-dark dark:hover:bg-brand-coral-hover rounded-full transition-all inline-flex items-center gap-1.5 shadow-2xs cursor-pointer focus-visible:ring-2 focus-visible:ring-brand-coral focus-visible:outline-none"
+              className="px-4 py-2 text-xs font-semibold text-white bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:text-[#07130E] dark:hover:bg-[#7AD6A8] rounded-full transition-all inline-flex items-center gap-1.5 shadow-2xs cursor-pointer focus-visible:ring-2 focus-visible:ring-[#2E7D5B] focus-visible:outline-none"
             >
               <span>Test Sandbox</span>
               <ArrowRight aria-hidden="true" className="w-3.5 h-3.5" />
@@ -203,34 +203,34 @@ export default function HowItWorksPage() {
       </header>
 
       {/* Main Container */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-12 sm:space-y-16">
+      <main id="main-content" className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-12 sm:space-y-16">
         {/* Hero Section */}
         <div className="space-y-5 max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-forest/10 dark:bg-white/10 text-brand-forest dark:text-brand-ivory text-xs font-semibold uppercase tracking-wider">
-            <Workflow aria-hidden="true" className="w-3.5 h-3.5 text-brand-coral" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E6F1EB] dark:bg-[#143326] border border-[#CFE4D8] dark:border-[#24523E] text-[#256B4C] dark:text-[#A7ECC5] text-xs font-semibold uppercase tracking-wider">
+            <Workflow aria-hidden="true" className="w-3.5 h-3.5 text-[#2E7D5B] dark:text-[#58C48F]" />
             <span>Continuous Brand Governance Architecture</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-bold font-serif tracking-tight text-brand-forest dark:text-brand-ivory">
+          <h1 className="text-3xl sm:text-5xl font-bold font-serif tracking-tight text-[#1F2D27] dark:text-[#ECF4EF]">
             The 10-Step Markwise Loop
           </h1>
 
-          <p className="text-base sm:text-lg text-brand-muted dark:text-zinc-300 leading-relaxed">
+          <p className="text-base sm:text-lg text-[#52665D] dark:text-[#94ABA0] leading-relaxed">
             Enterprise brand governance cannot exist as a static PDF or a disconnected AI reviewer. Markwise operates as a continuous, closed-loop system where machine velocity executes scans and human judgment retains strategic governance:
           </p>
 
           {/* Color Legend Strip */}
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-brand-forest text-white text-xs font-semibold shadow-2xs">
-              <Bot aria-hidden="true" className="w-3.5 h-3.5 text-emerald-300" />
-              <span>Forest Green: 6 Autonomous AI Steps</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#2E7D5B] dark:bg-[#184E3A] text-white text-xs font-semibold shadow-2xs">
+              <Bot aria-hidden="true" className="w-3.5 h-3.5 text-[#A7ECC5]" />
+              <span>Emerald Green: 6 Autonomous AI Steps</span>
             </div>
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-brand-coral text-white text-xs font-semibold shadow-2xs">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-600 dark:bg-amber-600/90 text-white text-xs font-semibold shadow-2xs">
               <User aria-hidden="true" className="w-3.5 h-3.5" />
-              <span>Coral Orange: 4 Human Strategic Gates</span>
+              <span>Amber Gold: 4 Human Strategic Gates</span>
             </div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-cream dark:bg-white/5 border border-brand-border dark:border-[#253745] text-brand-subtle dark:text-zinc-400 text-xs font-mono">
-              <Check aria-hidden="true" className="w-3.5 h-3.5 text-emerald-600" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E6F1EB] dark:bg-[#0E1F18] border border-[#CFE4D8] dark:border-[#1E382D] text-[#52665D] dark:text-[#94ABA0] text-xs font-mono">
+              <Check aria-hidden="true" className="w-3.5 h-3.5 text-[#2E7D5B] dark:text-[#58C48F]" />
               <span>Zero Drift · 100% Cryptographic Audit</span>
             </div>
           </div>
@@ -239,15 +239,15 @@ export default function HowItWorksPage() {
         {/* 1. Interactive Horizontal Loop Stepper */}
         <section aria-labelledby="loop-stepper-heading" className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 id="loop-stepper-heading" className="text-xl font-bold font-serif text-brand-ink dark:text-brand-ivory">
+            <h2 id="loop-stepper-heading" className="text-xl font-bold font-serif text-[#1F2D27] dark:text-[#ECF4EF]">
               1. The End-to-End Loop Flow
             </h2>
-            <span className="text-xs text-brand-subtle dark:text-zinc-400 font-mono hidden sm:inline">
+            <span className="text-xs text-[#52665D] dark:text-[#94ABA0] font-mono hidden sm:inline">
               Click any step to inspect technical details
             </span>
           </div>
 
-          <div className="bg-white dark:bg-brand-forest-dark/70 rounded-2xl border border-brand-border dark:border-[#253745] p-4 sm:p-6 shadow-xs overflow-x-auto">
+          <div className="bg-white dark:bg-[#0E1F18] rounded-2xl border border-[#CFE4D8] dark:border-[#1E382D] p-4 sm:p-6 shadow-xs overflow-x-auto">
             <div className="min-w-[840px] flex items-center justify-between">
               {LOOP_STEPS.map((step, idx) => {
                 const isSelected = activeStepIndex === idx;
@@ -261,35 +261,35 @@ export default function HowItWorksPage() {
                       onClick={() => setActiveStepIndex(idx)}
                       className={`flex flex-col items-center gap-1.5 p-2 rounded-xl transition-all cursor-pointer text-center group ${
                         isSelected
-                          ? 'ring-2 ring-brand-coral bg-brand-cream/80 dark:bg-white/10 scale-105 shadow-xs'
-                          : 'hover:bg-brand-cream/50 dark:hover:bg-white/5 opacity-80 hover:opacity-100'
+                          ? 'ring-2 ring-[#2E7D5B] dark:ring-[#58C48F] bg-[#E6F1EB] dark:bg-[#143326] scale-105 shadow-xs'
+                          : 'hover:bg-[#E6F1EB]/60 dark:hover:bg-[#183227]/60 opacity-85 hover:opacity-100'
                       }`}
                       aria-label={`Step ${step.number}: ${step.name} (${step.actor})`}
                     >
                       <div
                         className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shadow-2xs transition-transform group-hover:scale-105 ${
                           isAI
-                            ? 'bg-brand-forest dark:bg-emerald-600 text-white'
-                            : 'bg-brand-coral text-white'
+                            ? 'bg-[#2E7D5B] dark:bg-[#184E3A] text-white'
+                            : 'bg-amber-600 text-white'
                         }`}
                       >
                         <StepIcon aria-hidden="true" className="w-4 h-4" />
                       </div>
-                      <span className="text-xs font-bold text-brand-ink dark:text-brand-ivory">
+                      <span className="text-xs font-bold text-[#1F2D27] dark:text-[#ECF4EF]">
                         {step.number}. {step.name}
                       </span>
                       <span
                         className={`text-[9px] uppercase font-mono font-bold px-1.5 py-0.5 rounded ${
                           isAI
-                            ? 'bg-brand-forest/10 dark:bg-white/10 text-brand-forest dark:text-emerald-300'
-                            : 'bg-brand-coral/10 text-brand-coral'
+                            ? 'bg-[#E6F1EB] dark:bg-[#143326] text-[#256B4C] dark:text-[#A7ECC5]'
+                            : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
                         }`}
                       >
                         {step.actor}
                       </span>
                     </button>
                     {idx < LOOP_STEPS.length - 1 && (
-                      <div className="w-4 sm:w-6 h-[2px] bg-brand-border dark:bg-[#253745] mx-1 shrink-0 self-center mb-6" />
+                      <div className="w-4 sm:w-6 h-[2px] bg-[#CFE4D8] dark:bg-[#1E382D] mx-1 shrink-0 self-center mb-6" />
                     )}
                   </div>
                 );
@@ -298,21 +298,21 @@ export default function HowItWorksPage() {
           </div>
 
           {/* Active Step Spotlight Panel */}
-          <div className="bg-brand-cream dark:bg-brand-forest-dark/80 rounded-2xl border-2 border-brand-border dark:border-[#253745] p-6 sm:p-8 shadow-xs space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-brand-border dark:border-[#253745]">
+          <div className="bg-[#E6F1EB]/70 dark:bg-[#0E1F18] rounded-2xl border-2 border-[#CFE4D8] dark:border-[#1E382D] p-6 sm:p-8 shadow-xs space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#CFE4D8] dark:border-[#1E382D]">
               <div className="flex items-center gap-3">
                 <div
                   className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-sm shrink-0 ${
-                    isActiveAI ? 'bg-brand-forest dark:bg-emerald-600' : 'bg-brand-coral'
+                    isActiveAI ? 'bg-[#2E7D5B] dark:bg-[#184E3A]' : 'bg-amber-600'
                   }`}
                 >
                   <ActiveIcon aria-hidden="true" className="w-6 h-6 stroke-[2.2]" />
                 </div>
                 <div>
-                  <div className="text-[11px] font-mono uppercase tracking-wider text-brand-subtle dark:text-zinc-400">
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-[#52665D] dark:text-[#94ABA0]">
                     Step {activeStep.number} of 10 · {activeStep.role}
                   </div>
-                  <h3 className="text-2xl font-bold font-serif text-brand-ink dark:text-brand-ivory">
+                  <h3 className="text-2xl font-bold font-serif text-[#1F2D27] dark:text-[#ECF4EF]">
                     {activeStep.name}
                   </h3>
                 </div>
@@ -322,13 +322,13 @@ export default function HowItWorksPage() {
                 <span
                   className={`text-xs uppercase font-mono font-bold px-3 py-1 rounded-full ${
                     isActiveAI
-                      ? 'bg-brand-forest text-white dark:bg-emerald-600'
-                      : 'bg-brand-coral text-white'
+                      ? 'bg-[#2E7D5B] text-white dark:bg-[#184E3A] dark:text-[#A7ECC5]'
+                      : 'bg-amber-600 text-white'
                   }`}
                 >
                   {isActiveAI ? 'Autonomous AI Step' : 'Human Strategic Gate'}
                 </span>
-                <span className="text-xs text-brand-subtle dark:text-zinc-400 font-mono bg-white dark:bg-white/10 px-2.5 py-1 rounded-full border border-brand-border dark:border-[#253745]">
+                <span className="text-xs text-[#52665D] dark:text-[#94ABA0] font-mono bg-white dark:bg-[#07130E] px-2.5 py-1 rounded-full border border-[#CFE4D8] dark:border-[#1E382D]">
                   {activeStep.latency}
                 </span>
               </div>
@@ -337,8 +337,8 @@ export default function HowItWorksPage() {
             {/* Prominent Short Description Quote */}
             <div className={`p-4 rounded-xl border-l-4 shadow-2xs ${
               isActiveAI
-                ? 'bg-emerald-50 dark:bg-emerald-950/30 border-brand-forest dark:border-emerald-500 text-brand-forest dark:text-emerald-200'
-                : 'bg-orange-50 dark:bg-orange-950/30 border-brand-coral text-orange-950 dark:text-orange-200'
+                ? 'bg-[#F5F9F4] dark:bg-[#143326]/60 border-[#2E7D5B] dark:border-[#58C48F] text-[#256B4C] dark:text-[#A7ECC5]'
+                : 'bg-amber-50 dark:bg-amber-950/30 border-amber-600 text-amber-950 dark:text-amber-200'
             }`}>
               <span className="block text-[11px] font-mono font-bold uppercase tracking-wider mb-1 opacity-80">
                 Core Step Function
@@ -348,42 +348,42 @@ export default function HowItWorksPage() {
               </p>
             </div>
 
-            <p className="text-sm text-brand-muted dark:text-zinc-300 leading-relaxed">
+            <p className="text-sm text-[#52665D] dark:text-[#94ABA0] leading-relaxed">
               {activeStep.description}
             </p>
 
             {/* Technical Payloads Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-4 rounded-xl bg-white dark:bg-white/5 border border-brand-border dark:border-[#253745] space-y-1">
-                <span className="text-[10px] font-mono uppercase font-bold text-brand-subtle block">
+              <div className="p-4 rounded-xl bg-white dark:bg-[#07130E] border border-[#CFE4D8] dark:border-[#1E382D] space-y-1">
+                <span className="text-[10px] font-mono uppercase font-bold text-[#52665D] dark:text-[#94ABA0] block">
                   Input Contract
                 </span>
-                <p className="text-xs text-brand-ink dark:text-zinc-200 font-medium">
+                <p className="text-xs text-[#1F2D27] dark:text-[#ECF4EF] font-medium">
                   {activeStep.input}
                 </p>
               </div>
-              <div className="p-4 rounded-xl bg-white dark:bg-white/5 border border-brand-border dark:border-[#253745] space-y-1">
-                <span className="text-[10px] font-mono uppercase font-bold text-brand-subtle block">
+              <div className="p-4 rounded-xl bg-white dark:bg-[#07130E] border border-[#CFE4D8] dark:border-[#1E382D] space-y-1">
+                <span className="text-[10px] font-mono uppercase font-bold text-[#52665D] dark:text-[#94ABA0] block">
                   Output Artifact
                 </span>
-                <p className="text-xs text-brand-ink dark:text-zinc-200 font-medium">
+                <p className="text-xs text-[#1F2D27] dark:text-[#ECF4EF] font-medium">
                   {activeStep.output}
                 </p>
               </div>
             </div>
 
             {/* Code / Artifact Live Preview Mockup */}
-            <div className="bg-zinc-900 rounded-xl p-4 sm:p-5 border border-zinc-800 text-zinc-100 font-mono text-xs space-y-2 overflow-x-auto shadow-inner">
-              <div className="flex items-center justify-between text-[11px] text-zinc-400 pb-2 border-b border-zinc-800">
+            <div className="bg-[#0B1B14] rounded-xl p-4 sm:p-5 border border-[#1E382D] text-[#ECF4EF] font-mono text-xs space-y-2 overflow-x-auto shadow-inner">
+              <div className="flex items-center justify-between text-[11px] text-[#94ABA0] pb-2 border-b border-[#1E382D]">
                 <div className="flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/80" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-green-500/80" />
-                  <span className="ml-1 text-zinc-300 font-semibold">{activeMockup.label}</span>
+                  <div className="w-2.5 h-2.5 rounded-full bg-rose-400/80" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-[#58C48F]/90" />
+                  <span className="ml-1 text-[#ECF4EF] font-semibold">{activeMockup.label}</span>
                 </div>
-                <span className="text-[10px] text-zinc-500">Live Execution Payload</span>
+                <span className="text-[10px] text-[#94ABA0]">Live Execution Payload</span>
               </div>
-              <pre className="text-zinc-300 leading-relaxed text-[11px] whitespace-pre-wrap">
+              <pre className="text-[#C9DCD2] leading-relaxed text-[11px] whitespace-pre-wrap">
                 {activeMockup.code}
               </pre>
             </div>
@@ -393,18 +393,18 @@ export default function HowItWorksPage() {
               <button
                 type="button"
                 onClick={() => setActiveStepIndex((prev) => (prev > 0 ? prev - 1 : LOOP_STEPS.length - 1))}
-                className="px-4 py-2 rounded-full border border-brand-border dark:border-[#253745] bg-white dark:bg-white/10 hover:bg-brand-cream text-xs font-semibold text-brand-ink dark:text-brand-ivory transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-2xs"
+                className="px-4 py-2 rounded-full border border-[#CFE4D8] dark:border-[#1E382D] bg-white dark:bg-[#07130E] hover:bg-[#F5F9F4] dark:hover:bg-[#143326] text-xs font-semibold text-[#1F2D27] dark:text-[#ECF4EF] transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-2xs"
               >
                 <ChevronLeft aria-hidden="true" className="w-4 h-4" />
                 <span>Previous Step</span>
               </button>
-              <span className="text-xs font-mono text-brand-subtle dark:text-zinc-400">
+              <span className="text-xs font-mono text-[#52665D] dark:text-[#94ABA0]">
                 {activeStep.number} / {LOOP_STEPS.length}
               </span>
               <button
                 type="button"
                 onClick={() => setActiveStepIndex((prev) => (prev < LOOP_STEPS.length - 1 ? prev + 1 : 0))}
-                className="px-4 py-2 rounded-full bg-brand-forest dark:bg-brand-coral hover:bg-brand-forest-dark text-xs font-semibold text-white transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-2xs"
+                className="px-4 py-2 rounded-full bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:text-[#07130E] dark:hover:bg-[#7AD6A8] text-xs font-semibold text-white transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-2xs"
               >
                 <span>Next Step</span>
                 <ChevronRight aria-hidden="true" className="w-4 h-4" />
@@ -415,25 +415,25 @@ export default function HowItWorksPage() {
 
         {/* 2. Full Connected Vertical Timeline */}
         <section aria-labelledby="vertical-timeline-heading" className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-brand-border dark:border-[#253745]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#CFE4D8] dark:border-[#1E382D]">
             <div>
-              <h2 id="vertical-timeline-heading" className="text-2xl font-bold font-serif text-brand-ink dark:text-brand-ivory">
+              <h2 id="vertical-timeline-heading" className="text-2xl font-bold font-serif text-[#1F2D27] dark:text-[#ECF4EF]">
                 2. Detailed Vertical Timeline &amp; Descriptions
               </h2>
-              <p className="text-xs text-brand-muted dark:text-zinc-400 mt-0.5">
+              <p className="text-xs text-[#52665D] dark:text-[#94ABA0] mt-0.5">
                 Every step documented with inputs, outputs, latency SLAs, and governance boundaries.
               </p>
             </div>
 
             {/* Filter Toggle Buttons */}
-            <div className="flex items-center gap-1 bg-brand-cream dark:bg-brand-forest-dark p-1 rounded-xl border border-brand-border dark:border-[#253745] shrink-0">
+            <div className="flex items-center gap-1 bg-[#E6F1EB] dark:bg-[#0E1F18] p-1 rounded-xl border border-[#CFE4D8] dark:border-[#1E382D] shrink-0">
               <button
                 type="button"
                 onClick={() => setFilter('all')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   filter === 'all'
-                    ? 'bg-white dark:bg-white/20 text-brand-forest dark:text-white shadow-2xs font-bold'
-                    : 'text-brand-subtle hover:text-brand-forest dark:text-zinc-400'
+                    ? 'bg-white dark:bg-[#143326] text-[#1F2D27] dark:text-[#ECF4EF] shadow-2xs font-bold'
+                    : 'text-[#52665D] hover:text-[#1F2D27] dark:text-[#94ABA0]'
                 }`}
               >
                 All 10 Steps
@@ -443,11 +443,11 @@ export default function HowItWorksPage() {
                 onClick={() => setFilter('ai')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
                   filter === 'ai'
-                    ? 'bg-brand-forest text-white shadow-2xs font-bold'
-                    : 'text-brand-subtle hover:text-brand-forest dark:text-zinc-400'
+                    ? 'bg-[#2E7D5B] text-white shadow-2xs font-bold'
+                    : 'text-[#52665D] hover:text-[#1F2D27] dark:text-[#94ABA0]'
                 }`}
               >
-                <Bot aria-hidden="true" className="w-3.5 h-3.5 text-emerald-300" />
+                <Bot aria-hidden="true" className="w-3.5 h-3.5" />
                 <span>AI Steps (6)</span>
               </button>
               <button
@@ -455,8 +455,8 @@ export default function HowItWorksPage() {
                 onClick={() => setFilter('human')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
                   filter === 'human'
-                    ? 'bg-brand-coral text-white shadow-2xs font-bold'
-                    : 'text-brand-subtle hover:text-brand-forest dark:text-zinc-400'
+                    ? 'bg-amber-600 text-white shadow-2xs font-bold'
+                    : 'text-[#52665D] hover:text-[#1F2D27] dark:text-[#94ABA0]'
                 }`}
               >
                 <User aria-hidden="true" className="w-3.5 h-3.5" />
@@ -466,7 +466,7 @@ export default function HowItWorksPage() {
           </div>
 
           {/* Connected Timeline Track */}
-          <div className="relative pl-6 sm:pl-10 space-y-8 before:absolute before:left-3 sm:before:left-5 before:top-4 before:bottom-4 before:w-0.5 before:bg-brand-border dark:before:bg-[#253745]">
+          <div className="relative pl-6 sm:pl-10 space-y-8 before:absolute before:left-3 sm:before:left-5 before:top-4 before:bottom-4 before:w-0.5 before:bg-[#CFE4D8] dark:before:bg-[#1E382D]">
             {filteredSteps.map((step) => {
               const Icon = STEP_ICONS[step.iconName] || Sparkles;
               const isAI = step.actor === 'AI';
@@ -480,10 +480,10 @@ export default function HowItWorksPage() {
                 >
                   {/* Timeline Circular Step Marker */}
                   <div
-                    className={`absolute -left-6 sm:-left-10 top-5 w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-bold text-xs shadow-md border-2 border-white dark:border-brand-forest ${
+                    className={`absolute -left-6 sm:-left-10 top-5 w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-bold text-xs shadow-md border-2 border-[#F5F9F4] dark:border-[#07130E] ${
                       isAI
-                        ? 'bg-brand-forest text-white dark:bg-emerald-600'
-                        : 'bg-brand-coral text-white'
+                        ? 'bg-[#2E7D5B] text-white dark:bg-[#184E3A]'
+                        : 'bg-amber-600 text-white'
                     }`}
                   >
                     <span className="text-[10px] sm:text-xs">{step.number}</span>
@@ -491,27 +491,27 @@ export default function HowItWorksPage() {
 
                   {/* Step Card */}
                   <div
-                    className={`bg-white dark:bg-brand-forest-dark/60 rounded-2xl border p-6 sm:p-7 shadow-xs space-y-4 hover:shadow-md transition-shadow ${
+                    className={`bg-white dark:bg-[#0E1F18] rounded-2xl border p-6 sm:p-7 shadow-xs space-y-4 hover:shadow-md transition-shadow ${
                       isAI
-                        ? 'border-brand-forest/20 dark:border-emerald-500/30'
-                        : 'border-brand-coral/30 dark:border-brand-coral/40'
+                        ? 'border-[#CFE4D8] dark:border-[#1E382D]'
+                        : 'border-amber-300/70 dark:border-amber-500/30'
                     }`}
                   >
                     {/* Card Header */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-brand-border dark:border-[#253745]">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#CFE4D8] dark:border-[#1E382D]">
                       <div className="flex items-center gap-3">
                         <div
                           className={`w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0 shadow-2xs ${
-                            isAI ? 'bg-brand-forest dark:bg-emerald-600' : 'bg-brand-coral'
+                            isAI ? 'bg-[#2E7D5B] dark:bg-[#184E3A]' : 'bg-amber-600'
                           }`}
                         >
                           <Icon aria-hidden="true" className="w-5 h-5 stroke-[2]" />
                         </div>
                         <div>
-                          <div className="text-[10px] font-mono uppercase tracking-wider text-brand-subtle dark:text-zinc-400">
+                          <div className="text-[10px] font-mono uppercase tracking-wider text-[#52665D] dark:text-[#94ABA0]">
                             Step {step.number} of 10 · {step.role}
                           </div>
-                          <h3 className="text-xl font-bold font-serif text-brand-ink dark:text-brand-ivory">
+                          <h3 className="text-xl font-bold font-serif text-[#1F2D27] dark:text-[#ECF4EF]">
                             {step.name}
                           </h3>
                         </div>
@@ -521,13 +521,13 @@ export default function HowItWorksPage() {
                         <span
                           className={`text-[10px] uppercase font-mono font-bold px-2.5 py-1 rounded-full ${
                             isAI
-                              ? 'bg-brand-forest/10 dark:bg-white/10 text-brand-forest dark:text-emerald-300'
-                              : 'bg-brand-coral/10 text-brand-coral'
+                              ? 'bg-[#E6F1EB] dark:bg-[#143326] text-[#256B4C] dark:text-[#A7ECC5]'
+                              : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
                           }`}
                         >
                           {isAI ? 'Autonomous AI' : 'Human Strategic'}
                         </span>
-                        <span className="text-xs text-brand-subtle dark:text-zinc-400 font-mono">
+                        <span className="text-xs text-[#52665D] dark:text-[#94ABA0] font-mono">
                           {step.latency}
                         </span>
                       </div>
@@ -537,8 +537,8 @@ export default function HowItWorksPage() {
                     <div
                       className={`p-3.5 rounded-xl border-l-4 text-xs sm:text-sm font-semibold ${
                         isAI
-                          ? 'bg-emerald-50 dark:bg-emerald-950/20 border-brand-forest dark:border-emerald-500 text-brand-forest dark:text-emerald-200'
-                          : 'bg-orange-50 dark:bg-orange-950/20 border-brand-coral text-orange-950 dark:text-orange-200'
+                          ? 'bg-[#F5F9F4] dark:bg-[#143326]/50 border-[#2E7D5B] dark:border-[#58C48F] text-[#256B4C] dark:text-[#A7ECC5]'
+                          : 'bg-amber-50 dark:bg-amber-950/20 border-amber-600 text-amber-950 dark:text-amber-200'
                       }`}
                     >
                       <span className="font-bold">{step.name}: </span>
@@ -546,25 +546,25 @@ export default function HowItWorksPage() {
                     </div>
 
                     {/* Detailed Body */}
-                    <p className="text-xs sm:text-sm text-brand-muted dark:text-zinc-300 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#52665D] dark:text-[#94ABA0] leading-relaxed">
                       {step.description}
                     </p>
 
                     {/* Technical Contracts Grid */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                      <div className="bg-brand-cream dark:bg-white/5 rounded-xl p-3 space-y-1 border border-brand-border dark:border-[#253745]">
-                        <span className="text-[9px] uppercase font-mono font-bold text-brand-subtle block">
+                      <div className="bg-[#F5F9F4] dark:bg-[#07130E] rounded-xl p-3 space-y-1 border border-[#CFE4D8] dark:border-[#1E382D]">
+                        <span className="text-[9px] uppercase font-mono font-bold text-[#52665D] dark:text-[#94ABA0] block">
                           Input Contract
                         </span>
-                        <p className="text-brand-ink dark:text-brand-ivory text-xs font-sans">
+                        <p className="text-[#1F2D27] dark:text-[#ECF4EF] text-xs font-sans">
                           {step.input}
                         </p>
                       </div>
-                      <div className="bg-brand-cream dark:bg-white/5 rounded-xl p-3 space-y-1 border border-brand-border dark:border-[#253745]">
-                        <span className="text-[9px] uppercase font-mono font-bold text-brand-subtle block">
+                      <div className="bg-[#F5F9F4] dark:bg-[#07130E] rounded-xl p-3 space-y-1 border border-[#CFE4D8] dark:border-[#1E382D]">
+                        <span className="text-[9px] uppercase font-mono font-bold text-[#52665D] dark:text-[#94ABA0] block">
                           Output Artifact
                         </span>
-                        <p className="text-brand-ink dark:text-brand-ivory text-xs font-sans">
+                        <p className="text-[#1F2D27] dark:text-[#ECF4EF] text-xs font-sans">
                           {step.output}
                         </p>
                       </div>
@@ -572,12 +572,12 @@ export default function HowItWorksPage() {
 
                     {/* Artifact Snippet */}
                     {mockup && (
-                      <div className="bg-zinc-900 rounded-xl p-3.5 border border-zinc-800 text-zinc-100 font-mono text-[11px] space-y-1.5 overflow-x-auto shadow-inner">
-                        <div className="flex items-center justify-between text-[10px] text-zinc-400">
+                      <div className="bg-[#0B1B14] rounded-xl p-3.5 border border-[#1E382D] text-[#ECF4EF] font-mono text-[11px] space-y-1.5 overflow-x-auto shadow-inner">
+                        <div className="flex items-center justify-between text-[10px] text-[#94ABA0]">
                           <span>{mockup.label}</span>
-                          <span className="text-zinc-500">Payload Preview</span>
+                          <span className="text-[#94ABA0]/70">Payload Preview</span>
                         </div>
-                        <pre className="text-zinc-300 whitespace-pre-wrap">
+                        <pre className="text-[#C9DCD2] whitespace-pre-wrap">
                           {mockup.code}
                         </pre>
                       </div>
@@ -591,64 +591,64 @@ export default function HowItWorksPage() {
 
         {/* 3. Old Way vs The Markwise Loop Comparison */}
         <section aria-labelledby="loop-comparison-heading" className="space-y-4">
-          <h2 id="loop-comparison-heading" className="text-2xl font-bold font-serif text-brand-ink dark:text-brand-ivory">
+          <h2 id="loop-comparison-heading" className="text-2xl font-bold font-serif text-[#1F2D27] dark:text-[#ECF4EF]">
             3. Why The Loop Matters: Broken PDF Guidelines vs. Living Loop
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* The Old Way */}
-            <div className="bg-red-50/60 dark:bg-red-950/20 border-2 border-red-200 dark:border-red-900/50 rounded-2xl p-6 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase text-red-700 dark:text-red-400">
-                <span className="w-5 h-5 rounded-full bg-red-100 dark:bg-red-900 flex items-center justify-center font-bold">✕</span>
+            <div className="bg-rose-50/70 dark:bg-rose-950/20 border-2 border-rose-200 dark:border-rose-900/50 rounded-2xl p-6 space-y-3">
+              <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase text-rose-700 dark:text-rose-400">
+                <span className="w-5 h-5 rounded-full bg-rose-100 dark:bg-rose-900 flex items-center justify-center font-bold">✕</span>
                 <span>The Broken Old Way (Static PDFs)</span>
               </div>
-              <h3 className="text-lg font-bold font-serif text-brand-ink dark:text-brand-ivory">
+              <h3 className="text-lg font-bold font-serif text-[#1F2D27] dark:text-[#ECF4EF]">
                 Disconnected, Amnesiac &amp; Manual
               </h3>
-              <ul className="space-y-2 text-xs text-brand-muted dark:text-zinc-300">
+              <ul className="space-y-2 text-xs text-[#52665D] dark:text-[#94ABA0]">
                 <li className="flex items-start gap-2">
-                  <span className="text-red-600 font-bold shrink-0 mt-0.5">•</span>
+                  <span className="text-rose-600 font-bold shrink-0 mt-0.5">•</span>
                   <span><strong>Static 80-page brand books</strong> that creators rarely open or memorize.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-red-600 font-bold shrink-0 mt-0.5">•</span>
+                  <span className="text-rose-600 font-bold shrink-0 mt-0.5">•</span>
                   <span><strong>Zero causal explanation:</strong> Reviewers leave vague comments like &quot;doesn&apos;t sound right&quot;.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-red-600 font-bold shrink-0 mt-0.5">•</span>
+                  <span className="text-rose-600 font-bold shrink-0 mt-0.5">•</span>
                   <span><strong>Zero memory:</strong> When legal corrects copy, the exact same mistake repeats next month.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-red-600 font-bold shrink-0 mt-0.5">•</span>
+                  <span className="text-rose-600 font-bold shrink-0 mt-0.5">•</span>
                   <span><strong>Staging drift:</strong> Approved drafts get silently altered in CMS before publication.</span>
                 </li>
               </ul>
             </div>
 
             {/* The Markwise Way */}
-            <div className="bg-emerald-50/60 dark:bg-emerald-950/20 border-2 border-emerald-300 dark:border-emerald-800/60 rounded-2xl p-6 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase text-emerald-800 dark:text-emerald-300">
-                <span className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900 flex items-center justify-center font-bold">✓</span>
+            <div className="bg-[#E6F1EB]/70 dark:bg-[#0E1F18] border-2 border-[#A9CDB9] dark:border-[#24523E] rounded-2xl p-6 space-y-3">
+              <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase text-[#256B4C] dark:text-[#A7ECC5]">
+                <span className="w-5 h-5 rounded-full bg-white dark:bg-[#143326] flex items-center justify-center font-bold">✓</span>
                 <span>The Markwise Closed-Loop (Continuous Intelligence)</span>
               </div>
-              <h3 className="text-lg font-bold font-serif text-brand-ink dark:text-brand-ivory">
+              <h3 className="text-lg font-bold font-serif text-[#1F2D27] dark:text-[#ECF4EF]">
                 Causal, Self-Improving &amp; Cryptographically Sealed
               </h3>
-              <ul className="space-y-2 text-xs text-brand-muted dark:text-zinc-300">
+              <ul className="space-y-2 text-xs text-[#52665D] dark:text-[#94ABA0]">
                 <li className="flex items-start gap-2">
-                  <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                  <Check className="w-3.5 h-3.5 text-[#2E7D5B] dark:text-[#58C48F] shrink-0 mt-0.5" />
                   <span><strong>Executable YAML codices:</strong> Rules run live in milliseconds against every sentence.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                  <Check className="w-3.5 h-3.5 text-[#2E7D5B] dark:text-[#58C48F] shrink-0 mt-0.5" />
                   <span><strong>Causal citations:</strong> Every flag links to the statute, guideline, and Fact Vault anchor.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                  <Check className="w-3.5 h-3.5 text-[#2E7D5B] dark:text-[#58C48F] shrink-0 mt-0.5" />
                   <span><strong>Correction Memory:</strong> Accepted reviews train versioned rule improvements (e.g. v2.4).</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                  <Check className="w-3.5 h-3.5 text-[#2E7D5B] dark:text-[#58C48F] shrink-0 mt-0.5" />
                   <span><strong>Immutable SHA-256 seals:</strong> Live CMS sentinel alerts within milliseconds if text drifts.</span>
                 </li>
               </ul>
@@ -657,24 +657,24 @@ export default function HowItWorksPage() {
         </section>
 
         {/* 4. Bottom Action CTA */}
-        <section className="bg-white dark:bg-brand-forest-dark/80 rounded-2xl border border-brand-border dark:border-[#253745] p-8 sm:p-10 text-center space-y-4 shadow-xs">
-          <h2 className="text-2xl sm:text-3xl font-bold font-serif text-brand-forest dark:text-brand-ivory">
+        <section className="bg-white dark:bg-[#0E1F18] rounded-2xl border border-[#CFE4D8] dark:border-[#1E382D] p-8 sm:p-10 text-center space-y-4 shadow-xs">
+          <h2 className="text-2xl sm:text-3xl font-bold font-serif text-[#1F2D27] dark:text-[#ECF4EF]">
             Ready to Deploy the 10-Step Loop to Your Brand?
           </h2>
-          <p className="text-xs sm:text-sm text-brand-muted dark:text-zinc-300 max-w-xl mx-auto leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#52665D] dark:text-[#94ABA0] max-w-xl mx-auto leading-relaxed">
             Test the interactive review cockpit, inspect live causal explainability, and experience how machine scanning and human governance unite.
           </p>
           <div className="pt-3 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/login"
-              className="px-6 py-2.5 text-xs sm:text-sm font-semibold text-white bg-brand-forest dark:bg-brand-coral hover:bg-brand-forest-dark dark:hover:bg-brand-coral-hover rounded-full transition-all inline-flex items-center gap-1.5 shadow-xs"
+              className="px-6 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:text-[#07130E] dark:hover:bg-[#7AD6A8] rounded-full transition-all inline-flex items-center gap-1.5 shadow-xs"
             >
               <span>Test Interactive Sandbox</span>
               <ArrowRight aria-hidden="true" className="w-3.5 h-3.5" />
             </Link>
             <Link
               href="/trust"
-              className="px-6 py-2.5 text-xs sm:text-sm font-semibold text-brand-forest dark:text-brand-ivory border border-brand-border-dark dark:border-[#253745] bg-white dark:bg-white/10 rounded-full hover:bg-white/80 transition-all cursor-pointer"
+              className="px-6 py-2.5 text-xs sm:text-sm font-semibold text-[#1F2D27] dark:text-[#ECF4EF] border border-[#CFE4D8] dark:border-[#1E382D] bg-[#F5F9F4] dark:bg-[#07130E] rounded-full hover:bg-[#E6F1EB] dark:hover:bg-[#143326] transition-all cursor-pointer"
             >
               <span>Security &amp; Trust Center</span>
             </Link>

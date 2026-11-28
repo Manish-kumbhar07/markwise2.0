@@ -275,7 +275,7 @@ export function Header({
             }}
             placeholder="Search rules, facts, drafts, or pages..."
             aria-label="Search workspace"
-            className="w-full pl-10 pr-14 py-2 text-xs rounded-xl bg-[var(--background)]/80 border border-[var(--border)] text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-[#253745] dark:focus:ring-[#9BA8AB] focus:border-transparent transition-all"
+            className="w-full pl-10 pr-14 py-2 text-xs rounded-xl bg-[var(--background)]/80 border border-[var(--border)] text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-[#2E7D5B] dark:focus:ring-[#58C48F] focus:border-transparent transition-all"
           />
           {searchQuery ? (
             <button
@@ -384,7 +384,7 @@ export function Header({
           >
             <Bell className="w-4 h-4" />
             {unreadNotifications.length > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#11212D] dark:bg-[#CCD0CE] text-white dark:text-[#06141B] text-[9px] font-bold flex items-center justify-center shadow-xs">
+              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] text-[9px] font-bold flex items-center justify-center shadow-xs">
                 {unreadNotifications.length > 9 ? '9+' : unreadNotifications.length}
               </span>
             )}
@@ -407,7 +407,7 @@ export function Header({
                   <button
                     type="button"
                     onClick={markAllRead}
-                    className="text-[11px] font-semibold text-[#11212D] dark:text-[#CCD0CE] hover:underline cursor-pointer"
+                    className="text-[11px] font-semibold text-[#2E7D5B] dark:text-[#58C48F] hover:underline cursor-pointer"
                   >
                     Mark all read
                   </button>
@@ -459,7 +459,7 @@ export function Header({
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5">
                             {!isRead && (
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#253745] dark:bg-[#CCD0CE] shrink-0" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#2E7D5B] dark:bg-[#58C48F] shrink-0" />
                             )}
                             <p className="text-xs font-semibold text-[var(--text)] truncate">
                               {item.title}
@@ -479,7 +479,7 @@ export function Header({
                 <Link
                   href="/dashboard/approvals"
                   onClick={() => setNotifOpen(false)}
-                  className="font-semibold text-[#11212D] dark:text-[#CCD0CE] hover:underline"
+                  className="font-semibold text-[#2E7D5B] dark:text-[#58C48F] hover:underline"
                 >
                   Open Approval Queue
                 </Link>
@@ -504,9 +504,9 @@ export function Header({
         >
           {mounted ? (
             resolvedTheme === 'dark' ? (
-              <Sun className="w-4 h-4 text-[#CCD0CE] transition-transform duration-200 hover:rotate-45" />
+              <Sun className="w-4 h-4 text-[#A7ECC5] transition-transform duration-200 hover:rotate-45" />
             ) : (
-              <Moon className="w-4 h-4 text-[#11212D] transition-transform duration-200 hover:-rotate-12" />
+              <Moon className="w-4 h-4 text-[#1F2D27] transition-transform duration-200 hover:-rotate-12" />
             )
           ) : (
             <div className="w-4 h-4 rounded-full bg-[var(--border)] animate-pulse" />
@@ -532,13 +532,13 @@ export function Header({
             }`}
           >
             <div className="relative">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#11212D] to-[#253745] text-[#CCD0CE] flex items-center justify-center font-bold text-xs shadow-xs border border-[#4A5C6A]/50">
+              <div className="w-9 h-9 rounded-xl bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] flex items-center justify-center font-bold text-xs shadow-xs border border-[#256B4C]/30 dark:border-[#A7ECC5]/40">
                 {user.initials}
               </div>
               <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 border-2 border-[var(--card)] rounded-full" />
             </div>
             <div className="hidden md:flex flex-col text-left max-w-[160px]">
-              <span className="text-xs font-semibold text-[var(--text)] group-hover:text-[#11212D] dark:group-hover:text-white transition-colors truncate">
+              <span className="text-xs font-semibold text-[var(--text)] group-hover:text-[#2E7D5B] dark:group-hover:text-[#A7ECC5] transition-colors truncate">
                 {workspace.name}
               </span>
               <span className="text-[10px] text-[var(--text-muted)] truncate">
@@ -557,7 +557,7 @@ export function Header({
               {/* Account Summary */}
               <div className="p-4 border-b border-[var(--border)] space-y-2.5">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#11212D] dark:bg-[#253745] text-[#CCD0CE] flex items-center justify-center font-bold text-sm shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] flex items-center justify-center font-bold text-sm shrink-0">
                     {user.initials}
                   </div>
                   <div className="min-w-0">
@@ -608,7 +608,7 @@ export function Header({
                         onClick={() => handleSwitchWorkspace(ws.id)}
                         className={`w-full px-2.5 py-2 rounded-xl text-xs flex items-center justify-between transition-colors cursor-pointer ${
                           ws.isCurrent
-                            ? 'bg-[#253745]/10 dark:bg-[#253745] text-[#11212D] dark:text-[#CCD0CE] font-semibold'
+                            ? 'bg-[#2E7D5B]/10 dark:bg-[#58C48F]/15 text-[#2E7D5B] dark:text-[#A7ECC5] font-semibold'
                             : 'text-[var(--text)] hover:bg-[var(--background)]'
                         }`}
                       >

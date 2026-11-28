@@ -130,7 +130,7 @@ export default function OnboardingPage() {
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-lg bg-[#11212D] border border-[#253745] text-[#CCD0CE] flex items-center justify-center">
+              <div className="w-9 h-9 rounded-lg bg-[#2E7D5B] dark:bg-[#143326] border border-[#256B4C] dark:border-[#24523E] text-white dark:text-[#ECF4EF] flex items-center justify-center">
                 <Shield aria-hidden="true" className="w-5 h-5" />
               </div>
               <span className="text-xl font-bold font-serif">Markwise Setup</span>
@@ -160,7 +160,7 @@ export default function OnboardingPage() {
             aria-label="Onboarding progress"
           >
             <motion.div
-              className="h-full bg-[#F47745]"
+              className="h-full bg-[#2E7D5B] dark:bg-[#58C48F]"
               initial={false}
               animate={{ width: `${progressPercent}%` }}
               transition={{ duration: 0.25 }}
@@ -242,7 +242,7 @@ export default function OnboardingPage() {
                       id="industry-select"
                       value={industry}
                       onChange={(e) => setIndustry(e.target.value as OnboardingIndustry)}
-                      className="w-full h-10 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 text-sm text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[#F47745]"
+                      className="w-full h-10 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 text-sm text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[#2E7D5B] dark:focus:ring-[#58C48F]"
                     >
                       {INDUSTRIES.map((ind) => (
                         <option key={ind} value={ind}>
@@ -300,15 +300,15 @@ export default function OnboardingPage() {
                   <button
                     type="button"
                     onClick={() => setRuleMode('template')}
-                    className={`w-full text-left p-4 rounded-lg border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F47745] focus-visible:ring-offset-2 ${
+                    className={`w-full text-left p-4 rounded-lg border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D5B] focus-visible:ring-offset-2 ${
                       ruleMode === 'template'
-                        ? 'border-[#F47745] bg-[#F47745]/5'
+                        ? 'border-[#2E7D5B] dark:border-[#58C48F] bg-[#2E7D5B]/5 dark:bg-[#58C48F]/10'
                         : 'border-[var(--border)] bg-[var(--background)]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-2">
                       <span className="text-sm font-bold text-[var(--text)] inline-flex items-center gap-2">
-                        <BookOpen aria-hidden="true" className="w-4 h-4 text-[#F47745]" />
+                        <BookOpen aria-hidden="true" className="w-4 h-4 text-[#2E7D5B] dark:text-[#58C48F]" />
                         <span>Use {industry} Template</span>
                       </span>
                       <Badge variant="success">Recommended</Badge>
@@ -323,9 +323,9 @@ export default function OnboardingPage() {
                   <button
                     type="button"
                     onClick={() => setRuleMode('scratch')}
-                    className={`w-full text-left p-4 rounded-lg border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F47745] focus-visible:ring-offset-2 ${
+                    className={`w-full text-left p-4 rounded-lg border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D5B] focus-visible:ring-offset-2 ${
                       ruleMode === 'scratch'
-                        ? 'border-[#F47745] bg-[#F47745]/5'
+                        ? 'border-[#2E7D5B] dark:border-[#58C48F] bg-[#2E7D5B]/5 dark:bg-[#58C48F]/10'
                         : 'border-[var(--border)] bg-[var(--background)]'
                     }`}
                   >
@@ -448,7 +448,7 @@ export default function OnboardingPage() {
                     </span>
                   </div>
                   <div className="flex items-center gap-2 text-[var(--text)]">
-                    <BookOpen aria-hidden="true" className="w-4 h-4 text-[#F47745]" />
+                    <BookOpen aria-hidden="true" className="w-4 h-4 text-[#2E7D5B] dark:text-[#58C48F]" />
                     <span>
                       Rules:{' '}
                       <strong>
@@ -459,7 +459,7 @@ export default function OnboardingPage() {
                     </span>
                   </div>
                   <div className="flex items-center gap-2 text-[var(--text)]">
-                    <Database aria-hidden="true" className="w-4 h-4 text-[#5B7C67]" />
+                    <Database aria-hidden="true" className="w-4 h-4 text-[#256B4C] dark:text-[#A7ECC5]" />
                     <span>
                       Fact Vault:{' '}
                       <strong>

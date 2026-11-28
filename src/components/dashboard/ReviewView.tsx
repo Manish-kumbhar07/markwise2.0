@@ -460,7 +460,7 @@ export function ReviewView({
                         <button
                           type="button"
                           onClick={() => void handleApplyFix(issue)}
-                          className="px-4 py-2 rounded-xl bg-[#11212D] hover:bg-[#253745] dark:bg-[#CCD0CE] dark:text-[#06141B] dark:hover:bg-white text-white text-xs font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                          className="px-4 py-2 rounded-xl bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:text-[#07130E] dark:hover:bg-[#48B07E] text-white text-xs font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <Check className="w-3.5 h-3.5" />
                           <span>Apply Fix</span>
@@ -486,22 +486,22 @@ export function ReviewView({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-[#06141B]/85 backdrop-blur-md flex items-center justify-center p-6"
+            className="fixed inset-0 z-50 bg-[#07130E]/85 backdrop-blur-md flex items-center justify-center p-6"
           >
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[#11212D] border border-[#253745] rounded-3xl p-10 max-w-md w-full text-center space-y-5 shadow-2xl"
+              className="bg-[#0E1F18] border border-[#1E382D] rounded-3xl p-10 max-w-md w-full text-center space-y-5 shadow-2xl"
             >
-              <div className="w-16 h-16 rounded-2xl bg-[#F47745]/15 border border-[#F47745]/30 flex items-center justify-center mx-auto">
-                <Loader2 className="w-8 h-8 text-[#F47745] animate-spin" />
+              <div className="w-16 h-16 rounded-2xl bg-[#58C48F]/15 border border-[#58C48F]/30 flex items-center justify-center mx-auto">
+                <Loader2 className="w-8 h-8 text-[#58C48F] animate-spin" />
               </div>
               <div className="space-y-2">
-                <h2 className="text-xl font-bold text-white font-serif">
+                <h2 className="text-xl font-bold text-[#ECF4EF] font-serif">
                   Scanning against 140+ active brand rules...
                 </h2>
-                <p className="text-sm text-[#9BA8AB]">
+                <p className="text-sm text-[#94ABA0]">
                   Evaluating claims, citations, and Fact Vault evidence for {workspaceName}.
                 </p>
               </div>
@@ -560,7 +560,7 @@ export function ReviewView({
               onClick={() => setStep(s.id)}
               className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                 isCurrent
-                  ? 'bg-[#11212D] dark:bg-[#CCD0CE] text-white dark:text-[#06141B] border-[#11212D] dark:border-[#CCD0CE] shadow-xs'
+                  ? 'bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] border-[#2E7D5B] dark:border-[#58C48F] shadow-xs'
                   : isCompleted
                   ? 'bg-emerald-500/10 border-emerald-500/30 text-[var(--text)]'
                   : 'bg-[var(--card)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
@@ -643,7 +643,7 @@ export function ReviewView({
                   <button
                     type="submit"
                     disabled={isScanningUrl}
-                    className="px-4 py-2 rounded-lg bg-[#11212D] text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
+                    className="px-4 py-2 rounded-lg bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:text-[#07130E] text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
                   >
                     {isScanningUrl ? 'Scanning...' : 'Fetch URL'}
                   </button>
@@ -672,14 +672,14 @@ export function ReviewView({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Draft title (e.g., Q4 Product Launch Hero)"
-                className="w-full px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm font-medium text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[#4A5C6A]"
+                className="w-full px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm font-medium text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[#2E7D5B]/40 dark:focus:ring-[#58C48F]/40"
               />
               <textarea
                 rows={8}
                 value={bodyText}
                 onChange={(e) => setBodyText(e.target.value)}
                 placeholder={`Example draft:\n"${EXAMPLE_DRAFT}"`}
-                className="w-full p-4 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm sm:text-base text-[var(--text)] leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#4A5C6A] resize-y"
+                className="w-full p-4 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm sm:text-base text-[var(--text)] leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#2E7D5B]/40 dark:focus:ring-[#58C48F]/40 resize-y"
               />
               <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
                 <span>
@@ -693,7 +693,7 @@ export function ReviewView({
                 type="button"
                 disabled={!bodyText.trim()}
                 onClick={() => setStep(2)}
-                className="px-6 py-3 rounded-xl bg-[#11212D] hover:bg-[#253745] dark:bg-[#CCD0CE] dark:text-[#06141B] dark:hover:bg-white disabled:opacity-50 text-white text-sm font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer"
+                className="px-6 py-3 rounded-xl bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:text-[#07130E] dark:hover:bg-[#48B07E] disabled:opacity-50 text-white text-sm font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer"
               >
                 <span>Continue to Scope</span>
                 <ArrowRight className="w-4 h-4" />
@@ -721,12 +721,12 @@ export function ReviewView({
             </div>
 
             <div className="space-y-3">
-              <label className="flex items-start gap-3.5 p-4 rounded-xl border border-[var(--border)] bg-[var(--background)] cursor-pointer hover:border-[#4A5C6A] transition-colors">
+              <label className="flex items-start gap-3.5 p-4 rounded-xl border border-[var(--border)] bg-[var(--background)] cursor-pointer hover:border-[#2E7D5B] dark:hover:border-[#58C48F] transition-colors">
                 <input
                   type="checkbox"
                   checked={useBrandRules}
                   onChange={(e) => setUseBrandRules(e.target.checked)}
-                  className="mt-1 h-4 w-4 rounded accent-[#F47745]"
+                  className="mt-1 h-4 w-4 rounded accent-[#2E7D5B] dark:accent-[#58C48F]"
                 />
                 <div>
                   <span className="text-sm font-bold text-[var(--text)] block">
@@ -738,12 +738,12 @@ export function ReviewView({
                 </div>
               </label>
 
-              <label className="flex items-start gap-3.5 p-4 rounded-xl border border-[var(--border)] bg-[var(--background)] cursor-pointer hover:border-[#4A5C6A] transition-colors">
+              <label className="flex items-start gap-3.5 p-4 rounded-xl border border-[var(--border)] bg-[var(--background)] cursor-pointer hover:border-[#2E7D5B] dark:hover:border-[#58C48F] transition-colors">
                 <input
                   type="checkbox"
                   checked={checkFactVault}
                   onChange={(e) => setCheckFactVault(e.target.checked)}
-                  className="mt-1 h-4 w-4 rounded accent-[#F47745]"
+                  className="mt-1 h-4 w-4 rounded accent-[#2E7D5B] dark:accent-[#58C48F]"
                 />
                 <div>
                   <span className="text-sm font-bold text-[var(--text)] block">
@@ -769,7 +769,7 @@ export function ReviewView({
                 type="button"
                 disabled={!useBrandRules && !checkFactVault}
                 onClick={() => setStep(3)}
-                className="px-6 py-3 rounded-xl bg-[#11212D] hover:bg-[#253745] dark:bg-[#CCD0CE] dark:text-[#06141B] dark:hover:bg-white disabled:opacity-50 text-white text-sm font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer"
+                className="px-6 py-3 rounded-xl bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:text-[#07130E] dark:hover:bg-[#48B07E] disabled:opacity-50 text-white text-sm font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer"
               >
                 <span>Continue to Run Review</span>
                 <ArrowRight className="w-4 h-4" />
@@ -788,7 +788,7 @@ export function ReviewView({
             className="bg-[var(--card)] rounded-2xl border border-[var(--border)] p-8 sm:p-12 text-center space-y-6 shadow-xs"
           >
             <div className="max-w-lg mx-auto space-y-2">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F47745]/10 text-[#F47745] text-xs font-semibold">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2E7D5B]/10 dark:bg-[#58C48F]/15 text-[#2E7D5B] dark:text-[#58C48F] text-xs font-semibold">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Ready to Analyze</span>
               </div>
@@ -807,7 +807,7 @@ export function ReviewView({
                 type="button"
                 onClick={() => void handleRunAIReview()}
                 disabled={isAnalyzing}
-                className="bg-[#F47745] hover:bg-[#E26432] text-white text-xl font-semibold px-12 py-4 rounded-xl shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98] inline-flex items-center gap-3 cursor-pointer disabled:opacity-70"
+                className="bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:hover:bg-[#48B07E] text-white dark:text-[#07130E] text-xl font-semibold px-12 py-4 rounded-xl shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98] inline-flex items-center gap-3 cursor-pointer disabled:opacity-70"
               >
                 <Sparkles className="w-6 h-6" />
                 <span>Run AI Review</span>
@@ -866,7 +866,7 @@ export function ReviewView({
                 <button
                   type="button"
                   onClick={() => setStep(5)}
-                  className="px-5 py-2.5 rounded-xl bg-[#11212D] hover:bg-[#253745] dark:bg-[#CCD0CE] dark:text-[#06141B] dark:hover:bg-white text-white text-xs font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:text-[#07130E] dark:hover:bg-[#48B07E] text-white text-xs font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <span>Continue to Submit</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -902,7 +902,7 @@ export function ReviewView({
               <button
                 type="button"
                 onClick={() => setStep(5)}
-                className="px-6 py-3 rounded-xl bg-[#11212D] hover:bg-[#253745] dark:bg-[#CCD0CE] dark:text-[#06141B] dark:hover:bg-white text-white text-sm font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer"
+                className="px-6 py-3 rounded-xl bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:text-[#07130E] dark:hover:bg-[#48B07E] text-white text-sm font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer"
               >
                 <span>Proceed to Submit</span>
                 <ArrowRight className="w-4 h-4" />
@@ -977,7 +977,7 @@ export function ReviewView({
                   <button
                     type="button"
                     onClick={() => setStep(4)}
-                    className="px-6 py-3 rounded-xl bg-[#11212D] hover:bg-[#253745] dark:bg-[#CCD0CE] dark:text-[#06141B] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+                    className="px-6 py-3 rounded-xl bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:text-[#07130E] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span>Resolve Blockers in Step 4</span>

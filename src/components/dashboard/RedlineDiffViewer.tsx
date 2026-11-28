@@ -104,7 +104,7 @@ export function RedlineDiffViewer({
                 onClick={() => setCompareSource('applied')}
                 className={`px-2 py-0.5 rounded-md font-semibold transition-colors ${
                   activeMode === 'applied'
-                    ? 'bg-[#11212D] dark:bg-emerald-500 text-white'
+                    ? 'bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                 }`}
               >
@@ -115,7 +115,7 @@ export function RedlineDiffViewer({
                 onClick={() => setCompareSource('proposed')}
                 className={`px-2 py-0.5 rounded-md font-semibold transition-colors ${
                   activeMode === 'proposed'
-                    ? 'bg-[#4A5C6A] text-white'
+                    ? 'bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                 }`}
               >
@@ -131,7 +131,7 @@ export function RedlineDiffViewer({
               type="button"
               onClick={onApplyAllFixes}
               disabled={isBusy}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#4A5C6A] hover:bg-[#e56735] text-white text-[11px] font-semibold shadow-sm transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:hover:bg-[#48B07E] text-white dark:text-[#07130E] text-[11px] font-semibold shadow-sm transition-colors disabled:opacity-50"
             >
               <Sparkles className="w-3 h-3" />
               Apply All Suggested Fixes

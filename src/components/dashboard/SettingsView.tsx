@@ -375,7 +375,7 @@ export function SettingsView({
               value={workspaceName}
               onChange={(e) => setWorkspaceName(e.target.value)}
               placeholder="e.g. Your Brand Name"
-              className="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[#11212D]/20 dark:focus:ring-emerald-400/20"
+              className="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[#2E7D5B]/25 dark:focus:ring-[#58C48F]/25"
             />
           </div>
 
@@ -392,7 +392,7 @@ export function SettingsView({
               value={websiteUrl}
               onChange={(e) => setWebsiteUrl(e.target.value)}
               placeholder="https://yourwebsite.com"
-              className="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[#11212D]/20 dark:focus:ring-emerald-400/20"
+              className="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[#2E7D5B]/25 dark:focus:ring-[#58C48F]/25"
             />
           </div>
         </div>
@@ -407,7 +407,7 @@ export function SettingsView({
           <button
             type="submit"
             disabled={isSavingProfile}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#11212D] hover:bg-[#253745] dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-gray-950 text-xs font-semibold shadow-sm transition-all cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:hover:bg-[#48B07E] text-white dark:text-[#07130E] text-xs font-semibold shadow-sm transition-all cursor-pointer disabled:opacity-60"
           >
             {isSavingProfile ? (
               <>
@@ -485,7 +485,7 @@ export function SettingsView({
                   onClick={() => updatePref('strictness', option.id)}
                   className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#11212D]/5 dark:bg-emerald-500/10 border-[#11212D] dark:border-emerald-400 shadow-xs'
+                      ? 'bg-[#2E7D5B]/8 dark:bg-[#58C48F]/12 border-[#2E7D5B] dark:border-[#58C48F] shadow-xs'
                       : 'bg-[var(--background)] border-[var(--border)] hover:border-[var(--text-muted)]/40'
                   }`}
                 >
@@ -494,7 +494,7 @@ export function SettingsView({
                       {option.label}
                     </span>
                     {active && (
-                      <CheckCircle2 className="w-4 h-4 text-[#11212D] dark:text-emerald-400" />
+                      <CheckCircle2 className="w-4 h-4 text-[#2E7D5B] dark:text-[#58C48F]" />
                     )}
                   </div>
                   <p className="text-[11px] text-[var(--text-muted)] mt-1 leading-relaxed">
@@ -518,7 +518,7 @@ export function SettingsView({
             id="default-channel"
             value={prefs.defaultChannel}
             onChange={(e) => updatePref('defaultChannel', e.target.value)}
-            className="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[#11212D]/20 dark:focus:ring-emerald-400/20 cursor-pointer"
+            className="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[#2E7D5B]/25 dark:focus:ring-[#58C48F]/25 cursor-pointer"
           >
             {CHANNEL_OPTIONS.map((channel) => (
               <option key={channel} value={channel}>
@@ -571,7 +571,7 @@ export function SettingsView({
                   onClick={() => updatePref(toggle.key, !enabled)}
                   className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
                     enabled
-                      ? 'bg-[#11212D] dark:bg-emerald-500'
+                      ? 'bg-[#2E7D5B] dark:bg-[#58C48F]'
                       : 'bg-[var(--border)]'
                   }`}
                 >
@@ -656,12 +656,12 @@ export function SettingsView({
             value={newWorkspaceName}
             onChange={(e) => setNewWorkspaceName(e.target.value)}
             placeholder="New workspace or website name..."
-            className="flex-1 p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[#11212D]/20 dark:focus:ring-emerald-400/20"
+            className="flex-1 p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[#2E7D5B]/25 dark:focus:ring-[#58C48F]/25"
           />
           <button
             type="submit"
             disabled={isWorkspaceAction || !newWorkspaceName.trim()}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-[#11212D] hover:bg-[#253745] dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-gray-950 text-xs font-semibold transition-all cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:hover:bg-[#48B07E] text-white dark:text-[#07130E] text-xs font-semibold transition-all cursor-pointer disabled:opacity-50"
           >
             <Plus className="w-4 h-4" />
             <span>Create Workspace</span>
@@ -705,7 +705,7 @@ export function SettingsView({
                 onClick={() => setTheme(mode.id)}
                 className={`flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                   active
-                    ? 'bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 border-transparent shadow-xs'
+                    ? 'bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] border-transparent shadow-xs'
                     : 'bg-[var(--background)] border-[var(--border)] text-[var(--text)] hover:border-[var(--text-muted)]/40'
                 }`}
               >

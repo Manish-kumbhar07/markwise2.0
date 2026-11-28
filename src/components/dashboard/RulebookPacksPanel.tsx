@@ -49,8 +49,8 @@ function getAccentClasses(accent: RulebookPack['accent']) {
   switch (accent) {
     case 'coral':
       return {
-        iconBox: 'bg-[#4A5C6A]/12 text-[#C84A1E] dark:text-[#4A5C6A] border-[#4A5C6A]/25',
-        badge: 'bg-[#4A5C6A]/10 text-[#C84A1E] dark:text-[#4A5C6A] border-[#4A5C6A]/20',
+        iconBox: 'bg-amber-500/12 text-amber-700 dark:text-amber-400 border-amber-500/25',
+        badge: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20',
       };
     case 'blue':
       return {
@@ -170,7 +170,7 @@ export function RulebookPacksPanel({
       {/* Intro Banner */}
       <div className="p-5 rounded-3xl bg-emerald-500/5 border border-emerald-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5">
-          <div className="w-10 h-10 rounded-2xl bg-[#11212D] text-emerald-300 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] flex items-center justify-center shrink-0">
             <Scale className="w-5 h-5" />
           </div>
           <div>
@@ -211,7 +211,7 @@ export function RulebookPacksPanel({
           <div className="flex items-center gap-2 shrink-0">
             <Link
               href="/dashboard/review"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 text-[11px] font-bold hover:opacity-90"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] text-[11px] font-bold hover:bg-[#256B4C] dark:hover:bg-[#48B07E]"
             >
               <Sparkles className="w-3 h-3" />
               <span>Test on a Draft</span>
@@ -389,7 +389,7 @@ export function RulebookPacksPanel({
                     type="button"
                     disabled={isInstalling || installingPackId !== null}
                     onClick={() => void installPack(pack)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#11212D] dark:bg-emerald-500 hover:bg-[#253745] dark:hover:bg-emerald-400 text-white dark:text-gray-950 text-xs font-bold shadow-xs transition-all cursor-pointer active:scale-95 disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E7D5B] dark:bg-[#58C48F] hover:bg-[#256B4C] dark:hover:bg-[#48B07E] text-white dark:text-[#07130E] text-xs font-bold shadow-xs transition-all cursor-pointer active:scale-95 disabled:opacity-60"
                   >
                     {isInstalling ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -470,7 +470,7 @@ export function RulebookPacksPanel({
                         alreadyActive
                           ? 'bg-emerald-500/5 border-emerald-500/25 opacity-80'
                           : isChecked
-                          ? 'bg-[var(--background)] border-[#11212D]/40 dark:border-emerald-500/40 cursor-pointer'
+                          ? 'bg-[var(--background)] border-[#2E7D5B]/45 dark:border-[#58C48F]/45 cursor-pointer'
                           : 'bg-[var(--background)]/40 border-[var(--border)] opacity-70 cursor-pointer'
                       }`}
                     >
@@ -481,7 +481,7 @@ export function RulebookPacksPanel({
                               alreadyActive
                                 ? 'bg-emerald-500 border-emerald-500 text-white'
                                 : isChecked
-                                ? 'bg-[#11212D] dark:bg-emerald-500 border-transparent text-white dark:text-gray-950'
+                                ? 'bg-[#2E7D5B] dark:bg-[#58C48F] border-transparent text-white dark:text-[#07130E]'
                                 : 'border-[var(--border)] bg-[var(--card)]'
                             }`}
                           >
@@ -574,7 +574,7 @@ export function RulebookPacksPanel({
                         .map((r) => r.key);
                       void installPack(previewPack, chosenKeys);
                     }}
-                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#11212D] dark:bg-emerald-500 hover:bg-[#253745] dark:hover:bg-emerald-400 text-white dark:text-gray-950 text-xs font-bold shadow-sm transition-all cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#2E7D5B] dark:bg-[#58C48F] hover:bg-[#256B4C] dark:hover:bg-[#48B07E] text-white dark:text-[#07130E] text-xs font-bold shadow-sm transition-all cursor-pointer disabled:opacity-50"
                   >
                     {installingPackId === previewPack.id ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />

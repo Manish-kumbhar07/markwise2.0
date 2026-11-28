@@ -77,7 +77,7 @@ export function Sidebar({
               prefetch={true}
               className="flex items-center gap-2.5 text-[var(--text)] min-w-0 group"
             >
-              <div className="w-8 h-8 rounded-xl bg-[#11212D] dark:bg-[#06141B] border border-[#253745] text-[#CCD0CE] flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] flex items-center justify-center shrink-0 shadow-xs">
                 <Shield className="w-4 h-4 stroke-[2.2]" />
               </div>
               <span className="text-lg font-bold tracking-tight font-serif truncate">
@@ -173,7 +173,7 @@ export function Sidebar({
                         isCollapsed ? 'justify-center' : ''
                       } ${
                         active
-                          ? 'bg-[#5B7C67] text-white shadow-xs'
+                          ? 'bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] shadow-xs'
                           : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--background)]'
                       }`}
                     >

@@ -112,25 +112,25 @@ export async function getInsightsData(): Promise<InsightsData> {
       status: 'OPEN',
       label: 'Open',
       count: statusCounts['OPEN'],
-      color: '#4A5C6A',
+      color: '#52665D',
     },
     {
       status: 'ACCEPTED',
       label: 'Accepted Fix',
       count: statusCounts['ACCEPTED'],
-      color: '#11212D',
+      color: '#2E7D5B',
     },
     {
       status: 'RULE_CREATED',
       label: 'Codified Rule',
       count: statusCounts['RULE_CREATED'],
-      color: '#253745',
+      color: '#58C48F',
     },
     {
       status: 'OVERRIDDEN',
       label: 'Overridden',
       count: statusCounts['OVERRIDDEN'],
-      color: '#9CA3AF',
+      color: '#94ABA0',
     },
   ];
 

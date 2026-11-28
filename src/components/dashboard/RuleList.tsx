@@ -378,7 +378,7 @@ export function RuleList({
           <DialogTrigger asChild>
             <button
               type="button"
-              className="px-5 py-2.5 text-xs font-semibold rounded-xl bg-[#11212D] dark:bg-emerald-500 hover:bg-[#253745] dark:hover:bg-emerald-400 text-white dark:text-gray-950 shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 shrink-0"
+              className="px-5 py-2.5 text-xs font-semibold rounded-xl bg-[#2E7D5B] dark:bg-[#58C48F] hover:bg-[#256B4C] dark:hover:bg-[#48B07E] text-white dark:text-[#07130E] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 shrink-0"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
               <span>Create Rule</span>
@@ -411,7 +411,7 @@ export function RuleList({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Prohibited Absolute Security Claims"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-[#11212D] dark:focus:ring-emerald-400 transition-colors"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-[#2E7D5B] dark:focus:ring-[#58C48F] transition-colors"
                 />
               </div>
 
@@ -423,7 +423,7 @@ export function RuleList({
                   <select
                     value={severity}
                     onChange={(e) => setSeverity(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[#11212D] dark:focus:ring-emerald-400 cursor-pointer"
+                    className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[#2E7D5B] dark:focus:ring-[#58C48F] cursor-pointer"
                   >
                     <option value="HIGH">HIGH (Blocking)</option>
                     <option value="MEDIUM">MEDIUM (Warning)</option>
@@ -438,7 +438,7 @@ export function RuleList({
                   <select
                     value={type}
                     onChange={(e) => setType(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[#11212D] dark:focus:ring-emerald-400 cursor-pointer"
+                    className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[#2E7D5B] dark:focus:ring-[#58C48F] cursor-pointer"
                   >
                     <option value="TERMINOLOGY">Terminology</option>
                     <option value="LEGAL">Legal Compliance</option>
@@ -458,7 +458,7 @@ export function RuleList({
                   value={definition}
                   onChange={(e) => setDefinition(e.target.value)}
                   placeholder="Explain exactly what is prohibited, why it matters, and how to fix it..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-[#11212D] dark:focus:ring-emerald-400 transition-colors resize-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-[#2E7D5B] dark:focus:ring-[#58C48F] transition-colors resize-none"
                 />
               </div>
 
@@ -474,7 +474,7 @@ export function RuleList({
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="px-5 py-2 rounded-xl bg-[#11212D] dark:bg-emerald-500 hover:bg-[#253745] dark:hover:bg-emerald-400 text-white dark:text-gray-950 text-xs font-semibold shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                  className="px-5 py-2 rounded-xl bg-[#2E7D5B] dark:bg-[#58C48F] hover:bg-[#256B4C] dark:hover:bg-[#48B07E] text-white dark:text-[#07130E] text-xs font-semibold shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                 >
                   {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>{isPending ? 'Saving...' : 'Save Rule'}</span>
@@ -493,7 +493,7 @@ export function RuleList({
             onClick={() => setActiveTab('RULES')}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
               activeTab === 'RULES'
-                ? 'bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 shadow-xs'
+                ? 'bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] shadow-xs'
                 : 'text-[var(--text-muted)] hover:text-[var(--text)]'
             }`}
           >
@@ -506,7 +506,7 @@ export function RuleList({
             onClick={() => setActiveTab('MEMORY')}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
               activeTab === 'MEMORY'
-                ? 'bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 shadow-xs'
+                ? 'bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] shadow-xs'
                 : 'text-[var(--text-muted)] hover:text-[var(--text)]'
             }`}
           >
@@ -516,8 +516,8 @@ export function RuleList({
               <span
                 className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
                   activeTab === 'MEMORY'
-                    ? 'bg-white/20 text-white dark:bg-gray-950/20 dark:text-gray-950'
-                    : 'bg-[#4A5C6A]/15 text-[#4A5C6A]'
+                    ? 'bg-white/20 text-white dark:bg-[#07130E]/20 dark:text-[#07130E]'
+                    : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
                 }`}
               >
                 {unpromotedCount} Ready
@@ -530,7 +530,7 @@ export function RuleList({
             onClick={() => setActiveTab('PACKS')}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
               activeTab === 'PACKS'
-                ? 'bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 shadow-xs'
+                ? 'bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] shadow-xs'
                 : 'text-[var(--text-muted)] hover:text-[var(--text)]'
             }`}
           >
@@ -596,7 +596,7 @@ export function RuleList({
                   ? 'Search rules by keyword, category, or definition...'
                   : 'Search accepted fixes, phrases, or drafts...'
               }
-              className="w-full pl-10 pr-4 py-2 text-xs rounded-xl bg-[var(--card)] border border-[var(--border)] text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-[#11212D] dark:focus:ring-emerald-400 transition-all shadow-2xs"
+              className="w-full pl-10 pr-4 py-2 text-xs rounded-xl bg-[var(--card)] border border-[var(--border)] text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-[#2E7D5B] dark:focus:ring-[#58C48F] transition-all shadow-2xs"
             />
           </div>
 
@@ -609,7 +609,7 @@ export function RuleList({
                   onClick={() => setSeverityFilter(tier)}
                   className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                     severityFilter === tier
-                      ? 'bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 shadow-xs'
+                      ? 'bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] shadow-xs'
                       : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                   }`}
                 >
@@ -632,7 +632,7 @@ export function RuleList({
                   onClick={() => setMemoryFilter(opt.id)}
                   className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                     memoryFilter === opt.id
-                      ? 'bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 shadow-xs'
+                      ? 'bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] shadow-xs'
                       : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                   }`}
                 >
@@ -701,7 +701,7 @@ export function RuleList({
                           onClick={() => toggleRuleHistory(rule.id)}
                           className={`inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-md border transition-colors cursor-pointer shrink-0 ${
                             isHistoryOpen
-                              ? 'bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 border-transparent'
+                              ? 'bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] border-transparent'
                               : 'bg-[var(--background)] text-[var(--text-muted)] hover:text-[var(--text)] border-[var(--border)]'
                           }`}
                           title="Inspect version history audit trail"
@@ -717,7 +717,7 @@ export function RuleList({
                       </div>
 
                       {/* Title */}
-                      <h3 className="text-base font-bold text-[var(--text)] font-serif group-hover:text-[#11212D] dark:group-hover:text-emerald-400 transition-colors">
+                      <h3 className="text-base font-bold text-[var(--text)] font-serif group-hover:text-[#2E7D5B] dark:group-hover:text-[#58C48F] transition-colors">
                         {rule.title}
                       </h3>
 
@@ -871,7 +871,7 @@ export function RuleList({
                   <button
                     type="button"
                     onClick={() => setActiveTab('PACKS')}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#11212D] dark:bg-emerald-500 hover:bg-[#253745] dark:hover:bg-emerald-400 text-white dark:text-gray-950 text-xs font-bold shadow-sm transition-all cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2E7D5B] dark:bg-[#58C48F] hover:bg-[#256B4C] dark:hover:bg-[#48B07E] text-white dark:text-[#07130E] text-xs font-bold shadow-sm transition-all cursor-pointer"
                   >
                     <Scale className="w-3.5 h-3.5" />
                     <span>Browse Industry Rulebooks (4 Packs)</span>
@@ -896,7 +896,7 @@ export function RuleList({
         <div className="space-y-4">
           <div className="p-4 sm:p-5 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#11212D] text-emerald-300 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] flex items-center justify-center shrink-0">
                 <Brain className="w-4 h-4" />
               </div>
               <div>
@@ -935,7 +935,7 @@ export function RuleList({
               <div>
                 <Link
                   href="/dashboard/review"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 text-xs font-semibold shadow-sm hover:opacity-90"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] text-xs font-semibold shadow-sm hover:bg-[#256B4C] dark:hover:bg-[#48B07E]"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   Go to Content Review
@@ -982,7 +982,7 @@ export function RuleList({
                             Codified
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#4A5C6A]/10 text-[#C84A1E] dark:text-[#4A5C6A] border border-[#4A5C6A]/25">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25">
                             Ready to Promote
                           </span>
                         )}
@@ -1050,7 +1050,7 @@ export function RuleList({
                               draftTitle: item.draftTitle,
                             })
                           }
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#11212D] dark:bg-emerald-500 hover:bg-[#253745] dark:hover:bg-emerald-400 text-white dark:text-gray-950 text-xs font-bold shadow-xs transition-all cursor-pointer active:scale-95"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2E7D5B] dark:bg-[#58C48F] hover:bg-[#256B4C] dark:hover:bg-[#48B07E] text-white dark:text-[#07130E] text-xs font-bold shadow-xs transition-all cursor-pointer active:scale-95"
                         >
                           <GitBranch className="w-3.5 h-3.5" />
                           <span>Promote to Brand Rule</span>

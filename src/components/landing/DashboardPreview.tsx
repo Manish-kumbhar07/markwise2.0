@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTheme } from 'next-themes';
 import {
   Shield,
   LayoutDashboard,
@@ -120,8 +121,14 @@ const NAV_ITEMS: Array<{
 ];
 
 export function DashboardPreview() {
+  const { resolvedTheme } = useTheme();
   const [activeTab, setActiveTab] = useState<TabId>('overview');
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useState(false);
+
+  useEffect(() => {
+    if (resolvedTheme === 'light') setDarkMode(false);
+    else if (resolvedTheme === 'dark') setDarkMode(true);
+  }, [resolvedTheme]);
 
   // Workspace state
   const [workspaceName, setWorkspaceName] = useState('My Workspace');
@@ -357,35 +364,35 @@ export function DashboardPreview() {
     showToast('Interactive dashboard reset.');
   };
 
-  // Theme tokens matching Light Mode & Deep Blue/Slate Enterprise Dark Mode
+  // Theme tokens matching Botanical Sage Light Mode & Evergreen Obsidian Dark Mode
   const t = darkMode
     ? {
-        canvas: 'bg-[#06141B]',
-        surface: 'bg-[#11212D]',
-        card: 'bg-[#11212D]',
-        input: 'bg-[#06141B]',
-        border: 'border-[#253745]',
-        text: 'text-[#CCD0CE]',
-        muted: 'text-[#9BA8AB]',
-        subtleBg: 'bg-[#253745]/60',
-        primaryBtn: 'bg-brand-coral hover:bg-brand-coral-hover text-white',
-        secondaryBtn: 'bg-[#11212D] hover:bg-[#253745] text-[#CCD0CE] border-[#253745]',
-        activeNav: 'bg-[#253745] border-[#4A5C6A] text-[#CCD0CE]',
-        activeBar: 'bg-brand-coral',
+        canvas: 'bg-[#07130E]',
+        surface: 'bg-[#0E1F18]',
+        card: 'bg-[#0E1F18]',
+        input: 'bg-[#07130E]',
+        border: 'border-[#1E382D]',
+        text: 'text-[#ECF4EF]',
+        muted: 'text-[#94ABA0]',
+        subtleBg: 'bg-[#143326]/70',
+        primaryBtn: 'bg-[#58C48F] hover:bg-[#7AD6A8] text-[#07130E]',
+        secondaryBtn: 'bg-[#0E1F18] hover:bg-[#173026] text-[#ECF4EF] border-[#1E382D]',
+        activeNav: 'bg-[#143326] border-[#24523E] text-[#A7ECC5]',
+        activeBar: 'bg-[#58C48F]',
       }
     : {
-        canvas: 'bg-[#F2F4F4]',
+        canvas: 'bg-[#F5F9F4]',
         surface: 'bg-[#FFFFFF]',
         card: 'bg-[#FFFFFF]',
-        input: 'bg-white',
-        border: 'border-[#CCD0CE]',
-        text: 'text-[#06141B]',
-        muted: 'text-[#4A5C6A]',
-        subtleBg: 'bg-[#F3EDE0]',
-        primaryBtn: 'bg-[#11212D] hover:bg-[#253745] text-white',
-        secondaryBtn: 'bg-white hover:bg-[#E5E9E9] text-[#06141B] border-[#CCD0CE]',
-        activeNav: 'bg-[#11212D]/10 border-[#11212D]/20 text-[#11212D]',
-        activeBar: 'bg-[#11212D]',
+        input: 'bg-[#FFFFFF]',
+        border: 'border-[#CFE4D8]',
+        text: 'text-[#1F2D27]',
+        muted: 'text-[#52665D]',
+        subtleBg: 'bg-[#E6F1EB]',
+        primaryBtn: 'bg-[#2E7D5B] hover:bg-[#256B4C] text-white',
+        secondaryBtn: 'bg-white hover:bg-[#E6F1EB] text-[#1F2D27] border-[#CFE4D8]',
+        activeNav: 'bg-[#E6F1EB] border-[#CFE4D8] text-[#256B4C]',
+        activeBar: 'bg-[#2E7D5B]',
       };
 
   const renderHighlightedDraft = () => {
@@ -395,7 +402,7 @@ export function DashboardPreview() {
       regex.test(part) && !issueResolved ? (
         <span
           key={idx}
-          className="px-1 py-0.5 rounded bg-[#4A5C6A]/20 text-[#D95525] dark:text-[#4A5C6A] border-b-2 border-[#4A5C6A] font-semibold"
+          className="px-1 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300 border-b-2 border-amber-500 font-semibold"
         >
           {part}
         </span>
@@ -407,7 +414,7 @@ export function DashboardPreview() {
 
   return (
     <div
-      className={`relative w-full rounded-2xl sm:rounded-3xl border ${t.border} ${t.canvas} ${t.text} shadow-[0_24px_60px_-14px_rgba(6,20,27,0.35)] overflow-hidden transition-colors duration-200 text-left`}
+      className={`relative w-full rounded-2xl sm:rounded-3xl border ${t.border} ${t.canvas} ${t.text} shadow-[0_24px_60px_-14px_rgba(31,45,39,0.22)] overflow-hidden transition-colors duration-200 text-left`}
     >
       {/* Floating Interactive Toast */}
       <AnimatePresence>
@@ -416,9 +423,9 @@ export function DashboardPreview() {
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
-            className="absolute bottom-3 right-3 z-40 px-3 py-2 rounded-xl bg-[#11212D] text-white text-[11px] font-medium shadow-lg flex items-center gap-2 border border-emerald-400/25"
+            className="absolute bottom-3 right-3 z-40 px-3 py-2 rounded-xl bg-[#183529] dark:bg-[#0E1F18] text-white text-[11px] font-medium shadow-lg flex items-center gap-2 border border-[#58C48F]/35"
           >
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#58C48F] shrink-0" />
             <span>{toastMsg}</span>
           </motion.div>
         )}
@@ -434,9 +441,9 @@ export function DashboardPreview() {
             type="button"
             onClick={() => navigateTab('overview')}
             title="Brand Governance Overview"
-            className="w-9 h-9 rounded-xl bg-[#11212D] text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform cursor-pointer"
+            className="w-9 h-9 rounded-xl bg-[#2E7D5B] dark:bg-[#143326] border border-[#256B4C] dark:border-[#24523E] text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform cursor-pointer"
           >
-            <Shield className="w-4 h-4 text-[#4A5C6A] stroke-[2.2]" />
+            <Shield className="w-4 h-4 stroke-[2.2]" />
           </button>
 
           {/* Navigation Icons */}
@@ -475,7 +482,7 @@ export function DashboardPreview() {
             onClick={handleResetDemo}
             title="Reset Interactive Preview"
             aria-label="Reset Interactive Preview"
-            className={`w-8 h-8 rounded-lg flex items-center justify-center ${t.muted} hover:text-[#4A5C6A] transition-colors cursor-pointer`}
+            className={`w-8 h-8 rounded-lg flex items-center justify-center ${t.muted} hover:text-[#2E7D5B] dark:hover:text-[#A7ECC5] transition-colors cursor-pointer`}
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
@@ -503,7 +510,7 @@ export function DashboardPreview() {
                   setSearchOpen(true);
                 }}
                 placeholder="Search rules, facts, drafts, or pages..."
-                className={`w-full pl-8 pr-8 py-1.5 rounded-xl border ${t.border} ${t.input} text-[11px] ${t.text} placeholder:text-[#4A5C6A] focus:outline-none focus:ring-1 focus:ring-[#11212D] dark:focus:ring-emerald-400`}
+                className={`w-full pl-8 pr-8 py-1.5 rounded-xl border ${t.border} ${t.input} text-[11px] ${t.text} placeholder:text-[#52665D] dark:placeholder:text-[#94ABA0] focus:outline-none focus:ring-1 focus:ring-[#2E7D5B] dark:focus:ring-[#58C48F]`}
               />
               <span
                 className={`hidden sm:inline-block absolute right-2 top-1/2 -translate-y-1/2 text-[9px] font-mono px-1 py-0.5 rounded border ${t.border} ${t.muted}`}
@@ -586,11 +593,11 @@ export function DashboardPreview() {
                     setBellOpen((prev) => !prev);
                   }}
                   aria-label="Notifications"
-                  className={`relative w-7 h-7 sm:w-8 sm:h-8 rounded-full border ${t.border} ${t.input} flex items-center justify-center ${t.muted} hover:text-[#11212D] dark:hover:text-emerald-400 transition-colors cursor-pointer`}
+                  className={`relative w-7 h-7 sm:w-8 sm:h-8 rounded-full border ${t.border} ${t.input} flex items-center justify-center ${t.muted} hover:text-[#2E7D5B] dark:hover:text-[#A7ECC5] transition-colors cursor-pointer`}
                 >
                   <Bell className="w-3.5 h-3.5" />
                   {notifications.length > 0 && !notificationsRead && (
-                    <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#4A5C6A] ring-2 ring-white dark:ring-[#11212D]" />
+                    <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-[#0E1F18]" />
                   )}
                 </button>
 
@@ -630,7 +637,7 @@ export function DashboardPreview() {
                               <div className="flex items-center gap-1.5 text-[11px] font-semibold">
                                 <span
                                   className={`w-1.5 h-1.5 rounded-full ${
-                                    n.tone === 'coral' ? 'bg-[#4A5C6A]' : 'bg-amber-500'
+                                    n.tone === 'coral' ? 'bg-[#2E7D5B] dark:bg-[#58C48F]' : 'bg-amber-500'
                                   }`}
                                 />
                                 <span>{n.title}</span>
@@ -653,7 +660,7 @@ export function DashboardPreview() {
                 onClick={() => setDarkMode((prev) => !prev)}
                 title={darkMode ? 'Switch Preview to Light Mode' : 'Switch Preview to Dark Mode'}
                 aria-label="Toggle dashboard preview theme"
-                className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full border ${t.border} ${t.input} flex items-center justify-center ${t.muted} hover:text-[#11212D] dark:hover:text-emerald-400 transition-colors cursor-pointer`}
+                className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full border ${t.border} ${t.input} flex items-center justify-center ${t.muted} hover:text-[#2E7D5B] dark:hover:text-[#A7ECC5] transition-colors cursor-pointer`}
               >
                 {darkMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5" />}
               </button>
@@ -669,9 +676,9 @@ export function DashboardPreview() {
                   }}
                   className={`flex items-center gap-1.5 pl-1 pr-1.5 py-0.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer`}
                 >
-                  <div className="relative w-7 h-7 rounded-xl bg-[#11212D] text-white text-[10px] font-bold flex items-center justify-center shrink-0">
+                  <div className="relative w-7 h-7 rounded-xl bg-[#2E7D5B] dark:bg-[#143326] border border-[#256B4C] dark:border-[#24523E] text-white text-[10px] font-bold flex items-center justify-center shrink-0">
                     {initials}
-                    <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#FFFFFF] dark:ring-[#11212D]" />
+                    <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#58C48F] ring-2 ring-[#FFFFFF] dark:ring-[#0E1F18]" />
                   </div>
                   <div className="hidden sm:block text-left leading-tight max-w-[92px]">
                     <div className="text-[10px] font-bold truncate">{workspaceName}</div>
@@ -718,7 +725,7 @@ export function DashboardPreview() {
                         <button
                           type="button"
                           onClick={handleResetDemo}
-                          className="w-full px-2.5 py-1.5 rounded-lg text-left text-[11px] font-medium text-[#4A5C6A] hover:bg-[#4A5C6A]/10 flex items-center gap-2 cursor-pointer"
+                          className="w-full px-2.5 py-1.5 rounded-lg text-left text-[11px] font-medium text-[#52665D] dark:text-[#94ABA0] hover:bg-[#2E7D5B]/10 flex items-center gap-2 cursor-pointer"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                           <span>Reset Sandbox</span>
@@ -916,15 +923,15 @@ export function DashboardPreview() {
                     {/* Legend */}
                     <div className="flex items-center justify-end gap-3 text-[10px] font-medium">
                       <span className="inline-flex items-center gap-1">
-                        <span className="w-2 h-2 rounded-full bg-[#11212D] dark:bg-emerald-500" />
+                        <span className="w-2 h-2 rounded-full bg-[#2E7D5B] dark:bg-[#58C48F]" />
                         <span>Clean Drafts</span>
                       </span>
-                      <span className="inline-flex items-center gap-1 text-[#4A5C6A]">
-                        <span className="w-2 h-2 rounded-full bg-[#4A5C6A]" />
+                      <span className="inline-flex items-center gap-1 text-[#D97706] dark:text-[#FBBF24]">
+                        <span className="w-2 h-2 rounded-full bg-[#D97706] dark:bg-[#FBBF24]" />
                         <span>Open Flags</span>
                       </span>
-                      <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
-                        <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-300" />
+                      <span className="inline-flex items-center gap-1 text-[#256B4C] dark:text-[#A7ECC5]">
+                        <span className="w-2 h-2 rounded-full bg-[#68B68F] dark:bg-[#A7ECC5]" />
                         <span>Resolved Fixes</span>
                       </span>
                     </div>
@@ -953,22 +960,22 @@ export function DashboardPreview() {
                                 <motion.div
                                   animate={{ height: `${Math.min(100, bar.clean * 26)}%` }}
                                   transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-                                  className="w-4 sm:w-5 rounded-t-md bg-[#11212D] dark:bg-emerald-500 min-h-[8px]"
+                                  className="w-4 sm:w-5 rounded-t-md bg-[#2E7D5B] dark:bg-[#58C48F] min-h-[8px]"
                                 />
                                 <motion.div
                                   animate={{ height: `${Math.min(100, bar.open * 34)}%` }}
                                   transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-                                  className={`w-4 sm:w-5 rounded-t-md bg-[#4A5C6A] ${
+                                  className={`w-4 sm:w-5 rounded-t-md bg-[#D97706] dark:bg-[#FBBF24] ${
                                     bar.open > 0 ? 'min-h-[10px]' : 'min-h-[3px] opacity-30'
                                   }`}
                                 />
                                 <motion.div
                                   animate={{ height: `${Math.min(100, bar.resolved * 28)}%` }}
                                   transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-                                  className="w-4 sm:w-5 rounded-t-md bg-emerald-600/80 dark:bg-emerald-300/80 min-h-[8px]"
+                                  className="w-4 sm:w-5 rounded-t-md bg-[#68B68F] dark:bg-[#A7ECC5]/80 min-h-[8px]"
                                 />
                               </div>
-                              <span className={`mt-2 text-[10px] font-medium ${t.muted} group-hover:text-[#11212D] dark:group-hover:text-emerald-400 transition-colors`}>
+                              <span className={`mt-2 text-[10px] font-medium ${t.muted} group-hover:text-[#2E7D5B] dark:group-hover:text-[#58C48F] transition-colors`}>
                                 {bar.label}
                               </span>
                             </div>
@@ -980,14 +987,14 @@ export function DashboardPreview() {
                     {/* Interactive Prompt Hint */}
                     {openFlagsCount > 0 && (
                       <div className={`pt-2 border-t ${t.border} flex items-center justify-between gap-2 text-[10px]`}>
-                        <span className="inline-flex items-center gap-1.5 text-[#4A5C6A] font-medium">
+                        <span className="inline-flex items-center gap-1.5 text-amber-700 dark:text-amber-300 font-medium">
                           <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                           <span>1 active flag on Launch Copy lowering Brand Health to 86%</span>
                         </span>
                         <button
                           type="button"
                           onClick={() => navigateTab('review')}
-                          className="font-semibold text-[#11212D] dark:text-emerald-400 hover:underline inline-flex items-center gap-1 cursor-pointer shrink-0"
+                          className="font-semibold text-[#2E7D5B] dark:text-[#58C48F] hover:underline inline-flex items-center gap-1 cursor-pointer shrink-0"
                         >
                           <span>Fix now</span>
                           <ArrowRight className="w-3 h-3" />
@@ -1052,7 +1059,7 @@ export function DashboardPreview() {
                               setIssueResolved(false);
                               setHasScanned(true);
                             }}
-                            className={`px-2 py-0.5 rounded-md border ${t.border} ${t.muted} hover:text-[#11212D] dark:hover:text-emerald-400 cursor-pointer`}
+                            className={`px-2 py-0.5 rounded-md border ${t.border} ${t.muted} hover:text-[#2E7D5B] dark:hover:text-[#A7ECC5] cursor-pointer`}
                           >
                             Reset Copy
                           </button>
@@ -1073,7 +1080,7 @@ export function DashboardPreview() {
                           setHasScanned(false);
                         }}
                         aria-label="Editable draft copy"
-                        className={`w-full p-2.5 rounded-xl border ${t.border} ${t.input} text-[11px] ${t.text} focus:outline-none focus:ring-1 focus:ring-[#11212D] dark:focus:ring-emerald-400 resize-none`}
+                        className={`w-full p-2.5 rounded-xl border ${t.border} ${t.input} text-[11px] ${t.text} focus:outline-none focus:ring-1 focus:ring-[#2E7D5B] dark:focus:ring-[#58C48F] resize-none`}
                       />
 
                       <div className={`flex items-center justify-between text-[10px] ${t.muted} pt-1`}>
@@ -1089,10 +1096,10 @@ export function DashboardPreview() {
                     <div className={`md:col-span-5 p-3.5 rounded-2xl border ${t.border} ${t.card} flex flex-col justify-between space-y-2.5`}>
                       <div className={`flex items-center justify-between pb-2 border-b ${t.border}`}>
                         <span className="inline-flex items-center gap-1.5 text-xs font-bold font-serif">
-                          <ShieldAlert className="w-4 h-4 text-[#4A5C6A]" />
+                          <ShieldAlert className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                           <span>Detected Issues</span>
                         </span>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#4A5C6A]/15 text-[#4A5C6A]">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">
                           {openFlagsCount} Open
                         </span>
                       </div>
@@ -1183,7 +1190,7 @@ export function DashboardPreview() {
                       value={newRuleTitle}
                       onChange={(e) => setNewRuleTitle(e.target.value)}
                       placeholder="Add a brand rule (e.g. Avoid unverified ROI percentages)..."
-                      className={`flex-1 px-3 py-2 rounded-xl border ${t.border} ${t.input} text-[11px] ${t.text} focus:outline-none focus:ring-1 focus:ring-[#11212D]`}
+                      className={`flex-1 px-3 py-2 rounded-xl border ${t.border} ${t.input} text-[11px] ${t.text} focus:outline-none focus:ring-1 focus:ring-[#2E7D5B] dark:focus:ring-[#58C48F]`}
                     />
                     <button
                       type="submit"
@@ -1224,7 +1231,7 @@ export function DashboardPreview() {
                           aria-checked={rule.active}
                           onClick={() => handleToggleRule(rule.id)}
                           className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
-                            rule.active ? 'bg-[#11212D] dark:bg-emerald-500' : 'bg-gray-300 dark:bg-zinc-700'
+                            rule.active ? 'bg-[#2E7D5B] dark:bg-[#58C48F]' : 'bg-[#CFE4D8] dark:bg-[#1E382D]'
                           }`}
                         >
                           <span
@@ -1339,7 +1346,7 @@ export function DashboardPreview() {
                       value={newFactClaim}
                       onChange={(e) => setNewFactClaim(e.target.value)}
                       placeholder="Anchor a verified claim (e.g. ISO 27001 certified through 2027)..."
-                      className={`flex-1 px-3 py-2 rounded-xl border ${t.border} ${t.input} text-[11px] ${t.text} focus:outline-none focus:ring-1 focus:ring-[#11212D]`}
+                      className={`flex-1 px-3 py-2 rounded-xl border ${t.border} ${t.input} text-[11px] ${t.text} focus:outline-none focus:ring-1 focus:ring-[#2E7D5B] dark:focus:ring-[#58C48F]`}
                     />
                     <button
                       type="submit"
@@ -1396,7 +1403,7 @@ export function DashboardPreview() {
                           type="text"
                           value={workspaceName}
                           onChange={(e) => setWorkspaceName(e.target.value)}
-                          className={`w-full px-3 py-2 rounded-xl border ${t.border} ${t.input} text-xs ${t.text} focus:outline-none focus:ring-1 focus:ring-[#11212D]`}
+                          className={`w-full px-3 py-2 rounded-xl border ${t.border} ${t.input} text-xs ${t.text} focus:outline-none focus:ring-1 focus:ring-[#2E7D5B] dark:focus:ring-[#58C48F]`}
                         />
                       </div>
                       <div className="space-y-1">
@@ -1407,7 +1414,7 @@ export function DashboardPreview() {
                           type="text"
                           value={websiteUrl}
                           onChange={(e) => setWebsiteUrl(e.target.value)}
-                          className={`w-full px-3 py-2 rounded-xl border ${t.border} ${t.input} text-xs ${t.text} focus:outline-none focus:ring-1 focus:ring-[#11212D]`}
+                          className={`w-full px-3 py-2 rounded-xl border ${t.border} ${t.input} text-xs ${t.text} focus:outline-none focus:ring-1 focus:ring-[#2E7D5B] dark:focus:ring-[#58C48F]`}
                         />
                       </div>
                     </div>
@@ -1427,7 +1434,7 @@ export function DashboardPreview() {
                             }}
                             className={`py-2 rounded-xl border text-[11px] font-semibold cursor-pointer transition-all ${
                               strictness === level
-                                ? 'bg-[#11212D] dark:bg-emerald-500 text-white dark:text-gray-950 border-transparent'
+                                ? 'bg-[#2E7D5B] dark:bg-[#58C48F] text-white dark:text-[#07130E] border-transparent'
                                 : `${t.input} ${t.border} ${t.text}`
                             }`}
                           >

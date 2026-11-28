@@ -6,9 +6,10 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const VARIANT_CLASSES: Record<NonNullable<ButtonProps['variant']>, string> = {
-  primary: 'bg-[#F47745] hover:bg-[#E26432] text-white shadow-sm',
+  primary:
+    'bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:text-[#07130E] dark:hover:bg-[#7AD6A8] text-white shadow-sm',
   secondary:
-    'bg-[#11212D] hover:bg-[#253745] dark:bg-[#CCD0CE] dark:text-[#06141B] dark:hover:bg-white text-white shadow-sm',
+    'bg-[#183529] hover:bg-[#256B4C] dark:bg-[#1E382D] dark:text-[#ECF4EF] dark:hover:bg-[#24523E] text-white shadow-sm',
   outline:
     'border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--background)] text-[var(--text)]',
   ghost:
@@ -25,7 +26,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         type={type}
-        className={`inline-flex items-center justify-center gap-2 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F47745] focus-visible:ring-offset-2 ${sizeClass} ${VARIANT_CLASSES[variant]} ${className}`}
+        className={`inline-flex items-center justify-center gap-2 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D5B] dark:focus-visible:ring-[#58C48F] focus-visible:ring-offset-2 ${sizeClass} ${VARIANT_CLASSES[variant]} ${className}`}
         {...props}
       />
     );
