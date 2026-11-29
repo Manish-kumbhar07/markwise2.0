@@ -209,6 +209,7 @@ export async function getOrCreateUserWorkspace(
         workspaceId: newWorkspace.id,
         userId: existingUser.id,
         role: 'OWNER',
+        acceptedAt: new Date(),
       },
     });
 

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { resolveDemoAuthDecision, sanitizeRedirectPath } from '../lib/middleware-auth';
 import { executeOnboardingStep4, submitOnboardingViaApi } from '../app/onboarding/onboarding-submit';
 import { normalizeOnboardingInput, provisionOnboardingWorkspace } from '../lib/onboarding-service';
+import { prisma } from '../lib/prisma';
 import { buildAuthCookieOptions, isCrossSiteIframeContext } from './supabase/cookie-options';
 import { createAuthHandoffCode, consumeAuthHandoffCode } from '../lib/auth-handoff';
 import { verifySessionOrPrepareFallback } from '../lib/client-auth';
@@ -237,6 +238,73 @@ test('provisionOnboardingWorkspace avoids duplicate email failure when user exis
   });
   assert.equal(second.workspaceId, first.workspaceId);
   assert.equal(second.companyName, 'Acme Updated');
+});
+
+test('provisionOnboardingWorkspace persists an accepted membership workspace on the user', async () => {
+  const workspace = await prisma.workspace.create({
+    data: { name: 'Accepted Membership Workspace' },
+  });
+  const user = await prisma.user.create({
+    data: {
+      id: 'onboarding-accepted-member-user',
+      email: 'accepted-member@example.com',
+      workspaceId: null,
+    },
+  });
+  await prisma.workspaceMember.create({
+    data: {
+      workspaceId: workspace.id,
+      userId: user.id,
+      role: 'PUBLISHER',
+      acceptedAt: new Date(),
+    },
+  });
+
+  const result = await provisionOnboardingWorkspace({
+    userId: user.id,
+    email: user.email,
+    input: normalizeOnboardingInput({ skip: true }),
+  });
+  const persistedUser = await prisma.user.findUnique({ where: { id: user.id } });
+
+  assert.equal(result.workspaceId, workspace.id);
+  assert.equal(persistedUser.workspaceId, workspace.id);
+});
+
+test('provisionOnboardingWorkspace grants VIEWER when the selected workspace has no membership', async () => {
+  const selectedWorkspace = await prisma.workspace.create({
+    data: { name: 'Selected Workspace' },
+  });
+  const unrelatedWorkspace = await prisma.workspace.create({
+    data: { name: 'Unrelated Workspace' },
+  });
+  const user = await prisma.user.create({
+    data: {
+      id: 'onboarding-mismatched-member-user',
+      email: 'mismatched-member@example.com',
+      workspaceId: selectedWorkspace.id,
+    },
+  });
+  await prisma.workspaceMember.create({
+    data: {
+      workspaceId: unrelatedWorkspace.id,
+      userId: user.id,
+      role: 'OWNER',
+      acceptedAt: new Date(),
+    },
+  });
+
+  await provisionOnboardingWorkspace({
+    userId: user.id,
+    email: user.email,
+    input: normalizeOnboardingInput({ skip: true }),
+  });
+  const selectedMember = await prisma.workspaceMember.findFirst({
+    where: { userId: user.id, workspaceId: selectedWorkspace.id },
+    select: { role: true },
+  });
+
+  assert.equal(selectedMember.role, 'VIEWER');
 });
 
 test('sanitizeRedirectPath blocks open redirects, backslashes, and /login loops', () => {

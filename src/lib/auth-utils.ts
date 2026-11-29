@@ -27,12 +27,10 @@ export async function getCurrentUserRole(): Promise<WorkspaceRole> {
       return 'VIEWER';
     }
 
-    const membership = await prisma.workspaceMember.findUnique({
+    const membership = await prisma.workspaceMember.findFirst({
       where: {
-        workspaceId_userId: {
-          workspaceId: dbUser.workspaceId,
-          userId: user.id,
-        },
+        workspaceId: dbUser.workspaceId,
+        userId: user.id,
       },
       select: { role: true },
     });

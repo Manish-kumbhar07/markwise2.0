@@ -9,6 +9,15 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+enum Role {
+  OWNER
+  CONTENT_CREATOR
+  BRAND_REVIEWER
+  LEGAL_REVIEWER
+  PUBLISHER
+  VIEWER
+}
+
 model User {
   id          String            @id
   email       String            @unique
@@ -21,14 +30,15 @@ model User {
 }
 
 model Workspace {
-  id         String            @id @default(cuid())
-  name       String
-  webhookUrl String?
-  users      User[]
-  members    WorkspaceMember[]
-  rules      Rule[]
-  facts      Fact[]
-  contents   Content[]
+  id                 String            @id @default(cuid())
+  name               String
+  webhookUrl         String?
+  onboardingComplete Boolean           @default(false)
+  users              User[]
+  members            WorkspaceMember[]
+  rules              Rule[]
+  facts              Fact[]
+  contents           Content[]
 }
 
 model Rule {
@@ -121,16 +131,19 @@ model PublishLog {
 }
 
 model WorkspaceMember {
-  id          String    @id @default(cuid())
-  workspaceId String
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  userId      String
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  role        String
-  invitedAt   DateTime  @default(now())
-  acceptedAt  DateTime?
+  id           String    @id @default(cuid())
+  workspaceId  String
+  userId       String?
+  invitedEmail String?
+  role         Role      @default(VIEWER)
+  inviteToken  String?   @unique
+  invitedAt    DateTime  @default(now())
+  acceptedAt   DateTime?
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user         User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([workspaceId, userId])
+  @@index([inviteToken])
   @@index([userId])
 }
 

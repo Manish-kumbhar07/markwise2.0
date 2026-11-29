@@ -182,18 +182,28 @@ export async function provisionOnboardingWorkspace(params: {
           })
         : null);
 
-    let workspaceId = existingUser?.workspaceId ?? null;
+    const resolvedUserId = existingUser?.id || userId;
+    const acceptedMemberships = existingUser?.workspaceId
+      ? []
+      : await tx.workspaceMember.findMany({
+          where: { userId: resolvedUserId },
+          select: { workspaceId: true, acceptedAt: true },
+        });
+    const acceptedMembership = acceptedMemberships.find((membership) => membership.acceptedAt);
+
+    let workspaceId = existingUser?.workspaceId ?? acceptedMembership?.workspaceId ?? null;
 
     if (!workspaceId) {
       const workspace = await tx.workspace.create({
         data: {
           name: input.companyName,
+          onboardingComplete: true,
         },
       });
       workspaceId = workspace.id;
 
       await tx.user.upsert({
-        where: { id: existingUser?.id || userId },
+        where: { id: resolvedUserId },
         update: {
           email: userEmail,
           workspaceId,
@@ -204,13 +214,45 @@ export async function provisionOnboardingWorkspace(params: {
           workspaceId,
         },
       });
-    } else if (!input.skip || input.companyName !== 'My Workspace') {
+      await tx.workspaceMember.create({
+        data: {
+          workspaceId,
+          userId: resolvedUserId,
+          role: 'OWNER',
+          acceptedAt: new Date(),
+        },
+      });
+    } else {
+      const existingMember = await tx.workspaceMember.findFirst({
+        where: { userId: resolvedUserId, workspaceId },
+        select: { id: true, workspaceId: true },
+      });
+
+      await tx.user.update({
+        where: { id: resolvedUserId },
+        data: { workspaceId },
+      });
+
       await tx.workspace.update({
         where: { id: workspaceId },
         data: {
-          name: input.companyName,
+          onboardingComplete: true,
+          ...(!input.skip || input.companyName !== 'My Workspace'
+            ? { name: input.companyName }
+            : {}),
         },
       });
+
+      if (!existingMember) {
+        await tx.workspaceMember.create({
+          data: {
+            workspaceId,
+            userId: resolvedUserId,
+            role: 'VIEWER',
+            acceptedAt: new Date(),
+          },
+        });
+      }
     }
 
     if (templateRules.length > 0) {
