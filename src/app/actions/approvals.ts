@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { requireUserWorkspace } from '@/lib/workspace';
+import { canApproveContent, normalizeWorkspaceRole } from '@/lib/roles';
 import {
   buildRedlineTexts,
   extractFlaggedPhraseFromExplanation,
@@ -267,7 +268,7 @@ export async function getApprovalWorkspaceData(): Promise<ApprovalWorkspaceData>
     prisma.content.findMany({
       where: {
         workspaceId,
-        status: { in: ['IN_REVIEW', 'APPROVED', 'REJECTED'] },
+        status: { in: ['IN_REVIEW', 'SUBMITTED_FOR_APPROVAL', 'APPROVED', 'REJECTED'] },
       },
       include: {
         issues: {
@@ -295,7 +296,9 @@ export async function getApprovalWorkspaceData(): Promise<ApprovalWorkspaceData>
   );
 
   return {
-    pendingQueue: mapped.filter((m) => m.status === 'IN_REVIEW'),
+    pendingQueue: mapped.filter(
+      (m) => m.status === 'IN_REVIEW' || m.status === 'SUBMITTED_FOR_APPROVAL'
+    ),
     historyItems: mapped.filter((m) => m.status === 'APPROVED' || m.status === 'REJECTED'),
     workspaceName,
     reviewerEmail: userEmail,
@@ -347,18 +350,21 @@ export async function applyAllOpenFixes(contentId: string): Promise<ApprovalCont
   }
 
   let updatedText = content.bodyText;
-  const openIssueIds: string[] = [];
+  const acceptedIssueIds: string[] = [];
+  const failedIssueIds: string[] = [];
 
   for (const iss of content.issues) {
     if (iss.status !== 'OPEN') continue;
-    openIssueIds.push(iss.id);
     const phrase = extractFlaggedPhraseFromExplanation(iss.explanation);
-    if (phrase && iss.suggestedFix) {
+    if (phrase && iss.suggestedFix && updatedText.toLowerCase().includes(phrase.toLowerCase())) {
       const res = replaceCaseInsensitiveOnce(updatedText, phrase, iss.suggestedFix);
       if (res.replaced) {
         updatedText = res.text;
+        acceptedIssueIds.push(iss.id);
+        continue;
       }
     }
+    failedIssueIds.push(iss.id);
   }
 
   await prisma.$transaction([
@@ -366,11 +372,19 @@ export async function applyAllOpenFixes(contentId: string): Promise<ApprovalCont
       where: { id: contentId },
       data: { bodyText: updatedText },
     }),
-    ...(openIssueIds.length
+    ...(acceptedIssueIds.length
       ? [
           prisma.issue.updateMany({
-            where: { id: { in: openIssueIds }, contentId },
+            where: { id: { in: acceptedIssueIds }, contentId },
             data: { status: 'ACCEPTED' },
+          }),
+        ]
+      : []),
+    ...(failedIssueIds.length
+      ? [
+          prisma.issue.updateMany({
+            where: { id: { in: failedIssueIds }, contentId },
+            data: { status: 'FAILED' },
           }),
         ]
       : []),
@@ -410,7 +424,11 @@ export async function updateContentStatus(
   status: 'APPROVED' | 'REJECTED' | 'IN_REVIEW',
   reviewerNote?: string
 ): Promise<ApprovalContentItem> {
-  const { workspaceId, userEmail, workspaceName } = await requireUserWorkspace();
+  const { workspaceId, userEmail, workspaceName, role } = await requireUserWorkspace();
+
+  if ((status === 'APPROVED' || status === 'REJECTED') && !canApproveContent(role)) {
+    throw new Error('Only an assigned Brand, Legal, or Workspace Owner reviewer can make a final decision.');
+  }
 
   const content = await prisma.content.findFirst({
     where: { id: contentId, workspaceId },
@@ -425,6 +443,22 @@ export async function updateContentStatus(
 
   if (!content) {
     throw new Error('Content not found or unauthorized.');
+  }
+
+  if (
+    (status === 'APPROVED' || status === 'REJECTED') &&
+    content.status !== 'SUBMITTED_FOR_REVIEW' &&
+    content.status !== 'SUBMITTED_FOR_APPROVAL' &&
+    content.status !== 'IN_REVIEW'
+  ) {
+    throw new Error('Only submitted content can receive a final approval decision.');
+  }
+
+  if (
+    status === 'APPROVED' &&
+    content.issues.some((issue) => issue.status === 'OPEN' && issue.severity === 'HIGH')
+  ) {
+    throw new Error('Resolve or formally override all HIGH severity issues before approving this content.');
   }
 
   const [activeRulesCount, activeFactsCount] = await Promise.all([
@@ -507,7 +541,137 @@ export async function approveContent(
   contentId: string,
   reviewerNote?: string
 ): Promise<ApprovalContentItem> {
-  return updateContentStatus(contentId, 'APPROVED', reviewerNote);
+  const { workspaceId, userId } = await requireUserWorkspace();
+
+  const [member, content] = await Promise.all([
+    prisma.workspaceMember.findUnique({
+      where: {
+        workspaceId_userId: { workspaceId, userId },
+      },
+      select: { role: true },
+    }),
+    prisma.content.findFirst({
+      where: { id: contentId, workspaceId },
+      include: { issues: { select: { status: true, severity: true } } },
+    }),
+  ]);
+
+  if (!content) {
+    throw new Error('Content not found or unauthorized.');
+  }
+
+  if (content.createdById === userId) {
+    throw new Error('Content creators cannot approve their own submissions.');
+  }
+
+  const memberRole = member ? normalizeWorkspaceRole(member.role) : null;
+  if (!memberRole || !canApproveContent(memberRole)) {
+    throw new Error('Only OWNER, BRAND_REVIEWER, or LEGAL_REVIEWER members can approve content.');
+  }
+
+  if (content.issues.some((issue) => issue.status === 'OPEN' && issue.severity === 'HIGH')) {
+    throw new Error('Resolve or formally override all HIGH severity issues before approving this content.');
+  }
+
+  const result = await updateContentStatus(contentId, 'APPROVED', reviewerNote);
+
+  await prisma.auditEvent.create({
+    data: {
+      actorId: userId,
+      entityType: 'CONTENT',
+      entityId: contentId,
+      action: 'APPROVED',
+      metadata: {
+        role: memberRole,
+        reviewerNote: reviewerNote?.trim() || null,
+      },
+    },
+  });
+
+  return result;
+}
+
+/**
+ * Moves creator-owned content into the reviewer queue. This is intentionally
+ * distinct from approveContent so a creator cannot sign off their own work.
+ */
+export async function submitForReview(contentId: string): Promise<ApprovalContentItem> {
+  const { workspaceId, userId, userEmail, workspaceName } = await requireUserWorkspace();
+  const content = await prisma.content.findFirst({
+    where: { id: contentId, workspaceId },
+    include: {
+      issues: { include: { rule: { select: { title: true, version: true, type: true } } } },
+      publishLogs: { orderBy: { createdAt: 'desc' } },
+    },
+  });
+
+  if (!content) throw new Error('Content not found or unauthorized.');
+  if (content.createdById !== userId) {
+    throw new Error('Only the content creator can submit this draft for review.');
+  }
+  if (content.issues.some((issue) => issue.status === 'OPEN' && issue.severity === 'HIGH')) {
+    throw new Error('Resolve or formally override all HIGH severity issues before submitting.');
+  }
+
+  const brandReviewer = await prisma.workspaceMember.findFirst({
+    where: { workspaceId, role: 'BRAND_REVIEWER' },
+    select: { userId: true },
+  });
+
+  await prisma.$transaction([
+    prisma.content.update({
+      where: { id: contentId },
+      data: { status: 'SUBMITTED_FOR_REVIEW' },
+    }),
+    prisma.reviewAssignment.create({
+      data: {
+        contentId,
+        reviewerId: brandReviewer?.userId ?? null,
+        requiredRole: 'BRAND_REVIEWER',
+        sequence: 1,
+        status: 'PENDING',
+      },
+    }),
+    prisma.publishLog.create({
+      data: {
+        contentId,
+        status: 'SUBMITTED_FOR_REVIEW',
+        response: JSON.stringify({ submittedBy: userEmail, submittedAt: new Date().toISOString() }),
+      },
+    }),
+    prisma.auditEvent.create({
+      data: {
+        actorId: userId,
+        entityType: 'CONTENT',
+        entityId: contentId,
+        action: 'SUBMITTED_FOR_REVIEW',
+        metadata: {
+          requiredRole: 'BRAND_REVIEWER',
+        },
+      },
+    }),
+  ]);
+
+  const [refreshed, activeRulesCount, activeFactsCount] = await Promise.all([
+    prisma.content.findFirstOrThrow({
+      where: { id: contentId, workspaceId },
+      include: {
+        issues: { include: { rule: { select: { title: true, version: true, type: true } } } },
+        publishLogs: { orderBy: { createdAt: 'desc' } },
+      },
+    }),
+    prisma.rule.count({ where: { workspaceId } }),
+    prisma.fact.count({ where: { workspaceId, status: 'ACTIVE' } }),
+  ]);
+
+  revalidatePath('/dashboard', 'layout');
+  revalidatePath('/dashboard/approvals');
+  revalidatePath('/dashboard/review');
+  return mapContentRecord(refreshed, userEmail, workspaceName, activeRulesCount, activeFactsCount);
+}
+
+export async function submitForApproval(contentId: string): Promise<ApprovalContentItem> {
+  return submitForReview(contentId);
 }
 
 export async function rejectContent(

@@ -10,19 +10,22 @@ datasource db {
 }
 
 model User {
-  id          String     @id
-  email       String     @unique
+  id          String            @id
+  email       String            @unique
+  role        String            @default("OWNER")
   workspaceId String?
-  workspace   Workspace? @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+  workspace   Workspace?        @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+  memberships WorkspaceMember[]
 
   @@index([workspaceId])
 }
 
 model Workspace {
-  id         String    @id @default(cuid())
+  id         String            @id @default(cuid())
   name       String
   webhookUrl String?
   users      User[]
+  members    WorkspaceMember[]
   rules      Rule[]
   facts      Fact[]
   contents   Content[]
@@ -73,16 +76,20 @@ model Fact {
 }
 
 model Content {
-  id          String       @id @default(cuid())
-  workspaceId String
-  workspace   Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  title       String
-  bodyText    String
-  status      String
-  issues      Issue[]
-  publishLogs PublishLog[]
+  id                String             @id @default(cuid())
+  workspaceId       String
+  workspace         Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  title             String
+  bodyText          String
+  status            String
+  createdById       String?
+  issues            Issue[]
+  publishLogs       PublishLog[]
+  versions          ContentVersion[]
+  reviewAssignments ReviewAssignment[]
 
   @@index([workspaceId])
+  @@index([createdById])
 }
 
 model Issue {
@@ -111,4 +118,68 @@ model PublishLog {
   createdAt DateTime @default(now())
 
   @@index([contentId])
+}
+
+model WorkspaceMember {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role        String
+  invitedAt   DateTime  @default(now())
+  acceptedAt  DateTime?
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+}
+
+model ContentVersion {
+  id          String   @id @default(cuid())
+  contentId   String
+  content     Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  versionNo   Int
+  bodyText    String
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@unique([contentId, versionNo])
+}
+
+model ReviewAssignment {
+  id           String             @id @default(cuid())
+  contentId    String
+  content      Content            @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  reviewerId   String?
+  requiredRole String
+  sequence     Int                @default(1)
+  status       String             @default("PENDING")
+  decisions    ApprovalDecision[]
+
+  @@index([contentId])
+  @@index([reviewerId])
+}
+
+model ApprovalDecision {
+  id           String           @id @default(cuid())
+  assignmentId String
+  assignment   ReviewAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  decision     String
+  note         String?
+  decidedAt    DateTime         @default(now())
+
+  @@index([assignmentId])
+}
+
+model AuditEvent {
+  id         String   @id @default(cuid())
+  actorId    String
+  entityType String
+  entityId   String
+  action     String
+  metadata   Json
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([actorId])
 }

@@ -28,7 +28,7 @@ import {
   type ReviewContentResult,
   type ReviewIssueResult,
 } from '@/app/actions/review';
-import { approveContent } from '@/app/actions/approvals';
+import { submitForReview } from '@/app/actions/approvals';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import {
   PromoteRuleModal,
@@ -347,13 +347,15 @@ export function ReviewView({
     setIsSubmitting(true);
     setErrorMessage(null);
     try {
-      await approveContent(contentId);
+      await submitForReview(contentId);
       posthog.capture('review_completed', {
         issues_resolved: Object.keys(appliedFixes).length,
       });
       setSubmittedApproved(true);
       setDrafts((prev) =>
-        prev.map((d) => (d.id === contentId ? { ...d, status: 'APPROVED' } : d))
+        prev.map((d) =>
+          d.id === contentId ? { ...d, status: 'SUBMITTED_FOR_REVIEW' } : d
+        )
       );
     } catch (err: unknown) {
       setErrorMessage(err instanceof Error ? err.message : 'Failed to approve content.');
@@ -931,8 +933,8 @@ export function ReviewView({
                   </h2>
                   <p className="text-sm text-[var(--text-muted)]">
                     {submittedApproved
-                      ? 'This content has been approved and logged in your workspace audit trail.'
-                      : 'All blocking compliance issues are resolved. Submit to finalize sign-off.'}
+                      ? 'This content has been submitted to the expert review queue. You will be notified of the final decision.'
+                      : 'All blocking compliance issues are resolved. Submit this draft for expert review.'}
                   </p>
                 </div>
 
@@ -953,7 +955,7 @@ export function ReviewView({
                       className="px-8 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-base font-semibold shadow-md transition-colors inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
                     >
                       <Send className="w-4 h-4" />
-                      <span>{isSubmitting ? 'Submitting...' : 'Submit & Approve'}</span>
+                      <span>{isSubmitting ? 'Submitting...' : 'Submit for Expert Review'}</span>
                     </button>
                   )}
                 </div>

@@ -11,6 +11,11 @@ interface InMemoryStore {
   contents: AnyRecord[];
   issues: AnyRecord[];
   publishLogs: AnyRecord[];
+  workspaceMembers: AnyRecord[];
+  contentVersions: AnyRecord[];
+  reviewAssignments: AnyRecord[];
+  approvalDecisions: AnyRecord[];
+  auditEvents: AnyRecord[];
 }
 
 const globalForPrisma = globalThis as unknown as {
@@ -34,6 +39,11 @@ function getInMemoryStore(): InMemoryStore {
       contents: [],
       issues: [],
       publishLogs: [],
+      workspaceMembers: [],
+      contentVersions: [],
+      reviewAssignments: [],
+      approvalDecisions: [],
+      auditEvents: [],
     };
   }
   return globalForPrisma.__markwiseStore;
@@ -322,6 +332,11 @@ function createMockPrismaClient(): PrismaClient {
     content: createModelDelegate('content', 'contents'),
     issue: createModelDelegate('issue', 'issues'),
     publishLog: createModelDelegate('publishLog', 'publishLogs'),
+    workspaceMember: createModelDelegate('workspaceMember', 'workspaceMembers'),
+    contentVersion: createModelDelegate('contentVersion', 'contentVersions'),
+    reviewAssignment: createModelDelegate('reviewAssignment', 'reviewAssignments'),
+    approvalDecision: createModelDelegate('approvalDecision', 'approvalDecisions'),
+    auditEvent: createModelDelegate('auditEvent', 'auditEvents'),
     $transaction: async (
       arg: ((tx: AnyRecord) => Promise<any>) | Array<Promise<any>>
     ) => (Array.isArray(arg) ? Promise.all(arg) : arg(mock)),
