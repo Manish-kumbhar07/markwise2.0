@@ -262,7 +262,11 @@ function mapContentRecord(
 }
 
 export async function getApprovalWorkspaceData(): Promise<ApprovalWorkspaceData> {
-  const { workspaceId, userEmail, workspaceName } = await requireUserWorkspace();
+  const { workspaceId, userEmail, workspaceName, role } = await requireUserWorkspace();
+
+  if (!canApproveContent(role)) {
+    throw new Error('Only an assigned Brand, Legal, or Workspace Owner reviewer can view approvals.');
+  }
 
   const [contents, activeRulesCount, activeFactsCount] = await Promise.all([
     prisma.content.findMany({

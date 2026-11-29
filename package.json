@@ -20,7 +20,7 @@
     "start": "next start -p 3000 -H 0.0.0.0",
     "clean": "rm -rf dist server.js .next",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/utils/dashboard.test.ts src/utils/governance.test.ts src/utils/onboarding-auth.test.ts"
+    "test": "tsx --test src/utils/dashboard.test.ts src/utils/governance.test.ts src/utils/onboarding-auth.test.ts src/lib/roles.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.32.0",
