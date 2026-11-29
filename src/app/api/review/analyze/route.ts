@@ -112,11 +112,18 @@ export async function POST(request: NextRequest) {
         { status: 404 }
       );
     }
+    if (content?.createdById && content.createdById !== auth.userId) {
+      return NextResponse.json(
+        { error: 'Only the draft creator can run a new review.' },
+        { status: 403 }
+      );
+    }
 
     if (!content) {
       content = await prisma.content.create({
         data: {
           workspaceId: auth.workspaceId,
+          createdById: auth.userId,
           title: cleanTitle,
           bodyText: cleanBody,
           status: 'DRAFT',

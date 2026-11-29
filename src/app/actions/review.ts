@@ -32,7 +32,7 @@ export interface ReviewContentResult {
 export async function createDraft(
   input?: { title?: string; bodyText?: string } | FormData
 ): Promise<ReviewContentResult> {
-  const { workspaceId } = await requireUserWorkspace();
+  const { workspaceId, userId } = await requireUserWorkspace();
 
   let title = 'Untitled Draft';
   let bodyText = '';
@@ -51,6 +51,7 @@ export async function createDraft(
       title: title.trim(),
       bodyText: bodyText.trim().slice(0, 5000),
       status: 'DRAFT',
+      createdById: userId,
     },
     include: { issues: { include: { rule: true }, orderBy: { id: 'asc' } } },
   });
@@ -69,7 +70,7 @@ export async function createDraft(
 }
 
 export async function getReviewContent(contentId?: string): Promise<ReviewContentResult> {
-  const { workspaceId } = await requireUserWorkspace();
+  const { workspaceId, userId } = await requireUserWorkspace();
 
   let content = contentId
     ? await prisma.content.findFirst({
@@ -89,6 +90,7 @@ export async function getReviewContent(contentId?: string): Promise<ReviewConten
         title: 'Untitled Draft',
         bodyText: '',
         status: 'DRAFT',
+        createdById: userId,
       },
       include: { issues: { include: { rule: true }, orderBy: { id: 'asc' } } },
     });
@@ -114,7 +116,7 @@ export async function getReviewContent(contentId?: string): Promise<ReviewConten
 }
 
 export async function saveDraftContent(contentId: string, bodyText: string, title?: string) {
-  const { workspaceId } = await requireUserWorkspace();
+  const { workspaceId, userId } = await requireUserWorkspace();
 
   if (bodyText.length > 5000) {
     throw new Error('Draft payload exceeds maximum allowed size of 5,000 characters.');
@@ -126,6 +128,9 @@ export async function saveDraftContent(contentId: string, bodyText: string, titl
 
   if (!content) {
     throw new Error('Content not found or unauthorized.');
+  }
+  if (content.createdById && content.createdById !== userId) {
+    throw new Error('Only the draft creator can edit this content.');
   }
 
   const updated = await prisma.content.update({
@@ -171,6 +176,9 @@ export async function runAIReview(
 
   if (!content) {
     throw new Error(`Content with ID ${contentId} not found or unauthorized.`);
+  }
+  if (content.createdById && content.createdById !== userId) {
+    throw new Error('Only the draft creator can run a new review.');
   }
 
   if (typeof currentBodyText === 'string') {

@@ -69,6 +69,9 @@ export async function getWorkspaces(): Promise<WorkspaceItem[]> {
       where: { id: userId },
       data: { workspaceId: defaultWs.id },
     });
+    await prisma.workspaceMember.create({
+      data: { workspaceId: defaultWs.id, userId, role: 'OWNER' },
+    });
 
     workspaces = [defaultWs];
   }
@@ -198,6 +201,9 @@ export async function createWorkspace(formData: FormData | { name: string }): Pr
   await prisma.user.update({
     where: { id: userId },
     data: { workspaceId: newWorkspace.id },
+  });
+  await prisma.workspaceMember.create({
+    data: { workspaceId: newWorkspace.id, userId, role: 'OWNER' },
   });
 
   invalidateUserWorkspaceCache(userId);

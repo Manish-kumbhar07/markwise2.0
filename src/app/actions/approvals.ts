@@ -262,9 +262,13 @@ function mapContentRecord(
 }
 
 export async function getApprovalWorkspaceData(): Promise<ApprovalWorkspaceData> {
-  const { workspaceId, userEmail, workspaceName, role } = await requireUserWorkspace();
+  const { workspaceId, userId, userEmail, workspaceName } = await requireUserWorkspace();
+  const member = await prisma.workspaceMember.findUnique({
+    where: { workspaceId_userId: { workspaceId, userId } },
+    select: { role: true },
+  });
 
-  if (!canApproveContent(role)) {
+  if (!member || !canApproveContent(normalizeWorkspaceRole(member.role))) {
     throw new Error('Only an assigned Brand, Legal, or Workspace Owner reviewer can view approvals.');
   }
 
@@ -272,7 +276,15 @@ export async function getApprovalWorkspaceData(): Promise<ApprovalWorkspaceData>
     prisma.content.findMany({
       where: {
         workspaceId,
-        status: { in: ['IN_REVIEW', 'SUBMITTED_FOR_APPROVAL', 'APPROVED', 'REJECTED'] },
+        status: {
+          in: [
+            'IN_REVIEW',
+            'SUBMITTED_FOR_REVIEW',
+            'SUBMITTED_FOR_APPROVAL',
+            'APPROVED',
+            'REJECTED',
+          ],
+        },
       },
       include: {
         issues: {
@@ -301,7 +313,10 @@ export async function getApprovalWorkspaceData(): Promise<ApprovalWorkspaceData>
 
   return {
     pendingQueue: mapped.filter(
-      (m) => m.status === 'IN_REVIEW' || m.status === 'SUBMITTED_FOR_APPROVAL'
+      (m) =>
+        m.status === 'IN_REVIEW' ||
+        m.status === 'SUBMITTED_FOR_REVIEW' ||
+        m.status === 'SUBMITTED_FOR_APPROVAL'
     ),
     historyItems: mapped.filter((m) => m.status === 'APPROVED' || m.status === 'REJECTED'),
     workspaceName,
@@ -428,10 +443,16 @@ export async function updateContentStatus(
   status: 'APPROVED' | 'REJECTED' | 'IN_REVIEW',
   reviewerNote?: string
 ): Promise<ApprovalContentItem> {
-  const { workspaceId, userEmail, workspaceName, role } = await requireUserWorkspace();
+  const { workspaceId, userId, userEmail, workspaceName } = await requireUserWorkspace();
+  const member = await prisma.workspaceMember.findUnique({
+    where: { workspaceId_userId: { workspaceId, userId } },
+    select: { role: true },
+  });
 
-  if ((status === 'APPROVED' || status === 'REJECTED') && !canApproveContent(role)) {
-    throw new Error('Only an assigned Brand, Legal, or Workspace Owner reviewer can make a final decision.');
+  if (status === 'APPROVED' || status === 'REJECTED') {
+    if (!member || !canApproveContent(normalizeWorkspaceRole(member.role))) {
+      throw new Error('Only an assigned Brand, Legal, or Workspace Owner reviewer can make a final decision.');
+    }
   }
 
   const content = await prisma.content.findFirst({
@@ -490,28 +511,38 @@ export async function updateContentStatus(
     })),
   });
 
-  await prisma.content.update({
-    where: { id: contentId },
-    data: { status },
-  });
-
   if (status === 'APPROVED' || status === 'REJECTED') {
-    await prisma.publishLog.create({
-      data: {
-        contentId,
-        status: status === 'APPROVED' ? 'SIGNED_OFF' : 'REVISIONS_REQUESTED',
-        response: JSON.stringify({
-          certificateId,
-          integrityHash,
-          signedOffBy: userEmail,
-          signedOffAt: nowIso,
-          reviewerNote: cleanNote || undefined,
-          verdict: status,
-          complianceScore,
-          rulesEvaluated: activeRulesCount,
-          factsEvaluated: activeFactsCount,
-        }),
-      },
+    await prisma.$transaction([
+      prisma.content.update({
+        where: { id: contentId },
+        data: { status },
+      }),
+      prisma.reviewAssignment.updateMany({
+        where: { contentId, status: 'PENDING' },
+        data: { status },
+      }),
+      prisma.publishLog.create({
+        data: {
+          contentId,
+          status: status === 'APPROVED' ? 'SIGNED_OFF' : 'REVISIONS_REQUESTED',
+          response: JSON.stringify({
+            certificateId,
+            integrityHash,
+            signedOffBy: userEmail,
+            signedOffAt: nowIso,
+            reviewerNote: cleanNote || undefined,
+            verdict: status,
+            complianceScore,
+            rulesEvaluated: activeRulesCount,
+            factsEvaluated: activeFactsCount,
+          }),
+        },
+      }),
+    ]);
+  } else {
+    await prisma.content.update({
+      where: { id: contentId },
+      data: { status },
     });
   }
 

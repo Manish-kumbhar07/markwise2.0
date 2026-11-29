@@ -14,7 +14,7 @@ export async function main() {
       name: 'Demo Workspace',
     },
   });
-  await prisma.user.upsert({
+  const demoUser = await prisma.user.upsert({
     where: { email: 'demo@markwise.ai' },
     update: { workspaceId: wsId },
     create: {
@@ -22,6 +22,11 @@ export async function main() {
       email: 'demo@markwise.ai',
       workspaceId: wsId,
     },
+  });
+  await prisma.workspaceMember.upsert({
+    where: { workspaceId_userId: { workspaceId: wsId, userId: demoUser.id } },
+    update: {},
+    create: { workspaceId: wsId, userId: demoUser.id, role: 'OWNER' },
   });
 
   // Seed Rules

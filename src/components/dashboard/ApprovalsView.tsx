@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ApprovalContentItem,
-  applyAllOpenFixes,
   approveContent,
   rejectContent,
 } from '@/app/actions/approvals';
@@ -39,7 +38,7 @@ interface ApprovalsViewProps {
 
 interface ToastState {
   id: string;
-  type: 'APPROVED' | 'REJECTED' | 'FIXED';
+  type: 'APPROVED' | 'REJECTED';
   title: string;
   message: string;
   certificateItem?: ApprovalContentItem;
@@ -76,27 +75,6 @@ export function ApprovalsView({
     setTimeout(() => {
       setToast((current) => (current?.id === nextToast.id ? null : current));
     }, 6500);
-  };
-
-  const handleApplyAllFixes = (item: ApprovalContentItem) => {
-    setActiveItemId(item.id);
-    startTransition(async () => {
-      try {
-        const updated = await applyAllOpenFixes(item.id);
-        setQueue((prev) => prev.map((q) => (q.id === item.id ? updated : q)));
-        showToast({
-          id: `${Date.now()}-fixed`,
-          type: 'FIXED',
-          title: 'All Suggested Fixes Applied',
-          message: `"${updated.title}" updated to ${updated.complianceScore}% compliance score. Redline diff refreshed.`,
-        });
-        router.refresh();
-      } catch (err) {
-        console.error('Failed to apply open fixes:', err);
-      } finally {
-        setActiveItemId(null);
-      }
-    });
   };
 
   const handleApprove = (item: ApprovalContentItem) => {
@@ -440,11 +418,6 @@ export function ApprovalsView({
                     openIssuesCount={item.openIssuesCount}
                     acceptedIssuesCount={item.acceptedIssuesCount}
                     isBusy={isItemBusy}
-                    onApplyAllFixes={
-                      activeTab === 'PENDING' && item.openIssuesCount > 0
-                        ? () => handleApplyAllFixes(item)
-                        : undefined
-                    }
                   />
 
                   {/* Governance Rule Citations & Resolution List */}

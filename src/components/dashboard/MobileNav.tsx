@@ -12,19 +12,23 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import { DASHBOARD_NAV_GROUPS } from './navConfig';
+import { getDashboardNavGroups } from './navConfig';
+import type { WorkspaceRole } from '@/lib/roles';
 
 interface MobileNavProps {
   workspaceName?: string;
   pendingCount?: number;
+  role?: WorkspaceRole;
 }
 
 export function MobileNav({
   workspaceName = 'My Workspace',
   pendingCount = 0,
+  role = 'OWNER',
 }: MobileNavProps) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const navGroups = React.useMemo(() => getDashboardNavGroups(role), [role]);
 
   const isItemActive = (href: string) => {
     if (href.includes('#')) return false;
@@ -76,7 +80,7 @@ export function MobileNav({
                 aria-label="Mobile Dashboard Navigation"
                 className="flex-1 overflow-y-auto px-3 py-4 space-y-5"
               >
-                {DASHBOARD_NAV_GROUPS.map((group) => (
+                {navGroups.map((group) => (
                   <div key={group.label} className="space-y-1">
                     <div className="px-2.5 pb-1 text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--text-muted)]">
                       {group.label}

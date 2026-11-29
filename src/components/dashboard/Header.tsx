@@ -25,11 +25,13 @@ import {
   Globe,
 } from 'lucide-react';
 import { switchWorkspace } from '@/app/actions/workspace';
+import { roleLabel, type WorkspaceRole } from '@/lib/roles';
 
 export interface HeaderUserInfo {
   email: string;
   displayName: string;
   initials: string;
+  role: WorkspaceRole;
 }
 
 export interface HeaderWorkspaceInfo {
@@ -81,6 +83,42 @@ const QUICK_PAGES: HeaderSearchItem[] = [
   { id: 'page-facts', title: 'Fact Vault & Evidence Anchors', subtitle: 'Verified claims and citations', category: 'Page', href: '/dashboard/facts' },
   { id: 'page-settings', title: 'Website & Workspace Settings', subtitle: 'Brand profile, domain & preferences', category: 'Page', href: '/dashboard/settings' },
 ];
+
+const ROLE_BADGE_CONFIG: Record<
+  WorkspaceRole,
+  { label: string; className: string }
+> = {
+  OWNER: {
+    label: 'Owner',
+    className:
+      'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30',
+  },
+  BRAND_REVIEWER: {
+    label: 'Reviewer',
+    className:
+      'bg-[#5B7C67]/15 text-[#2E7D5B] dark:text-[#92E0B4] border border-[#5B7C67]/30',
+  },
+  LEGAL_REVIEWER: {
+    label: 'Legal',
+    className:
+      'bg-[#E85D3F]/15 text-[#E85D3F] border border-[#E85D3F]/30',
+  },
+  CONTENT_CREATOR: {
+    label: 'Creator',
+    className:
+      'bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30',
+  },
+  PUBLISHER: {
+    label: 'Publisher',
+    className:
+      'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30',
+  },
+  VIEWER: {
+    label: 'Viewer',
+    className:
+      'bg-slate-500/15 text-slate-700 dark:text-slate-300 border border-slate-500/30',
+  },
+};
 
 export function Header({
   user,
@@ -537,6 +575,13 @@ export function Header({
               </div>
               <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 border-2 border-[var(--card)] rounded-full" />
             </div>
+            <span
+              className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+                ROLE_BADGE_CONFIG[user.role]?.className ?? ROLE_BADGE_CONFIG.VIEWER.className
+              }`}
+            >
+              {ROLE_BADGE_CONFIG[user.role]?.label ?? 'Viewer'}
+            </span>
             <div className="hidden md:flex flex-col text-left max-w-[160px]">
               <span className="text-xs font-semibold text-[var(--text)] group-hover:text-[#2E7D5B] dark:group-hover:text-[#A7ECC5] transition-colors truncate">
                 {workspace.name}
@@ -566,6 +611,9 @@ export function Header({
                     </p>
                     <p className="text-[11px] text-[var(--text-muted)] truncate">
                       {user.email}
+                    </p>
+                    <p className="text-[10px] font-semibold text-[#2E7D5B] dark:text-[#A7ECC5] truncate">
+                      {roleLabel(user.role)}
                     </p>
                   </div>
                 </div>

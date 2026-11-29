@@ -11,21 +11,25 @@ import {
   PanelLeftOpen,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { DASHBOARD_NAV_GROUPS } from './navConfig';
+import { getDashboardNavGroups } from './navConfig';
+import type { WorkspaceRole } from '@/lib/roles';
 
 interface SidebarProps {
   workspaceName?: string;
   pendingCount?: number;
+  role?: WorkspaceRole;
 }
 
 export function Sidebar({
   workspaceName = 'My Workspace',
   pendingCount = 0,
+  role = 'OWNER',
 }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const navGroups = React.useMemo(() => getDashboardNavGroups(role), [role]);
 
   useEffect(() => {
     setPendingHref(null);
@@ -33,7 +37,7 @@ export function Sidebar({
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      for (const group of DASHBOARD_NAV_GROUPS) {
+      for (const group of navGroups) {
         for (const item of group.items) {
           const cleanHref = item.href.split('#')[0];
           if (cleanHref !== pathname) {
@@ -43,7 +47,7 @@ export function Sidebar({
       }
     }, 300);
     return () => clearTimeout(timer);
-  }, [pathname, router]);
+  }, [navGroups, pathname, router]);
 
   const effectivePath = pendingHref || pathname;
 
@@ -137,7 +141,7 @@ export function Sidebar({
           aria-label="Dashboard Navigation"
           className="flex-1 overflow-y-auto px-2.5 py-4 space-y-5"
         >
-          {DASHBOARD_NAV_GROUPS.map((group) => (
+          {navGroups.map((group) => (
             <div key={group.label} className="space-y-1">
               <AnimatePresence initial={false}>
                 {!isCollapsed && (

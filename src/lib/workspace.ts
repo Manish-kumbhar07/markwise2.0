@@ -8,6 +8,7 @@ import {
   DEMO_USER_ID,
   DEMO_WORKSPACE_ID,
 } from './workspace-constants';
+import { normalizeWorkspaceRole, type WorkspaceRole } from './roles';
 
 export { DEMO_USER_EMAIL, DEMO_USER_ID, DEMO_WORKSPACE_ID };
 
@@ -16,6 +17,7 @@ export interface UserWorkspaceContext {
   userEmail: string;
   workspaceId: string;
   workspaceName: string;
+  role: WorkspaceRole;
 }
 
 // In-memory rate limiting map: identifier -> array of timestamps
@@ -30,6 +32,15 @@ const userWorkspaceCache = new Map<
   string,
   { value: UserWorkspaceContext; expiresAt: number }
 >();
+
+function getWorkspaceMemberRole(
+  memberships: Array<{ workspaceId: string; role: string }>,
+  workspaceId: string
+): WorkspaceRole {
+  return normalizeWorkspaceRole(
+    memberships.find((membership) => membership.workspaceId === workspaceId)?.role
+  );
+}
 
 const genericWorkspaceCache = new Map<
   string,
@@ -117,6 +128,9 @@ export async function getOrCreateUserWorkspace(
       id: true,
       email: true,
       workspaceId: true,
+      memberships: {
+        select: { workspaceId: true, role: true },
+      },
       workspace: {
         select: { name: true },
       },
@@ -129,6 +143,7 @@ export async function getOrCreateUserWorkspace(
       userEmail: fastUser.email,
       workspaceId: fastUser.workspaceId,
       workspaceName: fastUser.workspace.name,
+      role: getWorkspaceMemberRole(fastUser.memberships, fastUser.workspaceId),
     };
     userWorkspaceCache.set(userId, {
       value: ctx,
@@ -142,11 +157,17 @@ export async function getOrCreateUserWorkspace(
     let existingUser =
       (await tx.user.findUnique({
         where: { id: userId },
-        include: { workspace: true },
+        include: {
+          workspace: true,
+          memberships: { select: { workspaceId: true, role: true } },
+        },
       })) ??
       (await tx.user.findUnique({
         where: { email: userEmail },
-        include: { workspace: true },
+        include: {
+          workspace: true,
+          memberships: { select: { workspaceId: true, role: true } },
+        },
       }));
 
     if (existingUser && existingUser.workspaceId && existingUser.workspace) {
@@ -155,6 +176,7 @@ export async function getOrCreateUserWorkspace(
         userEmail: existingUser.email,
         workspaceId: existingUser.workspaceId,
         workspaceName: existingUser.workspace.name,
+        role: getWorkspaceMemberRole(existingUser.memberships, existingUser.workspaceId),
       };
     }
 
@@ -176,7 +198,18 @@ export async function getOrCreateUserWorkspace(
         email: userEmail,
         workspaceId: newWorkspace.id,
       },
-      include: { workspace: true },
+      include: {
+        workspace: true,
+        memberships: { select: { workspaceId: true, role: true } },
+      },
+    });
+
+    await tx.workspaceMember.create({
+      data: {
+        workspaceId: newWorkspace.id,
+        userId: existingUser.id,
+        role: 'OWNER',
+      },
     });
 
     return {
@@ -184,6 +217,7 @@ export async function getOrCreateUserWorkspace(
       userEmail: existingUser.email,
       workspaceId: newWorkspace.id,
       workspaceName: newWorkspace.name,
+      role: 'OWNER' as const,
     };
   });
 
@@ -230,6 +264,9 @@ export const requireUserWorkspace = cache(async (): Promise<UserWorkspaceContext
       id: true,
       email: true,
       workspaceId: true,
+      memberships: {
+        select: { workspaceId: true, role: true },
+      },
       workspace: {
         select: {
           name: true,
@@ -281,6 +318,7 @@ export const requireUserWorkspace = cache(async (): Promise<UserWorkspaceContext
     userEmail: existingUser.email,
     workspaceId: existingUser.workspaceId,
     workspaceName: existingUser.workspace.name,
+    role: getWorkspaceMemberRole(existingUser.memberships, existingUser.workspaceId),
   };
 
   userWorkspaceCache.set(user.id, {

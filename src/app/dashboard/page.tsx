@@ -1,5 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { requireUserWorkspace } from '@/lib/workspace';
+import { getCurrentUserRole } from '@/lib/auth-utils';
+import { MyDraftsSection, type CreatorDraftItem } from '@/components/dashboard/MyDraftsSection';
 import {
   OverviewView,
   type OverviewData,
@@ -15,12 +17,19 @@ export default async function DashboardPage() {
   let workspaceId = '';
   let workspaceName = 'My Workspace';
   let userEmail = '';
+  let userId = '';
+  let userRole = 'VIEWER';
 
   try {
-    const context = await requireUserWorkspace();
+    const [context, resolvedRole] = await Promise.all([
+      requireUserWorkspace(),
+      getCurrentUserRole(),
+    ]);
     workspaceId = context.workspaceId;
     workspaceName = context.workspaceName;
     userEmail = context.userEmail;
+    userId = context.userId;
+    userRole = resolvedRole;
   } catch (authError: unknown) {
     if (
       typeof authError === 'object' &&
@@ -52,10 +61,11 @@ export default async function DashboardPage() {
   let totalOpenIssues = 0;
   let hasWebsiteUrl = false;
   let approvedContentsCount = 0;
+  let creatorDrafts: CreatorDraftItem[] = [];
 
   if (workspaceId) {
     try {
-      const [dbWorkspace, dbRules, dbFacts, dbContents, dbOpenIssues, dbApprovedCount] =
+      const [dbWorkspace, dbRules, dbFacts, dbContents, dbOpenIssues, dbApprovedCount, dbCreatorDrafts] =
         await Promise.all([
           prisma.workspace.findUnique({
             where: { id: workspaceId },
@@ -87,12 +97,26 @@ export default async function DashboardPage() {
               status: 'APPROVED',
             },
           }),
+          userRole === 'CONTENT_CREATOR' && userId
+            ? prisma.content.findMany({
+                where: { workspaceId, createdById: userId },
+                select: { id: true, title: true, status: true },
+                orderBy: { id: 'desc' },
+              })
+            : Promise.resolve([]),
         ]);
 
       hasWebsiteUrl = Boolean(dbWorkspace?.webhookUrl?.trim());
       rules = dbRules;
       facts = dbFacts;
       contents = dbContents;
+      totalOpenIssues = dbOpenIssues;
+      approvedContentsCount = dbApprovedCount;
+      creatorDrafts = dbCreatorDrafts.map((d) => ({
+        id: d.id,
+        title: d.title || 'Untitled Draft',
+        status: d.status,
+      }));
       totalOpenIssues = dbOpenIssues;
       approvedContentsCount = dbApprovedCount;
     } catch (dbError) {
@@ -206,5 +230,10 @@ export default async function DashboardPage() {
     weeklyHealthData: complianceChartData,
   };
 
-  return <OverviewView data={overviewData} />;
+  return (
+    <>
+      {userRole === 'CONTENT_CREATOR' && <MyDraftsSection drafts={creatorDrafts} />}
+      <OverviewView data={overviewData} />
+    </>
+  );
 }

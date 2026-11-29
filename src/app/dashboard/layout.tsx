@@ -1,6 +1,7 @@
 import React from 'react';
 import { prisma } from '@/lib/prisma';
 import { getOrSetWorkspaceCache, requireUserWorkspace } from '@/lib/workspace';
+import { getCurrentUserRole } from '@/lib/auth-utils';
 import { Sidebar } from '@/components/dashboard/Sidebar';
 import { MobileNav } from '@/components/dashboard/MobileNav';
 import {
@@ -33,6 +34,7 @@ export default async function DashboardLayout({
     email: '',
     displayName: 'Account',
     initials: 'MW',
+    role: 'OWNER',
   };
   let workspace: HeaderWorkspaceInfo = {
     id: '',
@@ -48,12 +50,16 @@ export default async function DashboardLayout({
   let searchItems: HeaderSearchItem[] = [];
 
   try {
-    const context = await requireUserWorkspace();
+    const [context, resolvedRole] = await Promise.all([
+      requireUserWorkspace(),
+      getCurrentUserRole(),
+    ]);
     const displayName = context.userEmail.split('@')[0] || 'Account';
     user = {
       email: context.userEmail,
       displayName,
       initials: deriveInitials(context.userEmail, context.workspaceName),
+      role: resolvedRole,
     };
 
     const [currentWs, userWorkspaces, rules, facts, contents] = await getOrSetWorkspaceCache(
@@ -112,7 +118,9 @@ export default async function DashboardLayout({
         }))
     );
 
-    const pendingApprovals = contents.filter((c) => c.status === 'IN_REVIEW');
+    const pendingApprovals = contents.filter(
+      (c) => c.status === 'IN_REVIEW' || c.status === 'SUBMITTED_FOR_APPROVAL'
+    );
 
     workspace = {
       id: context.workspaceId,
@@ -209,11 +217,11 @@ export default async function DashboardLayout({
   return (
     <div className="flex min-h-screen bg-[var(--background)] text-[var(--text)] transition-colors duration-200">
       {/* 1. Collapsible Desktop Sidebar (240px expanded / 64px collapsed) */}
-      <Sidebar workspaceName={workspace.name} pendingCount={pendingCount} />
+      <Sidebar workspaceName={workspace.name} pendingCount={pendingCount} role={user.role} />
 
       {/* 2. Main Content Area (expands/contracts smoothly with sidebar) */}
       <div className="flex-1 min-w-0 flex flex-col min-h-screen">
-        <MobileNav workspaceName={workspace.name} pendingCount={pendingCount} />
+        <MobileNav workspaceName={workspace.name} pendingCount={pendingCount} role={user.role} />
         <Header
           user={user}
           workspace={workspace}
