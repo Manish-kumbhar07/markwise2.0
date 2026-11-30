@@ -28,7 +28,7 @@ import {
   type ReviewContentResult,
   type ReviewIssueResult,
 } from '@/app/actions/review';
-import { submitForReview } from '@/app/actions/approvals';
+import { submitForReview, approveContent } from '@/app/actions/workflow';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import {
   PromoteRuleModal,
@@ -47,6 +47,9 @@ interface ReviewViewProps {
   initialDrafts?: DraftSummary[];
   workspaceName: string;
   websiteUrl?: string;
+  isCreator?: boolean;
+  canApprove?: boolean;
+  approvedBy?: string | null;
 }
 
 const WIZARD_STEPS = [
@@ -101,6 +104,9 @@ export function ReviewView({
   initialDrafts = [],
   workspaceName,
   websiteUrl,
+  isCreator = true,
+  canApprove = false,
+  approvedBy = null,
 }: ReviewViewProps) {
   const [step, setStep] = useState<number>(1);
   const [drafts, setDrafts] = useState<DraftSummary[]>(initialDrafts);
@@ -120,9 +126,13 @@ export function ReviewView({
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isApplyingSafeFixes, setIsApplyingSafeFixes] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submittedApproved, setSubmittedApproved] = useState(
-    initialContent.status === 'APPROVED'
+  const [contentStatus, setContentStatus] = useState<string>(
+    initialContent.status || 'DRAFT'
   );
+  const [submittedApproved, setSubmittedApproved] = useState(
+    initialContent.status === 'APPROVED' || initialContent.status === 'SUBMITTED_FOR_REVIEW'
+  );
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isScanningUrl, setIsScanningUrl] = useState(false);
   const [isExtractingDoc, setIsExtractingDoc] = useState(false);
   const [scanUrlInput, setScanUrlInput] = useState(websiteUrl || '');
@@ -351,14 +361,45 @@ export function ReviewView({
       posthog.capture('review_completed', {
         issues_resolved: Object.keys(appliedFixes).length,
       });
+      setContentStatus('SUBMITTED_FOR_REVIEW');
       setSubmittedApproved(true);
+      setToastMessage('Submitted for review.');
+      setTimeout(() => {
+        setToastMessage((curr) => (curr === 'Submitted for review.' ? null : curr));
+      }, 4500);
       setDrafts((prev) =>
         prev.map((d) =>
           d.id === contentId ? { ...d, status: 'SUBMITTED_FOR_REVIEW' } : d
         )
       );
     } catch (err: unknown) {
-      setErrorMessage(err instanceof Error ? err.message : 'Failed to approve content.');
+      setErrorMessage(err instanceof Error ? err.message : 'Failed to submit content.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleReviewerDecision = async (decision: 'APPROVED' | 'REJECTED') => {
+    if (!contentId || isCreator || !canApprove) return;
+    setIsSubmitting(true);
+    setErrorMessage(null);
+    try {
+      const res = await approveContent(contentId, decision);
+      setContentStatus(res.status);
+      setSubmittedApproved(true);
+      const msg =
+        res.status === 'APPROVED'
+          ? 'Content approved.'
+          : 'Changes requested.';
+      setToastMessage(msg);
+      setTimeout(() => {
+        setToastMessage((curr) => (curr === msg ? null : curr));
+      }, 4500);
+      setDrafts((prev) =>
+        prev.map((d) => (d.id === contentId ? { ...d, status: res.status } : d))
+      );
+    } catch (err: unknown) {
+      setErrorMessage(err instanceof Error ? err.message : 'Failed to record decision.');
     } finally {
       setIsSubmitting(false);
     }
@@ -929,25 +970,57 @@ export function ReviewView({
                 </div>
                 <div className="space-y-2 max-w-md mx-auto">
                   <h2 className="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400 font-serif">
-                    ✅ Ready for Approval
+                    {contentStatus === 'APPROVED'
+                      ? '✅ Approved'
+                      : contentStatus === 'SUBMITTED_FOR_REVIEW'
+                      ? '✅ Submitted for Review'
+                      : '✅ Ready for Review'}
                   </h2>
                   <p className="text-sm text-[var(--text-muted)]">
-                    {submittedApproved
+                    {contentStatus === 'APPROVED'
+                      ? `Approved by ${approvedBy || 'Reviewer'}.`
+                      : contentStatus === 'SUBMITTED_FOR_REVIEW'
                       ? 'This content has been submitted to the expert review queue. You will be notified of the final decision.'
                       : 'All blocking compliance issues are resolved. Submit this draft for expert review.'}
                   </p>
+                  {toastMessage && (
+                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>{toastMessage}</span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                  {submittedApproved ? (
+                  {!isCreator && canApprove && contentStatus === 'SUBMITTED_FOR_REVIEW' ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => void handleReviewerDecision('APPROVED')}
+                        disabled={isSubmitting || !contentId}
+                        className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-md transition-colors inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
+                      >
+                        <CheckCircle2 className="w-4 h-4" />
+                        <span>{isSubmitting ? 'Saving...' : 'Approve'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleReviewerDecision('REJECTED')}
+                        disabled={isSubmitting || !contentId}
+                        className="px-6 py-3 rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-sm font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
+                      >
+                        <span>Request Changes</span>
+                      </button>
+                    </>
+                  ) : submittedApproved || contentStatus === 'SUBMITTED_FOR_REVIEW' || contentStatus === 'APPROVED' ? (
                     <Link
-                      href="/dashboard/approvals"
+                      href={isCreator ? '/dashboard' : '/dashboard/approvals'}
                       className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold inline-flex items-center gap-2"
                     >
                       <BookOpen className="w-4 h-4" />
-                      <span>View in Approvals</span>
+                      <span>{isCreator ? 'Back to Overview' : 'View in Approvals'}</span>
                     </Link>
-                  ) : (
+                  ) : isCreator ? (
                     <button
                       type="button"
                       onClick={() => void handleSubmitForApproval()}
@@ -955,9 +1028,9 @@ export function ReviewView({
                       className="px-8 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-base font-semibold shadow-md transition-colors inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
                     >
                       <Send className="w-4 h-4" />
-                      <span>{isSubmitting ? 'Submitting...' : 'Submit for Expert Review'}</span>
+                      <span>{isSubmitting ? 'Submitting...' : 'Submit for Review'}</span>
                     </button>
-                  )}
+                  ) : null}
                 </div>
               </>
             ) : (

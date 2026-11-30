@@ -25,6 +25,7 @@ export default async function ApprovalsPage({ searchParams }: ApprovalsPageProps
       initialHistory={data.historyItems}
       workspaceName={data.workspaceName}
       reviewerEmail={data.reviewerEmail}
+      currentUserId={context.userId}
     />
   );
 }

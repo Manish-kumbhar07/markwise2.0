@@ -22,9 +22,10 @@ model User {
   id          String            @id
   email       String            @unique
  
-  workspaceId String?
-  workspace   Workspace?        @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
-  memberships WorkspaceMember[]
+  workspaceId     String?
+  workspace       Workspace?        @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+  memberships     WorkspaceMember[]
+  createdContents Content[]         @relation("ContentCreator")
 
   @@index([workspaceId])
 }
@@ -91,8 +92,11 @@ model Content {
   workspace         Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   title             String
   bodyText          String
-  status            String
+  status            String             @default("DRAFT")
   createdById       String?
+  createdBy         User?              @relation("ContentCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  currentVersionId  String?
+  currentVersion    ContentVersion?    @relation("CurrentVersion", fields: [currentVersionId], references: [id], onDelete: SetNull)
   issues            Issue[]
   publishLogs       PublishLog[]
   versions          ContentVersion[]
@@ -100,6 +104,7 @@ model Content {
 
   @@index([workspaceId])
   @@index([createdById])
+  @@index([currentVersionId])
 }
 
 model Issue {
@@ -148,13 +153,14 @@ model WorkspaceMember {
 }
 
 model ContentVersion {
-  id          String   @id @default(cuid())
-  contentId   String
-  content     Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
-  versionNo   Int
-  bodyText    String
-  createdById String?
-  createdAt   DateTime @default(now())
+  id                String    @id @default(cuid())
+  contentId         String
+  content           Content   @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  versionNo         Int
+  bodyText          String
+  createdById       String?
+  createdAt         DateTime  @default(now())
+  currentForContent Content[] @relation("CurrentVersion")
 
   @@unique([contentId, versionNo])
 }

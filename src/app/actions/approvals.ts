@@ -33,6 +33,7 @@ export interface ApprovalContentItem {
   appliedDiffAvailable: boolean;
   proposedDiffAvailable: boolean;
   status: string;
+  createdById?: string | null;
   creator: string;
   department: string;
   issuesCount: number;
@@ -134,6 +135,7 @@ function mapContentRecord(
     title: string;
     bodyText: string;
     status: string;
+    createdById?: string | null;
     issues: Array<{
       id: string;
       severity: string;
@@ -229,6 +231,7 @@ function mapContentRecord(
     appliedDiffAvailable: redline.appliedDiffAvailable,
     proposedDiffAvailable: redline.proposedDiffAvailable,
     status: c.status,
+    createdById: c.createdById ?? null,
     creator: userEmail.split('@')[0],
     department: workspaceName,
     issuesCount: c.issues.length,

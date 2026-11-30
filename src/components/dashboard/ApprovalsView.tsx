@@ -34,6 +34,7 @@ interface ApprovalsViewProps {
   initialHistory: ApprovalContentItem[];
   workspaceName: string;
   reviewerEmail: string;
+  currentUserId?: string;
 }
 
 interface ToastState {
@@ -49,6 +50,7 @@ export function ApprovalsView({
   initialHistory,
   workspaceName,
   reviewerEmail,
+  currentUserId,
 }: ApprovalsViewProps) {
   const router = useRouter();
   const [queue, setQueue] = useState<ApprovalContentItem[]>(initialQueue);
@@ -535,6 +537,11 @@ export function ApprovalsView({
                     </div>
 
                     {activeTab === 'PENDING' ? (
+                      currentUserId && item.createdById === currentUserId ? (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-medium text-[var(--text-muted)]">
+                          Your submission — awaiting peer review
+                        </span>
+                      ) : (
                       <div className="flex items-center gap-2.5 w-full sm:w-auto">
                         <motion.button
                           whileHover={{ scale: 1.02 }}
@@ -564,6 +571,7 @@ export function ApprovalsView({
                           <span>Approve &amp; Issue Certificate</span>
                         </motion.button>
                       </div>
+                      )
                     ) : (
                       <button
                         type="button"

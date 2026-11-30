@@ -17,49 +17,34 @@ export default async function ReviewerQueuePage() {
     redirect('/dashboard');
   }
 
-  const contents = await prisma.content.findMany({
-    where:
-      role === 'BRAND_REVIEWER'
-        ? {
-            workspaceId,
-            OR: [
-              { status: 'SUBMITTED_FOR_REVIEW' },
-              {
-                reviewAssignments: {
-                  some: {
-                    status: 'PENDING',
-                    OR: [{ reviewerId: userId }, { requiredRole: 'BRAND_REVIEWER' }],
-                  },
-                },
-              },
-            ],
-          }
-        : {
-            workspaceId,
-            OR: [
-              {
-                reviewAssignments: {
-                  some: {
-                    status: 'PENDING',
-                    OR: [{ reviewerId: userId }, { requiredRole: 'LEGAL_REVIEWER' }],
-                  },
-                },
-              },
-              {
-                issues: {
-                  some: { severity: 'HIGH', status: 'OPEN' },
-                },
-              },
-            ],
-          },
+  const assignments = await prisma.reviewAssignment.findMany({
+    where: {
+      status: 'PENDING',
+      content: { workspaceId },
+      OR: [{ reviewerId: userId }, { requiredRole: role }],
+    },
     include: {
-      publishLogs: {
-        orderBy: { createdAt: 'desc' },
-        take: 1,
+      content: {
+        include: {
+          issues: { select: { severity: true, status: true } },
+          publishLogs: {
+            orderBy: { createdAt: 'desc' },
+            take: 1,
+          },
+        },
       },
     },
     orderBy: { id: 'desc' },
   });
+
+  const seenContentIds = new Set<string>();
+  const contents = assignments
+    .map((a) => a.content)
+    .filter((c) => {
+      if (seenContentIds.has(c.id)) return false;
+      seenContentIds.add(c.id);
+      return true;
+    });
 
   const creatorIds = Array.from(
     new Set(contents.map((c) => c.createdById).filter((id): id is string => Boolean(id)))
@@ -111,6 +96,16 @@ export default async function ReviewerQueuePage() {
                 })
               : 'Recently submitted';
 
+            const openHigh = item.issues.filter(
+              (i) => i.status === 'OPEN' && i.severity === 'HIGH'
+            ).length;
+            const openMedium = item.issues.filter(
+              (i) => i.status === 'OPEN' && i.severity === 'MEDIUM'
+            ).length;
+            const openLow = item.issues.filter(
+              (i) => i.status === 'OPEN' && i.severity === 'LOW'
+            ).length;
+
             return (
               <div
                 key={item.id}
@@ -124,6 +119,21 @@ export default async function ReviewerQueuePage() {
                     <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                       {item.status.replace(/_/g, ' ')}
                     </span>
+                    {openHigh > 0 && (
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-400">
+                        {openHigh} High
+                      </span>
+                    )}
+                    {openMedium > 0 && (
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                        {openMedium} Med
+                      </span>
+                    )}
+                    {openLow > 0 && (
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400">
+                        {openLow} Low
+                      </span>
+                    )}
                   </div>
                   <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--text-muted)]">
                     <span className="inline-flex items-center gap-1.5">
@@ -138,7 +148,7 @@ export default async function ReviewerQueuePage() {
                 </div>
 
                 <Link
-                  href={`/dashboard/approvals?contentId=${encodeURIComponent(item.id)}`}
+                  href={`/dashboard/review?contentId=${encodeURIComponent(item.id)}`}
                   className="px-4 py-2 rounded-lg bg-[#2E7D5B] hover:bg-[#256B4C] dark:bg-[#58C48F] dark:text-[#07130E] text-white text-sm font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors"
                 >
                   <span>Review</span>

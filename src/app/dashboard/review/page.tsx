@@ -1,5 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { requireUserWorkspace } from '@/lib/workspace';
+import { getCurrentUserRole } from '@/lib/auth-utils';
+import { canApproveContent } from '@/lib/roles';
 import { ReviewView, type DraftSummary } from '@/components/dashboard/ReviewView';
 import { type ReviewContentResult } from '@/app/actions/review';
 
@@ -10,8 +12,24 @@ interface ReviewPageProps {
   searchParams?: Promise<{ contentId?: string }> | { contentId?: string };
 }
 
+function parseApprovedBy(
+  logs: Array<{ status: string; response: string }>
+): string | null {
+  const approvedLog = logs.find((log) => log.status === 'APPROVED');
+  if (!approvedLog) return null;
+  try {
+    const parsed = JSON.parse(approvedLog.response) as { signedOffBy?: string };
+    return parsed.signedOffBy || null;
+  } catch {
+    return null;
+  }
+}
+
 export default async function ReviewPage({ searchParams }: ReviewPageProps) {
-  const { workspaceId, workspaceName } = await requireUserWorkspace();
+  const [{ workspaceId, workspaceName, userId }, currentRole] = await Promise.all([
+    requireUserWorkspace(),
+    getCurrentUserRole(),
+  ]);
   const resolvedParams = searchParams ? await Promise.resolve(searchParams) : {};
   const requestedId = resolvedParams?.contentId;
 
@@ -28,11 +46,17 @@ export default async function ReviewPage({ searchParams }: ReviewPageProps) {
     requestedId
       ? prisma.content.findFirst({
           where: { id: requestedId, workspaceId },
-          include: { issues: { include: { rule: true }, orderBy: { id: 'asc' } } },
+          include: {
+            issues: { include: { rule: true }, orderBy: { id: 'asc' } },
+            publishLogs: { orderBy: { createdAt: 'desc' }, take: 5 },
+          },
         })
       : prisma.content.findFirst({
           where: { workspaceId },
-          include: { issues: { include: { rule: true }, orderBy: { id: 'asc' } } },
+          include: {
+            issues: { include: { rule: true }, orderBy: { id: 'asc' } },
+            publishLogs: { orderBy: { createdAt: 'desc' }, take: 5 },
+          },
           orderBy: { id: 'desc' },
         }),
   ]);
@@ -69,12 +93,19 @@ export default async function ReviewPage({ searchParams }: ReviewPageProps) {
     status: d.status,
   }));
 
+  const isCreator = content ? content.createdById === userId : true;
+  const approvedBy =
+    content?.status === 'APPROVED' ? parseApprovedBy(content.publishLogs) : null;
+
   return (
     <ReviewView
       initialContent={reviewContent}
       initialDrafts={drafts}
       workspaceName={workspace?.name || workspaceName}
       websiteUrl={workspace?.webhookUrl || ''}
+      isCreator={isCreator}
+      canApprove={canApproveContent(currentRole)}
+      approvedBy={approvedBy}
     />
   );
 }
