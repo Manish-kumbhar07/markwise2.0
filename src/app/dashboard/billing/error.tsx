@@ -14,6 +14,9 @@ export default function Error({
       <pre className="mt-4 text-sm text-red-600 overflow-auto whitespace-pre-wrap">
         {error.message}
       </pre>
+      {error.digest && (
+        <p className="mt-2 text-xs font-mono text-red-700">Error ID: {error.digest}</p>
+      )}
       <button
         type="button"
         onClick={reset}

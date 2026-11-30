@@ -27,6 +27,11 @@ export default function DashboardError({ error, reset }: DashboardErrorProps) {
           <p className="text-xs text-[var(--text-muted)] leading-relaxed">
             {error.message || 'An unexpected error occurred while loading the dashboard.'}
           </p>
+          {error.digest && (
+            <p className="text-[11px] font-mono text-[var(--text-muted)]">
+              Error ID: {error.digest}
+            </p>
+          )}
         </div>
         <div className="pt-2 flex items-center justify-center gap-3">
           <button

@@ -26,6 +26,11 @@ export default function ErrorPage({
           <p className="text-xs text-[var(--text-muted,#52665D)] leading-relaxed">
             {error.message || 'An unexpected error occurred while loading this view.'}
           </p>
+          {error.digest && (
+            <p className="text-[11px] font-mono text-[var(--text-muted,#52665D)]">
+              Error ID: {error.digest}
+            </p>
+          )}
         </div>
         <div className="pt-2 flex items-center justify-center gap-3">
           <button

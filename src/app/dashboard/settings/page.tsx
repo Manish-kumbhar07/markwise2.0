@@ -23,6 +23,9 @@ export default async function SettingsPage() {
           },
         },
       },
+    }).catch((err) => {
+      console.error('[SettingsPage] Failed to load active workspace profile:', err);
+      throw err;
     }),
     getWorkspaces().catch((err) => {
       console.error('[SettingsPage] Failed to load workspace list:', err);

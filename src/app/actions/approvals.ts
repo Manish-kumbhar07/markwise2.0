@@ -310,9 +310,18 @@ export async function getApprovalWorkspaceData(): Promise<ApprovalWorkspaceData>
       orderBy: {
         id: 'desc',
       },
+    }).catch((err) => {
+      console.error('[ApprovalsPage] Failed to load approval content:', err);
+      throw err;
     }),
-    prisma.rule.count({ where: { workspaceId } }),
-    prisma.fact.count({ where: { workspaceId, status: 'ACTIVE' } }),
+    prisma.rule.count({ where: { workspaceId } }).catch((err) => {
+      console.error('[ApprovalsPage] Failed to count workspace rules:', err);
+      throw err;
+    }),
+    prisma.fact.count({ where: { workspaceId, status: 'ACTIVE' } }).catch((err) => {
+      console.error('[ApprovalsPage] Failed to count active workspace facts:', err);
+      throw err;
+    }),
   ]);
 
   const mapped = contents.map((c) =>
