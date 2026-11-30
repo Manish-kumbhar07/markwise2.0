@@ -46,7 +46,21 @@ function getInMemoryStore(): InMemoryStore {
       auditEvents: [],
     };
   }
-  return globalForPrisma.__markwiseStore;
+  const store = globalForPrisma.__markwiseStore;
+  store.workspaces ??= [];
+  store.users ??= [];
+  store.rules ??= [];
+  store.ruleVersions ??= [];
+  store.facts ??= [];
+  store.contents ??= [];
+  store.issues ??= [];
+  store.publishLogs ??= [];
+  store.workspaceMembers ??= [];
+  store.contentVersions ??= [];
+  store.reviewAssignments ??= [];
+  store.approvalDecisions ??= [];
+  store.auditEvents ??= [];
+  return store;
 }
 
 function matchesWhere(record: AnyRecord, where: AnyRecord | undefined, store: InMemoryStore): boolean {
@@ -345,24 +359,21 @@ function createMockPrismaClient(): PrismaClient {
   return mock as unknown as PrismaClient;
 }
 
-function initPrisma(): PrismaClient {
-  if (!process.env.DATABASE_URL) {
+function createPrismaClient(): PrismaClient {
+  if (!process.env.DATABASE_URL && process.env.NODE_ENV !== 'production') {
     console.warn('[Markwise DB] DATABASE_URL not set — using in-memory store');
     return createMockPrismaClient();
   }
-  try {
-    return new PrismaClient({
-      log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
-    });
-  } catch (err) {
-    console.warn('[Markwise DB] PrismaClient initialization failed — using in-memory store:', err);
-    return createMockPrismaClient();
-  }
+  return new PrismaClient({
+    log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
+  });
 }
 
-export const prisma: PrismaClient = globalForPrisma.prisma ?? initPrisma();
+export const prisma: PrismaClient =
+  globalForPrisma.prisma ?? createPrismaClient();
 
-// Always attach to globalThis to prevent multiple connection pools across all environments
-globalForPrisma.prisma = prisma;
+if (process.env.NODE_ENV !== 'production') {
+  globalForPrisma.prisma = prisma;
+}
 
 export default prisma;
