@@ -17,6 +17,7 @@ import {
   verifySessionOrPrepareFallback,
   type AuthSessionTokens,
 } from '@/lib/client-auth';
+import { acceptInvite } from '@/app/actions/team';
 import { Login2 } from '@/components/ui/login-2';
 
 interface CookieBlockedFallbackState {
@@ -128,6 +129,22 @@ export default function LoginPage() {
         });
 
         if (verification.status === 'authenticated') {
+          const inviteToken =
+            typeof window !== 'undefined'
+              ? new URLSearchParams(window.location.search).get('invite')
+              : null;
+          if (inviteToken) {
+            try {
+              await acceptInvite(inviteToken);
+            } catch (inviteErr) {
+              console.error('[Auth] Failed to accept invite after login:', inviteErr);
+            }
+            navigating = true;
+            setRedirecting(true);
+            window.location.assign('/dashboard');
+            return;
+          }
+
           navigating = true;
           setRedirecting(true);
           window.location.assign(verification.redirectTo);
