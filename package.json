@@ -8,10 +8,13 @@
     "prisma": true,
     "@prisma/client": true,
     "@prisma/engines": true,
-    "esbuild": true
+    "esbuild": true,
+    "@google/genai": false,
+    "core-js": false,
+    "protobufjs": false
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": "20.x"
   },
   "scripts": {
     "dev": "next dev -p 3000 -H 0.0.0.0",
