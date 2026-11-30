@@ -11,6 +11,8 @@ import {
   FileText,
   ListChecks,
   ShieldAlert,
+  Award,
+  History,
 } from 'lucide-react';
 
 export interface DashboardNavItem {
@@ -73,6 +75,8 @@ export function getDashboardNavGroups(role: WorkspaceRole): DashboardNavGroup[] 
       {
         label: 'ADMIN',
         items: [
+          { name: 'Certificates', href: '/dashboard/certificates', icon: Award },
+          { name: 'Audit Log', href: '/dashboard/audit', icon: History },
           { name: 'Settings', href: '/dashboard/settings', icon: Settings },
           { name: 'Billing', href: '/dashboard/settings#billing', icon: CreditCard },
         ],

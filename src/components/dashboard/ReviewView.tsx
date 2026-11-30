@@ -20,6 +20,7 @@ import {
   GitBranch,
   Wand2,
   Send,
+  Award,
 } from 'lucide-react';
 import {
   createDraft,
@@ -50,6 +51,7 @@ interface ReviewViewProps {
   isCreator?: boolean;
   canApprove?: boolean;
   approvedBy?: string | null;
+  approvedAt?: string | null;
 }
 
 const WIZARD_STEPS = [
@@ -107,6 +109,7 @@ export function ReviewView({
   isCreator = true,
   canApprove = false,
   approvedBy = null,
+  approvedAt = null,
 }: ReviewViewProps) {
   const [step, setStep] = useState<number>(1);
   const [drafts, setDrafts] = useState<DraftSummary[]>(initialDrafts);
@@ -978,11 +981,19 @@ export function ReviewView({
                   </h2>
                   <p className="text-sm text-[var(--text-muted)]">
                     {contentStatus === 'APPROVED'
-                      ? `Approved by ${approvedBy || 'Reviewer'}.`
+                      ? `Approved by ${approvedBy || 'Reviewer'}${approvedAt ? ` on ${approvedAt}` : ''}.`
                       : contentStatus === 'SUBMITTED_FOR_REVIEW'
                       ? 'This content has been submitted to the expert review queue. You will be notified of the final decision.'
                       : 'All blocking compliance issues are resolved. Submit this draft for expert review.'}
                   </p>
+                  {contentStatus === 'APPROVED' && contentId && (
+                    <div className="pt-1">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+                        ✅ Approved by {approvedBy || 'Reviewer'}
+                        {approvedAt ? ` on ${approvedAt}` : ''}
+                      </span>
+                    </div>
+                  )}
                   {toastMessage && (
                     <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
                       <CheckCircle2 className="w-3.5 h-3.5" />
@@ -1012,7 +1023,15 @@ export function ReviewView({
                         <span>Request Changes</span>
                       </button>
                     </>
-                  ) : submittedApproved || contentStatus === 'SUBMITTED_FOR_REVIEW' || contentStatus === 'APPROVED' ? (
+                  ) : contentStatus === 'APPROVED' && contentId ? (
+                    <Link
+                      href={`/dashboard/certificates/${encodeURIComponent(contentId)}`}
+                      className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold inline-flex items-center gap-2"
+                    >
+                      <Award className="w-4 h-4" />
+                      <span>View Certificate</span>
+                    </Link>
+                  ) : submittedApproved || contentStatus === 'SUBMITTED_FOR_REVIEW' ? (
                     <Link
                       href={isCreator ? '/dashboard' : '/dashboard/approvals'}
                       className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold inline-flex items-center gap-2"

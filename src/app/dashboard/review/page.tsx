@@ -12,16 +12,29 @@ interface ReviewPageProps {
   searchParams?: Promise<{ contentId?: string }> | { contentId?: string };
 }
 
-function parseApprovedBy(
-  logs: Array<{ status: string; response: string }>
-): string | null {
+function parseApprovedInfo(
+  logs: Array<{ status: string; response: string; createdAt: Date }>
+): { approvedBy: string | null; approvedAt: string | null } {
   const approvedLog = logs.find((log) => log.status === 'APPROVED');
-  if (!approvedLog) return null;
+  if (!approvedLog) return { approvedBy: null, approvedAt: null };
   try {
-    const parsed = JSON.parse(approvedLog.response) as { signedOffBy?: string };
-    return parsed.signedOffBy || null;
+    const parsed = JSON.parse(approvedLog.response) as {
+      signedOffBy?: string;
+      signedOffAt?: string;
+    };
+    const rawName = parsed.signedOffBy || null;
+    const displayName = rawName ? rawName.split('@')[0] || rawName : null;
+    const rawDate = parsed.signedOffAt || approvedLog.createdAt.toISOString();
+    return {
+      approvedBy: displayName,
+      approvedAt: new Date(rawDate).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }),
+    };
   } catch {
-    return null;
+    return { approvedBy: null, approvedAt: null };
   }
 }
 
@@ -94,8 +107,10 @@ export default async function ReviewPage({ searchParams }: ReviewPageProps) {
   }));
 
   const isCreator = content ? content.createdById === userId : true;
-  const approvedBy =
-    content?.status === 'APPROVED' ? parseApprovedBy(content.publishLogs) : null;
+  const { approvedBy, approvedAt } =
+    content?.status === 'APPROVED'
+      ? parseApprovedInfo(content.publishLogs)
+      : { approvedBy: null, approvedAt: null };
 
   return (
     <ReviewView
@@ -106,6 +121,7 @@ export default async function ReviewPage({ searchParams }: ReviewPageProps) {
       isCreator={isCreator}
       canApprove={canApproveContent(currentRole)}
       approvedBy={approvedBy}
+      approvedAt={approvedAt}
     />
   );
 }
