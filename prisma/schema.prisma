@@ -21,7 +21,7 @@ enum Role {
 model User {
   id          String            @id
   email       String            @unique
-  role        String            @default("OWNER")
+ 
   workspaceId String?
   workspace   Workspace?        @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
   memberships WorkspaceMember[]

@@ -34,7 +34,10 @@ export async function getWorkspaces(): Promise<WorkspaceItem[]> {
         { id: workspaceId },
       ],
     },
-    include: {
+    select: {
+      id: true,
+      name: true,
+      webhookUrl: true,
       _count: {
         select: {
           rules: true,

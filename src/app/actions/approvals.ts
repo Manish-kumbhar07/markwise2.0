@@ -262,13 +262,21 @@ function mapContentRecord(
 }
 
 export async function getApprovalWorkspaceData(): Promise<ApprovalWorkspaceData> {
-  const { workspaceId, userId, userEmail, workspaceName } = await requireUserWorkspace();
-  const member = await prisma.workspaceMember.findUnique({
-    where: { workspaceId_userId: { workspaceId, userId } },
-    select: { role: true },
-  });
+  const { workspaceId, userId, userEmail, workspaceName, role } = await requireUserWorkspace();
+  let memberRole = role;
+  try {
+    const member = await prisma.workspaceMember.findFirst({
+      where: { workspaceId, userId },
+      select: { role: true },
+    });
+    if (member?.role) {
+      memberRole = normalizeWorkspaceRole(member.role);
+    }
+  } catch {
+    // Fall back to resolved context role if WorkspaceMember lookup fails
+  }
 
-  if (!member || !canApproveContent(normalizeWorkspaceRole(member.role))) {
+  if (!canApproveContent(memberRole)) {
     throw new Error('Only an assigned Brand, Legal, or Workspace Owner reviewer can view approvals.');
   }
 

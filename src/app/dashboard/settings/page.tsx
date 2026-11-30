@@ -1,17 +1,20 @@
 import { prisma } from '@/lib/prisma';
 import { requireUserWorkspace } from '@/lib/workspace';
-import { getWorkspaces } from '@/app/actions/workspace';
+import { getWorkspaces, type WorkspaceItem } from '@/app/actions/workspace';
 import { SettingsView } from '@/components/dashboard/SettingsView';
 
 export const dynamic = 'force-dynamic';
 
 export default async function SettingsPage() {
-  const { workspaceId, workspaceName, userEmail } = await requireUserWorkspace();
+  const { workspaceId, userEmail } = await requireUserWorkspace();
 
-  const [workspace, workspaces] = await Promise.all([
+  const [workspace, fetchedWorkspaces] = await Promise.all([
     prisma.workspace.findUnique({
       where: { id: workspaceId },
-      include: {
+      select: {
+        id: true,
+        name: true,
+        webhookUrl: true,
         _count: {
           select: {
             rules: true,
@@ -21,19 +24,32 @@ export default async function SettingsPage() {
         },
       },
     }),
-    getWorkspaces(),
+    getWorkspaces().catch((err) => {
+      console.error('[SettingsPage] Failed to load workspace list:', err);
+      return null;
+    }),
   ]);
+
+  if (!workspace) {
+    throw new Error('The active workspace settings could not be loaded.');
+  }
+
+  const currentWorkspace = {
+    id: workspace.id,
+    name: workspace.name,
+    websiteUrl: workspace.webhookUrl || '',
+    rulesCount: workspace._count.rules,
+    factsCount: workspace._count.facts,
+    contentsCount: workspace._count.contents,
+  };
+  const workspaces: WorkspaceItem[] =
+    fetchedWorkspaces && fetchedWorkspaces.length > 0
+      ? fetchedWorkspaces
+      : [{ ...currentWorkspace, isCurrent: true }];
 
   return (
     <SettingsView
-      initialWorkspace={{
-        id: workspace?.id || workspaceId,
-        name: workspace?.name || workspaceName,
-        websiteUrl: workspace?.webhookUrl || '',
-        rulesCount: workspace?._count.rules ?? 0,
-        factsCount: workspace?._count.facts ?? 0,
-        contentsCount: workspace?._count.contents ?? 0,
-      }}
+      initialWorkspace={currentWorkspace}
       initialWorkspaces={workspaces}
       userEmail={userEmail}
     />
